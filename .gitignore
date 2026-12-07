@@ -14,3 +14,21 @@ venv/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Generated chart dataset (rebuild with: python scripts/generate_charts.py --seed 2039)
+data/generated/
+
+# Model weights and download caches
+models/
+.cache/
+hf_cache/
+*.pth
+*.ckpt
+*.safetensors
+
+# Raw inference dumps (only summaries under results/ are committed)
+outputs/
+
+# Jupyter and test caches
+.ipynb_checkpoints/
+.pytest_cache/
