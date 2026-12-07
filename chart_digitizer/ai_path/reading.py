@@ -7,8 +7,13 @@ a long run can be resumed and the evaluation can re-parse the raw text later.
 from __future__ import annotations
 
 import json
+import time
 from dataclasses import dataclass, field
 from pathlib import Path
+
+from PIL import Image
+
+from chart_digitizer.ai_path.table_parsing import TableParseError
 
 
 @dataclass
@@ -40,6 +45,25 @@ class ChartReading:
             "parse_error": self.parse_error,
             "extra": self.extra,
         }
+
+
+def read_chart_image(model_name, generate, parse_output, image_path):
+    """Run a model on one chart image file, time it and parse its text into a ChartReading.
+
+    generate(image) returns the model's text for an RGB PIL image; parse_output(text)
+    returns the table or raises TableParseError. The time covers generate only (model
+    inference and decoding), not loading the image. A parse failure is recorded in the
+    reading instead of being raised, so a long run keeps going.
+    """
+    image = Image.open(image_path).convert("RGB")
+    start_time = time.perf_counter()
+    raw_output = generate(image)
+    seconds = time.perf_counter() - start_time
+    try:
+        table, parse_error = parse_output(raw_output), None
+    except TableParseError as error:
+        table, parse_error = {}, str(error)
+    return ChartReading(model_name, str(image_path), raw_output, table, seconds, parse_error)
 
 
 def save_records(path, records):

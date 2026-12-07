@@ -1,11 +1,16 @@
 """Tests for the common model-reading records and the import of OneChart's Colab results."""
 
+from pathlib import Path
+
 import pytest
 
+from chart_digitizer.ai_path.deplot import parse_deplot_output
 from chart_digitizer.ai_path.onechart import readings_from_colab_results
-from chart_digitizer.ai_path.reading import ChartReading, load_records, save_records
+from chart_digitizer.ai_path.reading import ChartReading, load_records, read_chart_image, save_records
 from chart_digitizer.synth.dataset import generate_chart
 from test_onechart_parser import SINGLE_SERIES_RELIABLE
+
+SAMPLE_IMAGE = Path(__file__).resolve().parents[1] / "data" / "samples" / "sample_0002.png"
 
 
 def test_records_survive_a_jsonl_round_trip(tmp_path):
@@ -57,3 +62,26 @@ def test_colab_results_become_readings_and_fingerprints_are_checked(tmp_path):
     failed_reading = readings["val_0002"]
     assert not failed_reading.parsed
     assert "CUDA error" in failed_reading.parse_error
+
+
+def test_read_chart_image_gives_the_model_an_rgb_image_and_parses_its_output():
+    seen_images = []
+
+    def fake_generate(image):
+        seen_images.append((image.mode, image.size))
+        return "TITLE |  <0x0A> City | Revenue <0x0A> Tokyo | 103.8"
+
+    reading = read_chart_image("deplot", fake_generate, parse_deplot_output, SAMPLE_IMAGE)
+
+    assert seen_images and seen_images[0][0] == "RGB"
+    assert reading.model_name == "deplot"
+    assert reading.raw_output == "TITLE |  <0x0A> City | Revenue <0x0A> Tokyo | 103.8"
+    assert reading.table == {"Revenue": {"Tokyo": 103.8}}
+    assert reading.parsed and reading.seconds >= 0
+
+
+def test_read_chart_image_records_a_parse_failure_instead_of_raising():
+    reading = read_chart_image("deplot", lambda image: "no table here", parse_deplot_output, SAMPLE_IMAGE)
+    assert not reading.parsed
+    assert reading.table == {}
+    assert "no header and data rows" in reading.parse_error

@@ -13,6 +13,7 @@ import re
 
 import torch
 
+from chart_digitizer.ai_path.reading import read_chart_image
 from chart_digitizer.ai_path.table_parsing import TableParseError, table_from_rows
 
 DEPLOT_MODEL_ID = "google/deplot"
@@ -56,3 +57,7 @@ class DeplotRunner:
         with torch.inference_mode():
             token_ids = self.model.generate(**inputs, max_new_tokens=self.max_new_tokens)
         return self.processor.decode(token_ids[0], skip_special_tokens=True)
+
+    def run(self, image_path):
+        """Read one chart image file: raw output, parsed table and inference time."""
+        return read_chart_image(self.model_name, self.generate, parse_deplot_output, image_path)
