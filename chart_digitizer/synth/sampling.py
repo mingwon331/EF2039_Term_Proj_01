@@ -69,7 +69,9 @@ SIMILAR_HUE_COLORMAPS = ("Blues", "Greens", "Oranges", "Purples", "Reds", "Greys
 VALUE_MAGNITUDES = (1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 50000)
 NICE_STEP_MANTISSAS = (1, 2, 2.5, 5, 10)
 
+# 'best' lets matplotlib avoid the data, so it is preferred over fixed inside corners.
 LEGEND_LOCATIONS = ("best", "upper left", "upper right", "upper center", "outside right", "above")
+LEGEND_WEIGHTS = (0.40, 0.10, 0.10, 0.05, 0.15, 0.20)
 GRID_MODES = ("none", "y", "both")
 LINE_MARKERS = ("o", "s", "^", "D")
 
@@ -312,7 +314,7 @@ def sample_chart_spec(rng, chart_id, split, seed, chart_type, n_series):
 
     # Legend: always for multi-series charts, rarely for single-series charts.
     if n_series > 1 or rng.random() < 0.2:
-        legend_location = pick(rng, LEGEND_LOCATIONS)
+        legend_location = pick_weighted(rng, LEGEND_LOCATIONS, LEGEND_WEIGHTS)
     else:
         legend_location = None
 
