@@ -196,13 +196,20 @@ def sample_values(rng, chart_type, n_series, n_points):
         high = float(magnitude)
         span = high - low
         raw_values = np.empty((n_series, n_points))
+        band_bottom = low + 0.03 * span
         for series_index in range(n_series):
-            # Random walk with a small drift, kept inside the [low, high] band.
+            # Random walk with a small drift.
             start = rng.uniform(low + 0.2 * span, high - 0.2 * span)
             drift = rng.uniform(-0.04, 0.04) * span
             steps = rng.normal(0.0, 0.12 * span, size=n_points - 1) + drift
             walk = start + np.concatenate([[0.0], np.cumsum(steps)])
-            raw_values[series_index] = np.clip(walk, low + 0.03 * span, high)
+            # If the walk leaves the band, squeeze it back in linearly. (Clipping would
+            # leave flat runs along the band edges.)
+            walk_min, walk_max = walk.min(), walk.max()
+            if walk_min < band_bottom or walk_max > high:
+                target_min, target_max = max(walk_min, band_bottom), min(walk_max, high)
+                walk = target_min + (walk - walk_min) * (target_max - target_min) / (walk_max - walk_min)
+            raw_values[series_index] = walk
 
     return np.round(raw_values, decimals), zero_based
 
