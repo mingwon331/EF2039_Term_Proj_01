@@ -141,10 +141,11 @@ def plot_mean_errors(summary, image_path, subtitle):
 
 
 def write_readme(output_dir, common_summary, full_summary, chosen_model, reason, subset_notes,
-                 missing_models, image_name, robustness_lines=()):
+                 missing_models, image_name, robustness_lines=(), concentration_lines=()):
     """Write results/model_selection/README.md with the tables, the chart and the decision.
 
-    robustness_lines say which model other criteria would favor on the same charts.
+    robustness_lines say which model other criteria would favor on the same charts;
+    concentration_lines show how much of each model's mean error comes from one chart.
     """
     decision = (f"**{display_name(chosen_model)}** is selected for the AI path." if chosen_model
                 else "**No model** meets the selection rule yet.")
@@ -170,6 +171,11 @@ def write_readme(output_dir, common_summary, full_summary, chosen_model, reason,
     if robustness_lines:
         lines += ["Other criteria on the same charts (not part of the rule):", ""]
         lines += [f"- {line}" for line in robustness_lines]
+        lines.append("")
+    if concentration_lines:
+        lines += ["### What decides the mean error", "",
+                  "The chart with the largest summed error of each model, and the mean without it:", ""]
+        lines += [f"- {line}" for line in concentration_lines]
         lines.append("")
     lines += [
         "## Charts compared",

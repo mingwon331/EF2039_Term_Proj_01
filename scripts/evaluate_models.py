@@ -28,7 +28,8 @@ from chart_digitizer.ai_path.onechart import parse_onechart_output  # noqa: E402
 from chart_digitizer.ai_path.reading import load_model_records  # noqa: E402
 from chart_digitizer.ai_path.table_parsing import TableParseError  # noqa: E402
 from chart_digitizer.ai_path.unichart import parse_unichart_output  # noqa: E402
-from chart_digitizer.eval.metrics import evaluate_chart, robustness_check, select_model, summarize  # noqa: E402
+from chart_digitizer.eval.metrics import (  # noqa: E402
+    error_concentration, evaluate_chart, robustness_check, select_model, summarize)
 from chart_digitizer.eval.report import display_name, plot_mean_errors, write_readme  # noqa: E402
 from chart_digitizer.synth.dataset import read_index  # noqa: E402
 from chart_digitizer.synth.ground_truth import ChartGroundTruth  # noqa: E402
@@ -101,6 +102,8 @@ def main():
     full_summary = summarize(chart_rows, value_rows)
     chosen_model, reason = select_model(common_summary, display_name=display_name)
     robustness_lines = robustness_check(common_summary, display_name=display_name)
+    concentration_lines = error_concentration([row for row in value_rows if row["chart_id"] in common_ids],
+                                              display_name=display_name)
 
     # Notes on which charts each model read, and why some read fewer.
     subset_notes = [f"Charts every model read: {describe_charts(common_ids, ground_truths)}."]
@@ -124,13 +127,15 @@ def main():
     plot_mean_errors(common_summary, output_dir / IMAGE_NAME,
                      subtitle=f"{describe_charts(common_ids, ground_truths)}.")
     write_readme(output_dir, common_summary, full_summary, chosen_model, reason, subset_notes,
-                 missing_models, IMAGE_NAME, robustness_lines=robustness_lines)
+                 missing_models, IMAGE_NAME, robustness_lines=robustness_lines,
+                 concentration_lines=concentration_lines)
 
     # Short report on the console.
     print("\n".join(subset_notes))
     print(common_summary.round(2).to_string(index=False))
     print(f"Decision: {display_name(chosen_model) if chosen_model else 'none'}. {reason}")
     print("Other criteria: " + "; ".join(robustness_lines))
+    print("What decides the mean: " + "; ".join(concentration_lines))
     print(f"Saved results to {output_dir}")
 
 

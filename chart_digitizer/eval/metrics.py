@@ -3,8 +3,9 @@
 evaluate_chart compares one model reading with its chart and gives one row per true value
 (predicted value, error as a percentage of the chart's y-axis range) and one row per chart
 (parsed, same number of series and points, values matched, seconds). summarize turns those
-rows into the model-selection table; select_model applies the selection rule to it, and
-robustness_check says which model other criteria would favor.
+rows into the model-selection table; select_model applies the selection rule to it,
+robustness_check says which model other criteria would favor, and error_concentration
+shows when a single chart decides a model's mean error.
 """
 
 import pandas as pd
@@ -190,4 +191,30 @@ def robustness_check(summary, display_name=str):
             continue
         best = overall.loc[values.idxmin() if lower_is_better else values.idxmax()]
         lines.append(f"{description}: {display_name(best.model)} ({value_format.format(best[column])})")
+    return lines
+
+
+def error_concentration(value_rows, display_name=str):
+    """For each model, the chart that holds the largest part of its summed error, and the mean without it.
+
+    One wildly wrong chart (e.g. 150 read for 1.50 on a 0-2 axis) can decide a mean error;
+    one line per model makes that visible next to the decision.
+    """
+    values = pd.DataFrame(value_rows)
+    lines = []
+    for model_name in values["model"].unique():
+        model_values = values[values["model"] == model_name]
+        errors = pd.to_numeric(model_values["norm_error_pct"], errors="coerce")
+        chart_error_sums = errors.groupby(model_values["chart_id"]).sum()  # missing values add nothing
+        worst_chart = chart_error_sums.idxmax()
+        total_error = chart_error_sums.sum()
+        share = 100.0 * chart_error_sums[worst_chart] / total_error if total_error > 0 else 0.0
+
+        # Mean over the matched values, with and without the worst chart.
+        matched_errors = errors.dropna()
+        errors_without = errors[model_values["chart_id"] != worst_chart].dropna()
+        mean_without = f"{errors_without.mean():.2f}%" if len(errors_without) else "n/a"
+        mean_with = f"{matched_errors.mean():.2f}%" if len(matched_errors) else "n/a"
+        lines.append(f"{display_name(model_name)}: {worst_chart} holds {share:.1f}% of the summed error; "
+                     f"mean error without it {mean_without} (with it {mean_with})")
     return lines

@@ -5,7 +5,8 @@ from types import SimpleNamespace
 import pandas as pd
 import pytest
 
-from chart_digitizer.eval.metrics import evaluate_chart, robustness_check, select_model, summarize
+from chart_digitizer.eval.metrics import (error_concentration, evaluate_chart, robustness_check, select_model,
+                                        summarize)
 
 # A two-series bar chart; the y axis spans 0-50, so an error of 1 is 2% of the range.
 BAR_CHART = SimpleNamespace(
@@ -141,4 +142,19 @@ def test_robustness_check_names_the_winner_of_each_other_criterion():
         "Lowest capped mean error: DEPLOT (9.00%)",
         "Most values within 5% of the range: UNICHART (85.0%)",
         "Highest coverage: DEPLOT (99.0%)",
+    ]
+
+
+def test_error_concentration_names_the_chart_that_decides_the_mean():
+    value_rows = [
+        {"model": "m", "chart_id": "val_0000", "norm_error_pct": 1.0},
+        {"model": "m", "chart_id": "val_0000", "norm_error_pct": 3.0},
+        {"model": "m", "chart_id": "val_0001", "norm_error_pct": 7425.0},
+        {"model": "m", "chart_id": "val_0001", "norm_error_pct": None},  # missing values do not count
+        {"model": "n", "chart_id": "val_0000", "norm_error_pct": 0.0},
+    ]
+    lines = error_concentration(value_rows, display_name=str.upper)
+    assert lines == [
+        "M: val_0001 holds 99.9% of the summed error; mean error without it 2.00% (with it 2476.33%)",
+        "N: val_0000 holds 0.0% of the summed error; mean error without it n/a (with it 0.00%)",
     ]

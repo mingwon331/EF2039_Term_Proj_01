@@ -43,11 +43,14 @@ def test_readme_states_the_decision_and_links_the_files(tmp_path):
         reason="UniChart has the lowest mean error.", subset_notes=["Common subset: 60 charts."],
         missing_models=["onechart"], image_name="mean_error_by_model.png",
         robustness_lines=["Lowest median error: UniChart (1.00%)", "Highest coverage: DePlot (99.0%)"],
+        concentration_lines=["DePlot: val_0092 holds 89.8% of the summed error"],
     )
     readme = (tmp_path / "README.md").read_text(encoding="utf-8")
     assert "**UniChart**" in readme
     assert "UniChart has the lowest mean error." in readme
     assert "Common subset: 60 charts." in readme
     assert "- Lowest median error: UniChart (1.00%)" in readme and "- Highest coverage: DePlot (99.0%)" in readme
+    assert "What decides the mean error" in readme
+    assert "- DePlot: val_0092 holds 89.8% of the summed error" in readme
     assert "![" in readme and "mean_error_by_model.png" in readme
     assert "OneChart" in readme and "onechart_val_colab.ipynb" in readme
