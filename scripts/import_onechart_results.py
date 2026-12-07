@@ -48,6 +48,11 @@ def main():
             ground_truths[record["chart_id"]] = ChartGroundTruth.load_json(json_path)
 
     readings, mismatched_ids = readings_from_colab_results(colab_results, ground_truths)
+    if not readings:
+        # Nothing usable: do not write an empty file that would look like a finished run.
+        sys.exit(f"No OneChart result matches a local chart in {arguments.data} "
+                 f"({len(mismatched_ids)} differ or are missing). Generate the dataset with "
+                 f"'python scripts/generate_charts.py --seed 2039' and check that Colab used the same seed.")
     save_records(arguments.output, [reading.to_record(chart_id) for chart_id, reading in sorted(readings.items())])
 
     # Summary: how many results were usable, and OneChart's own reliability verdicts.

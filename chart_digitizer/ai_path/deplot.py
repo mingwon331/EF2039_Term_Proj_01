@@ -54,10 +54,16 @@ class DeplotRunner:
         self.max_new_tokens = max_new_tokens
 
     def generate(self, image):
-        """Return DePlot's decoded text for a PIL image (greedy decoding, as on the model card)."""
+        """Return DePlot's decoded text for a PIL image (greedy decoding, as on the model card).
+
+        DePlot's configuration switches the key/value cache off (text_config.use_cache =
+        false), so it is switched on here: otherwise every new token recomputes attention
+        over all earlier tokens and image patches, about ten times slower. The output is
+        the same.
+        """
         inputs = self.processor(images=image, text=DEPLOT_PROMPT, return_tensors="pt")
         with torch.inference_mode():
-            token_ids = self.model.generate(**inputs, max_new_tokens=self.max_new_tokens)
+            token_ids = self.model.generate(**inputs, max_new_tokens=self.max_new_tokens, use_cache=True)
         return self.processor.decode(token_ids[0], skip_special_tokens=True)
 
     def run(self, image_path):

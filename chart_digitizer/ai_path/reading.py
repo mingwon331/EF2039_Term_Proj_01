@@ -87,3 +87,22 @@ def load_records(path):
     """Read all records of a JSONL file."""
     with open(path, encoding="utf-8") as jsonl_file:
         return [json.loads(line) for line in jsonl_file if line.strip()]
+
+
+def load_model_records(raw_dir, model_names, split, chart_ids=None):
+    """Load <raw_dir>/<model>_<split>.jsonl of every model; return {model: {chart id: record}}.
+
+    The last record of a chart wins; charts outside chart_ids (if given) are dropped; a model
+    without a file or without any remaining record is left out, as if it had not run.
+    """
+    records_by_model = {}
+    for model_name in model_names:
+        raw_path = Path(raw_dir) / f"{model_name}_{split}.jsonl"
+        if not raw_path.exists():
+            continue
+        records = {record["chart_id"]: record for record in load_records(raw_path)}
+        if chart_ids is not None:
+            records = {chart_id: record for chart_id, record in records.items() if chart_id in chart_ids}
+        if records:
+            records_by_model[model_name] = records
+    return records_by_model

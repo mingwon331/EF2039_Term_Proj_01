@@ -6,8 +6,8 @@ resumes where it stopped. Inference uses half of the physical CPU cores at below
 priority, so the computer stays usable during long runs.
 
 Usage (from the repository root, after generating the dataset):
-    python scripts/run_chart_model.py --model unichart --split val
-    python scripts/run_chart_model.py --model deplot --split val --limit 60   # val_0000-0059: 30 bars, 30 lines
+    python scripts/run_chart_model.py --model deplot --split val              # all 120 validation charts
+    python scripts/run_chart_model.py --model unichart --split val --limit 60 # first 60: 30 bars, 30 lines
     python scripts/run_chart_model.py --model deplot --samples                # the 12 committed samples
 """
 

@@ -129,15 +129,19 @@ to `outputs/raw/<model>_<split>.jsonl` (not committed), so they can be resumed. 
 uses half of the physical CPU cores at below-normal priority.
 
 ```bash
-python scripts/run_chart_model.py --model unichart --split val            # all 120 validation charts
-python scripts/run_chart_model.py --model deplot --split val --limit 60   # val_0000-0059: 30 bars, 30 lines
-python scripts/run_chart_model.py --model deplot --samples                # the 12 committed samples
-python scripts/run_easyocr_samples.py                                     # EasyOCR reads on the samples
+python scripts/run_chart_model.py --model deplot --split val     # all 120 validation charts
+python scripts/run_chart_model.py --model unichart --split val
+python scripts/run_chart_model.py --model deplot --samples       # the 12 committed samples
+python scripts/run_easyocr_samples.py                            # EasyOCR reads on the samples
 ```
 
-Speed on the samples (CPU, 4 threads): DePlot 21–298 s per chart (it sometimes keeps
-writing rows up to its 512-token limit), UniChart 8–31 s, EasyOCR about 5 s with one
-thread.
+`--limit N` reads only the first N charts of a split (the first 2k are k bar and k line
+charts).
+
+Speed on the samples (CPU, 4 threads): DePlot 8–30 s per chart, UniChart 8–31 s, EasyOCR
+about 5 s with one thread. DePlot's configuration switches the key/value cache off
+(`use_cache: false`); the runner switches it on, which gives the same output 2.5–10x
+faster.
 
 OneChart needs a CUDA GPU: run `notebooks/onechart_val_colab.ipynb` on Google Colab (GPU
 runtime). It regenerates the validation charts with the same generator and seed, runs
@@ -148,12 +152,35 @@ OneChart with its reliability check on all 120 charts and downloads
 python scripts/import_onechart_results.py --input path/to/onechart_val_raw.json
 ```
 
+## Model selection
+
+DePlot and UniChart were scored on all 120 validation charts (60 bar, 60 line, CPU). The
+error of a value is |predicted − true| as a percentage of the chart's y-axis range. Full
+tables, per-value errors and the chart:
+[results/model_selection/README.md](results/model_selection/README.md).
+
+| Model | Parse success | Coverage | Mean error | Median error | Capped mean | Within 5% | Seconds per chart |
+|---|---|---|---|---|---|---|---|
+| DePlot | 100.0% | 97.6% | 32.71% | 0.16% | 4.39% | 94.2% | 13.5 |
+| UniChart | 99.2% | 93.0% | 24.83% | 0.24% | 12.86% | 78.2% | 17.3 |
+
+**Decision: UniChart**, by the selection rule: the lowest mean error among the models that
+parse at least 90% of the charts (within 0.5 percentage points, the faster model wins).
+
+**Caveat:** one chart decides the mean. On `val_0092` (a 0–2 axis) both models dropped
+decimal points (150 for 1.50). That chart holds 90% of DePlot's summed error and 56% of
+UniChart's; without it the means are 3.36% (DePlot) and 11.16% (UniChart). DePlot is
+better on every other criterion: median, capped mean, share within 5%, coverage and
+speed. Whether to keep the mean-based rule is still open. OneChart is added, and the
+decision re-made, once its Colab results are imported
+(`python scripts/evaluate_models.py`).
+
 ## Status
 
 - [x] Repository skeleton and pinned environment
 - [x] Synthetic chart dataset with exact ground truth
 - [x] Model runners (EasyOCR, DePlot, UniChart; OneChart through the Colab notebook)
-- [ ] Model-selection experiment for the AI path
+- [x] Model-selection experiment for the AI path (DePlot, UniChart; OneChart after its Colab run)
 - [ ] CV path
 - [ ] Cross-check and flag classifier
 - [ ] User application
