@@ -17,6 +17,8 @@ from chart_digitizer.ai_path.reading import read_chart_image
 from chart_digitizer.ai_path.table_parsing import TableParseError, table_from_rows
 
 DEPLOT_MODEL_ID = "google/deplot"
+# Hugging Face commit used for the model-selection runs (pinned for reproducibility).
+DEPLOT_REVISION = "6e76d62430da16986be3426bae32301fb9115397"
 DEPLOT_PROMPT = "Generate underlying data table of the figure below:"
 ROW_SEPARATOR = re.compile(r"<0x0A>|\n")
 TITLE_ROW = re.compile(r"^TITLE\s*(\||$)")
@@ -43,12 +45,12 @@ class DeplotRunner:
 
     model_name = "deplot"
 
-    def __init__(self, model_id=DEPLOT_MODEL_ID, max_new_tokens=512):
+    def __init__(self, model_id=DEPLOT_MODEL_ID, revision=DEPLOT_REVISION, max_new_tokens=512):
         # Imported here so that parsing code can be used without loading transformers.
         from transformers import Pix2StructForConditionalGeneration, Pix2StructProcessor
 
-        self.processor = Pix2StructProcessor.from_pretrained(model_id)
-        self.model = Pix2StructForConditionalGeneration.from_pretrained(model_id).eval()
+        self.processor = Pix2StructProcessor.from_pretrained(model_id, revision=revision)
+        self.model = Pix2StructForConditionalGeneration.from_pretrained(model_id, revision=revision).eval()
         self.max_new_tokens = max_new_tokens
 
     def generate(self, image):

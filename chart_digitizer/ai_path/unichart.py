@@ -19,6 +19,8 @@ from chart_digitizer.ai_path.reading import read_chart_image
 from chart_digitizer.ai_path.table_parsing import TableParseError, table_from_rows
 
 UNICHART_MODEL_ID = "ahmed-masry/unichart-base-960"
+# Hugging Face commit used for the model-selection runs (pinned for reproducibility).
+UNICHART_REVISION = "e145bd54ec4efbb6f944df5aef605450887f9280"
 UNICHART_PROMPT = "<extract_data_table> <s_answer>"
 ANSWER_START = "<s_answer>"
 END_TOKEN = "</s>"
@@ -50,12 +52,12 @@ class UnichartRunner:
 
     model_name = "unichart"
 
-    def __init__(self, model_id=UNICHART_MODEL_ID, num_beams=4):
+    def __init__(self, model_id=UNICHART_MODEL_ID, revision=UNICHART_REVISION, num_beams=4):
         # Imported here so that parsing code can be used without loading transformers.
         from transformers import DonutProcessor, VisionEncoderDecoderModel
 
-        self.processor = DonutProcessor.from_pretrained(model_id)
-        self.model = VisionEncoderDecoderModel.from_pretrained(model_id).eval()
+        self.processor = DonutProcessor.from_pretrained(model_id, revision=revision)
+        self.model = VisionEncoderDecoderModel.from_pretrained(model_id, revision=revision).eval()
         self.num_beams = num_beams
         self.prompt_ids = self.processor.tokenizer(
             UNICHART_PROMPT, add_special_tokens=False, return_tensors="pt"
