@@ -288,9 +288,9 @@ def sample_chart_spec(rng, chart_id, split, seed, chart_type, n_series):
     width_px = int(round(width_inches * dpi))
     height_px = int(round(width_px * rng.uniform(0.5, 0.85)))
 
-    # Text: font, title and axis labels.
+    # Text: font, title and axis labels. Text stays at least 9 px high, also at low dpi.
     font_family = pick(rng, FONT_FAMILIES)
-    font_size = int(rng.integers(8, 15))
+    font_size = max(int(rng.integers(8, 15)), math.ceil(9 * 72 / dpi))
     x_axis_name = X_AXIS_NAMES[x_label_kind]
     if n_series == 1:
         title = f"{series_names[0]} by {x_axis_name.lower()}"
