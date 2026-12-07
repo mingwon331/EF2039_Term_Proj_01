@@ -25,10 +25,10 @@ sys.path.insert(0, str(REPO_ROOT))
 
 from chart_digitizer.ai_path.deplot import parse_deplot_output  # noqa: E402
 from chart_digitizer.ai_path.onechart import parse_onechart_output  # noqa: E402
-from chart_digitizer.ai_path.reading import load_records  # noqa: E402
+from chart_digitizer.ai_path.reading import load_model_records  # noqa: E402
 from chart_digitizer.ai_path.table_parsing import TableParseError  # noqa: E402
 from chart_digitizer.ai_path.unichart import parse_unichart_output  # noqa: E402
-from chart_digitizer.eval.metrics import evaluate_chart, select_model, summarize  # noqa: E402
+from chart_digitizer.eval.metrics import evaluate_chart, robustness_check, select_model, summarize  # noqa: E402
 from chart_digitizer.eval.report import display_name, plot_mean_errors, write_readme  # noqa: E402
 from chart_digitizer.synth.dataset import read_index  # noqa: E402
 from chart_digitizer.synth.ground_truth import ChartGroundTruth  # noqa: E402
@@ -77,14 +77,8 @@ def main():
     ground_truths = {row["chart_id"]: ChartGroundTruth.load_json(arguments.data / row["json_file"])
                      for row in index_rows}
 
-    # Raw outputs of each model (the last record wins if a chart appears twice).
-    records_by_model = {}
-    for model_name in PARSERS:
-        raw_path = arguments.raw / f"{model_name}_{arguments.split}.jsonl"
-        if raw_path.exists():
-            records = {record["chart_id"]: record for record in load_records(raw_path)}
-            records_by_model[model_name] = {chart_id: record for chart_id, record in records.items()
-                                            if chart_id in ground_truths}
+    # Raw outputs of each model (models without any record count as not run).
+    records_by_model = load_model_records(arguments.raw, PARSERS, arguments.split, chart_ids=set(ground_truths))
     if not records_by_model:
         sys.exit(f"No raw outputs in {arguments.raw}; run scripts/run_chart_model.py first.")
 
@@ -92,9 +86,11 @@ def main():
     chart_rows, value_rows = [], []
     for model_name, records in records_by_model.items():
         for chart_id in sorted(records):
-            table, parsed = parse_again(model_name, records[chart_id]["raw_output"])
+            record = records[chart_id]
+            table, parsed = parse_again(model_name, record["raw_output"])
+            device = (record.get("extra") or {}).get("device", "CPU")  # local runs are on the CPU
             chart_values, chart_row = evaluate_chart(model_name, ground_truths[chart_id], table, parsed,
-                                                     records[chart_id]["seconds"])
+                                                     record["seconds"], device=device)
             value_rows += chart_values
             chart_rows.append(chart_row)
 
@@ -104,6 +100,7 @@ def main():
                                [row for row in value_rows if row["chart_id"] in common_ids])
     full_summary = summarize(chart_rows, value_rows)
     chosen_model, reason = select_model(common_summary, display_name=display_name)
+    robustness_lines = robustness_check(common_summary, display_name=display_name)
 
     # Notes on which charts each model read, and why some read fewer.
     subset_notes = [f"Charts every model read: {describe_charts(common_ids, ground_truths)}."]
@@ -127,12 +124,13 @@ def main():
     plot_mean_errors(common_summary, output_dir / IMAGE_NAME,
                      subtitle=f"{describe_charts(common_ids, ground_truths)}.")
     write_readme(output_dir, common_summary, full_summary, chosen_model, reason, subset_notes,
-                 missing_models, IMAGE_NAME)
+                 missing_models, IMAGE_NAME, robustness_lines=robustness_lines)
 
     # Short report on the console.
     print("\n".join(subset_notes))
     print(common_summary.round(2).to_string(index=False))
     print(f"Decision: {display_name(chosen_model) if chosen_model else 'none'}. {reason}")
+    print("Other criteria: " + "; ".join(robustness_lines))
     print(f"Saved results to {output_dir}")
 
 

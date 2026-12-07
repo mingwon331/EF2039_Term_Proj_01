@@ -95,8 +95,10 @@ def readings_from_colab_results(colab_results, ground_truths):
 
     ground_truths maps chart ids to the locally generated ChartGroundTruth. A record whose
     data-table fingerprint differs from the local chart was computed on a different
-    chart; it is left out and its id returned in mismatched_ids.
+    chart; it is left out and its id returned in mismatched_ids. Each reading notes the
+    Colab GPU in extra["device"], since its timing is not comparable with CPU timings.
     """
+    device = f"GPU ({colab_results.get('gpu', 'unknown')})"
     readings = {}
     mismatched_ids = []
     for record in colab_results["records"]:
@@ -121,6 +123,6 @@ def readings_from_colab_results(colab_results, ground_truths):
             table=table,
             seconds=record["seconds"],
             parse_error=parse_error,
-            extra=parse_onechart_reliability(raw_output),
+            extra={**parse_onechart_reliability(raw_output), "device": device},
         )
     return readings, mismatched_ids
