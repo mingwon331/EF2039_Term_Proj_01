@@ -117,18 +117,19 @@ def summarize(chart_rows, value_rows):
     return pd.DataFrame(summary_rows)
 
 
-def select_model(summary, min_parse_success_pct=MIN_PARSE_SUCCESS_PCT, tie_margin_pp=TIE_MARGIN_PP):
+def select_model(summary, min_parse_success_pct=MIN_PARSE_SUCCESS_PCT, tie_margin_pp=TIE_MARGIN_PP,
+                 display_name=str):
     """Apply the selection rule to the "all" rows of a summary; return (model name or None, reason).
 
     Rule: among models that parse at least 90% of the charts, take the lowest mean
     normalized error; if others are within 0.5 percentage points of it, take the fastest
-    of those.
+    of those. display_name turns model names into the names used in the reason.
     """
     overall = summary[summary["chart_type"] == "all"]
     eligible = overall[(overall["parse_success_pct"] >= min_parse_success_pct) & overall["mean_error_pct"].notna()]
     excluded = overall[~overall.index.isin(eligible.index)]
     excluded_note = "".join(
-        f" {row.model} was excluded (parsed {row.parse_success_pct:.0f}% of the charts, below {min_parse_success_pct:.0f}%)."
+        f" {display_name(row.model)} was excluded (parsed {row.parse_success_pct:.0f}% of the charts, below {min_parse_success_pct:.0f}%)."
         for row in excluded.itertuples())
     if eligible.empty:
         return None, f"No model parsed at least {min_parse_success_pct:.0f}% of the charts.{excluded_note}"
@@ -138,12 +139,12 @@ def select_model(summary, min_parse_success_pct=MIN_PARSE_SUCCESS_PCT, tie_margi
     close = eligible[eligible["mean_error_pct"] <= best_error + tie_margin_pp]
     chosen = close.sort_values(["seconds_per_chart", "mean_error_pct"]).iloc[0]
     if len(close) == 1:
-        reason = (f"{chosen.model} has the lowest mean error ({chosen.mean_error_pct:.2f}% of the y range) "
+        reason = (f"{display_name(chosen.model)} has the lowest mean error ({chosen.mean_error_pct:.2f}% of the y range) "
                   f"among the models that parsed at least {min_parse_success_pct:.0f}% of the charts.")
     else:
-        others = ", ".join(f"{row.model} {row.mean_error_pct:.2f}% / {row.seconds_per_chart:.1f} s"
+        others = ", ".join(f"{display_name(row.model)} {row.mean_error_pct:.2f}% / {row.seconds_per_chart:.1f} s"
                            for row in close.itertuples() if row.model != chosen.model)
-        reason = (f"Mean errors within {tie_margin_pp} percentage points ({chosen.model} "
+        reason = (f"Mean errors within {tie_margin_pp} percentage points ({display_name(chosen.model)} "
                   f"{chosen.mean_error_pct:.2f}% / {chosen.seconds_per_chart:.1f} s; {others}), "
-                  f"so the faster model, {chosen.model}, was chosen.")
+                  f"so the faster model, {display_name(chosen.model)}, was chosen.")
     return chosen.model, reason + excluded_note

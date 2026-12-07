@@ -92,6 +92,11 @@ def test_selection_takes_the_faster_model_within_half_a_point():
     assert "faster" in reason
 
 
+def test_selection_reason_uses_display_names():
+    _, reason = select_model(summary_of(("unichart", 100.0, 2.0, 15.0)), display_name=str.upper)
+    assert reason.startswith("UNICHART has the lowest mean error")
+
+
 def test_selection_without_an_eligible_model():
     chosen, reason = select_model(summary_of(("a", 50.0, 1.0, 1.0)))
     assert chosen is None
