@@ -1,0 +1,33 @@
+# Pip packages for the EF2039 chart digitizer (Python 3.10).
+# Keep this list identical to the pip section of environment.yml;
+# tests/test_environment_files.py checks that the two lists match.
+
+# CPU builds of PyTorch come from the official PyTorch wheel index.
+--extra-index-url https://download.pytorch.org/whl/cpu
+
+# Deep learning framework (CPU build)
+torch==2.14.1
+torchvision==0.29.2
+
+# Pretrained chart-to-table models (DePlot, UniChart) and their tokenizers
+transformers==5.20.2
+sentencepiece==0.2.3
+protobuf==7.36.2
+
+# OCR model, installed from its GitHub source at the latest release tag (v1.7.2)
+easyocr @ git+https://github.com/JaidedAI/EasyOCR.git@v1.7.2
+opencv-python-headless==5.1.0.95
+
+# Data handling, plotting and classical machine learning
+numpy==2.2.6
+pandas==2.3.3
+matplotlib==3.10.9
+pillow==12.3.0
+scipy==1.15.3
+scikit-learn==1.7.2
+
+# Utilities and tests
+tqdm==4.70.1
+psutil==7.2.2
+pyyaml==6.0.4
+pytest==9.2.0
