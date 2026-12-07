@@ -129,15 +129,19 @@ to `outputs/raw/<model>_<split>.jsonl` (not committed), so they can be resumed. 
 uses half of the physical CPU cores at below-normal priority.
 
 ```bash
-python scripts/run_chart_model.py --model unichart --split val            # all 120 validation charts
-python scripts/run_chart_model.py --model deplot --split val --limit 60   # val_0000-0059: 30 bars, 30 lines
-python scripts/run_chart_model.py --model deplot --samples                # the 12 committed samples
-python scripts/run_easyocr_samples.py                                     # EasyOCR reads on the samples
+python scripts/run_chart_model.py --model deplot --split val     # all 120 validation charts
+python scripts/run_chart_model.py --model unichart --split val
+python scripts/run_chart_model.py --model deplot --samples       # the 12 committed samples
+python scripts/run_easyocr_samples.py                            # EasyOCR reads on the samples
 ```
 
-Speed on the samples (CPU, 4 threads): DePlot 21–298 s per chart (it sometimes keeps
-writing rows up to its 512-token limit), UniChart 8–31 s, EasyOCR about 5 s with one
-thread.
+`--limit N` reads only the first N charts of a split (the first 2k are k bar and k line
+charts).
+
+Speed on the samples (CPU, 4 threads): DePlot 8–30 s per chart, UniChart 8–31 s, EasyOCR
+about 5 s with one thread. DePlot's configuration switches the key/value cache off
+(`use_cache: false`); the runner switches it on, which gives the same output 2.5–10x
+faster.
 
 OneChart needs a CUDA GPU: run `notebooks/onechart_val_colab.ipynb` on Google Colab (GPU
 runtime). It regenerates the validation charts with the same generator and seed, runs
