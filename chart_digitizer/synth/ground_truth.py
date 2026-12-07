@@ -8,6 +8,7 @@ rectangle) given as (left, top, right, bottom) in those coordinates.
 from __future__ import annotations
 
 import csv
+import hashlib
 import json
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
@@ -73,6 +74,22 @@ class ChartGroundTruth:
             for series_name, points in data["mark_pixels"].items()
         }
         return cls(**data)
+
+    def table_fingerprint(self):
+        """SHA-1 of the data table (type, series, x labels, values, y limits).
+
+        Two machines that generated the same chart get the same fingerprint, which is how
+        results computed on Colab are matched safely to the charts on a laptop.
+        """
+        table = {
+            "chart_type": self.chart_type,
+            "series_names": self.series_names,
+            "x_labels": self.x_labels,
+            "values": self.values,
+            "y_limits": list(self.y_limits),
+        }
+        canonical_text = json.dumps(table, sort_keys=True, separators=(",", ":"))
+        return hashlib.sha1(canonical_text.encode("utf-8")).hexdigest()
 
     def save_csv(self, path):
         """Write the data table: one row per x label, one column per series."""

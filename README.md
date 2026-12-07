@@ -118,11 +118,41 @@ Licenses were checked on each model card.
 | UniChart (base, 960 px) | chart-to-table candidate | [ahmed-masry/unichart-base-960](https://huggingface.co/ahmed-masry/unichart-base-960) | GPL-3.0 |
 | OneChart | chart-to-table candidate (GPU only, run on Colab) | [kppkkp/OneChart](https://huggingface.co/kppkkp/OneChart) | Apache-2.0 on the model card; the authors' GitHub README adds a research-use-only notice |
 
+Model revisions are pinned: DePlot `6e76d62`, UniChart `e145bd5`, OneChart `79212de`
+(Hugging Face commits).
+
+### Running the models
+
+Every chart-to-table runner returns the raw model text, the parsed table
+(series → x label → value) and the inference time. Runs append one JSON record per chart
+to `outputs/raw/<model>_<split>.jsonl` (not committed), so they can be resumed. Inference
+uses half of the physical CPU cores at below-normal priority.
+
+```bash
+python scripts/run_chart_model.py --model unichart --split val            # all 120 validation charts
+python scripts/run_chart_model.py --model deplot --split val --limit 60   # val_0000-0059: 30 bars, 30 lines
+python scripts/run_chart_model.py --model deplot --samples                # the 12 committed samples
+python scripts/run_easyocr_samples.py                                     # EasyOCR reads on the samples
+```
+
+Speed on the samples (CPU, 4 threads): DePlot 21–298 s per chart (it sometimes keeps
+writing rows up to its 512-token limit), UniChart 8–31 s, EasyOCR about 5 s with one
+thread.
+
+OneChart needs a CUDA GPU: run `notebooks/onechart_val_colab.ipynb` on Google Colab (GPU
+runtime). It regenerates the validation charts with the same generator and seed, runs
+OneChart with its reliability check on all 120 charts and downloads
+`onechart_val_raw.json`. Then, locally:
+
+```bash
+python scripts/import_onechart_results.py --input path/to/onechart_val_raw.json
+```
+
 ## Status
 
 - [x] Repository skeleton and pinned environment
 - [x] Synthetic chart dataset with exact ground truth
-- [ ] Model runners (EasyOCR, DePlot, UniChart, OneChart via Colab)
+- [x] Model runners (EasyOCR, DePlot, UniChart; OneChart through the Colab notebook)
 - [ ] Model-selection experiment for the AI path
 - [ ] CV path
 - [ ] Cross-check and flag classifier
