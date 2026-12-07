@@ -15,9 +15,13 @@ import numpy as np
 import pytest
 from PIL import Image
 
+from dataclasses import replace
+
 from chart_digitizer.synth.dataset import (
     SPLIT_SIZES,
+    chart_id_for,
     chart_plan,
+    chart_rng,
     generate_chart,
     generate_samples,
     generate_splits,
@@ -28,9 +32,27 @@ from chart_digitizer.synth.ground_truth import (
     pixel_y_to_value,
     value_to_pixel_y,
 )
-from chart_digitizer.synth.render import figure_inches
+from chart_digitizer.synth.render import build_figure, figure_inches
+from chart_digitizer.synth.sampling import sample_chart_spec
 
 TEST_SEED = 2039
+
+
+def sample_spec(split, index):
+    """Sample the specification of one chart without drawing it."""
+    chart_type, n_series = chart_plan(index)
+    return sample_chart_spec(
+        chart_rng(TEST_SEED, split, index), chart_id_for(split, index), split, TEST_SEED, chart_type, n_series
+    )
+
+
+def longest_run_of_equal_values(values):
+    """Length of the longest run of identical consecutive values."""
+    longest = run = 1
+    for before, after in zip(values, values[1:]):
+        run = run + 1 if before == after else 1
+        longest = max(longest, run)
+    return longest
 
 
 @pytest.fixture(scope="module")
@@ -155,6 +177,42 @@ def test_a_chart_regenerates_identically_on_its_own(tmp_path):
     first_json = json.loads((tmp_path / "a" / "val_0007.json").read_text(encoding="utf-8"))
     second_json = json.loads((tmp_path / "b" / "val_0007.json").read_text(encoding="utf-8"))
     assert first_json == second_json
+
+
+def test_line_series_rarely_contain_flat_runs():
+    """Random walks are squeezed into their value band; clipping them made flat runs at the edges."""
+    line_series = [
+        values
+        for index in range(1, SPLIT_SIZES["train"], 2)  # odd indices are line charts
+        for values in sample_spec("train", index).values.values()
+    ]
+    series_with_flat_runs = sum(longest_run_of_equal_values(values) >= 3 for values in line_series)
+    assert series_with_flat_runs / len(line_series) < 0.03
+
+
+def test_text_is_at_least_nine_pixels_high():
+    for index in range(SPLIT_SIZES["train"]):
+        spec = sample_spec("train", index)
+        assert spec.font_size * spec.dpi / 72 >= 9, spec.chart_id
+
+
+def test_best_is_the_preferred_legend_location():
+    """'best' lets matplotlib avoid the data; fixed inside corners often cover bars."""
+    locations = [
+        sample_spec("train", index).legend_location
+        for index in range(SPLIT_SIZES["train"])
+        if chart_plan(index)[1] > 1
+    ]
+    assert locations.count("best") / len(locations) >= 0.3
+
+
+def test_title_sits_above_a_legend_placed_above_the_plot():
+    spec = replace(sample_spec("val", 2), legend_location="above", title="Quarterly overview")
+    figure, axes, _ = build_figure(spec)
+    renderer = figure.canvas.get_renderer()
+    title_box = axes.title.get_window_extent(renderer)
+    legend_box = axes.get_legend().get_window_extent(renderer)
+    assert title_box.y0 >= legend_box.y1
 
 
 def test_different_splits_give_different_charts(tmp_path):

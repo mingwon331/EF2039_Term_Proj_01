@@ -115,21 +115,31 @@ def style_axes(ax, spec, positions):
     if spec.legend_location == "outside right":
         ax.legend(loc="upper left", bbox_to_anchor=(1.02, 1.0))
     elif spec.legend_location == "above":
-        ax.legend(loc="lower center", bbox_to_anchor=(0.5, 1.02), ncol=len(spec.series_names))
-        title_pad = 2.4 * spec.font_size + 6.0  # lift the title over the legend row
+        # The legend sits a fixed half font size above the axes; the title is lifted over
+        # it by the measured legend height plus a small gap.
+        legend = ax.legend(loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=len(spec.series_names))
+        renderer = ax.figure.canvas.get_renderer()
+        legend_height_points = legend.get_window_extent(renderer).height * 72 / ax.figure.dpi
+        title_pad = legend_height_points + 0.8 * spec.font_size + 4.0
     elif spec.legend_location:
         ax.legend(loc=spec.legend_location)
     if spec.title:
         ax.set_title(spec.title, pad=title_pad)
 
 
-def render_chart(spec, image_path):
-    """Draw the chart, save it as PNG at image_path and return its ChartGroundTruth."""
-    image_path = Path(image_path)
-    figure_size = (figure_inches(spec.width_px, spec.dpi), figure_inches(spec.height_px, spec.dpi))
-    rc_settings = {"font.family": spec.font_family, "font.size": spec.font_size}
+def chart_rc_settings(spec):
+    """matplotlib settings (font family and size) used while drawing and saving a chart."""
+    return {"font.family": spec.font_family, "font.size": spec.font_size}
 
-    with matplotlib.rc_context(rc_settings):
+
+def build_figure(spec):
+    """Create, lay out and draw the figure of a spec; return (figure, axes, mark_points).
+
+    The layout is final when this returns, so pixel positions read from the axes
+    transforms match the image that savefig writes later.
+    """
+    figure_size = (figure_inches(spec.width_px, spec.dpi), figure_inches(spec.height_px, spec.dpi))
+    with matplotlib.rc_context(chart_rc_settings(spec)):
         # A plain Figure with an Agg canvas avoids pyplot's global figure list.
         figure = Figure(figsize=figure_size, dpi=spec.dpi, facecolor="#ffffff")
         canvas = FigureCanvasAgg(figure)
@@ -148,22 +158,30 @@ def render_chart(spec, image_path):
             warnings.simplefilter("ignore", UserWarning)
             figure.tight_layout()
         canvas.draw()
+    return figure, ax, mark_points
 
-        # Read geometry from the final layout. Display coordinates have their origin at
-        # the bottom-left, image pixels at the top-left, hence the vertical flip. The Agg
-        # renderer flips with the whole-pixel canvas height, so the same is done here.
-        canvas_height = int(figure.bbox.height)
-        axes_box = ax.get_window_extent()
-        plot_bbox = (axes_box.x0, canvas_height - axes_box.y1, axes_box.x1, canvas_height - axes_box.y0)
-        mark_pixels = {}
-        for series_name, points in mark_points.items():
-            display_points = ax.transData.transform(np.asarray(points, dtype=float))
-            mark_pixels[series_name] = [
-                (round(float(x), 3), round(float(canvas_height - y), 3)) for x, y in display_points
-            ]
 
-        # Save without changing dpi (so the layout stays) and without a version stamp.
-        image_path.parent.mkdir(parents=True, exist_ok=True)
+def render_chart(spec, image_path):
+    """Draw the chart, save it as PNG at image_path and return its ChartGroundTruth."""
+    image_path = Path(image_path)
+    figure, ax, mark_points = build_figure(spec)
+
+    # Read geometry from the final layout. Display coordinates have their origin at the
+    # bottom-left, image pixels at the top-left, hence the vertical flip. The Agg
+    # renderer flips with the whole-pixel canvas height, so the same is done here.
+    canvas_height = int(figure.bbox.height)
+    axes_box = ax.get_window_extent()
+    plot_bbox = (axes_box.x0, canvas_height - axes_box.y1, axes_box.x1, canvas_height - axes_box.y0)
+    mark_pixels = {}
+    for series_name, points in mark_points.items():
+        display_points = ax.transData.transform(np.asarray(points, dtype=float))
+        mark_pixels[series_name] = [
+            (round(float(x), 3), round(float(canvas_height - y), 3)) for x, y in display_points
+        ]
+
+    # Save without changing dpi (so the layout stays) and without a version stamp.
+    image_path.parent.mkdir(parents=True, exist_ok=True)
+    with matplotlib.rc_context(chart_rc_settings(spec)):
         figure.savefig(image_path, dpi="figure", metadata={"Software": None})
 
     # The canvas size was chosen to be exact, so the PNG must match it pixel for pixel.
