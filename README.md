@@ -82,6 +82,31 @@ Tested on Windows 11, CPU only:
 | transformers | 5.20.2 |
 | easyocr | 1.7.2 (GitHub tag v1.7.2) |
 
+## Synthetic dataset
+
+Charts with exactly known values are generated with matplotlib, so every reader can be
+scored against the truth.
+
+- **600 charts** from seed 2039: train 360 / val 120 / test 120 (6:2:2). Each split is half
+  bar charts and half line charts, with 1, 2 and 3 series equally often.
+- **Randomized**: number of categories (bars 3–12) or points (lines 5–15), series count
+  (grouped bars when > 1), value range (0–1 up to 0–50,000; line charts may start above
+  zero), tick spacing, figure size and aspect, dpi 72–150, font family and size, color
+  palettes (sometimes similar hues), grid, legend position, title and axis labels, word or
+  year x labels, rotated x labels. Never value labels; linear y axis; vertical bars.
+- **Ground truth** per chart (`.json` + `.csv`): chart type, series names, x labels, values,
+  y-axis limits and ticks, series colors, image size, the plot-area box in image pixels and
+  the pixel position of every mark (bar top centers, line vertices).
+
+```bash
+python scripts/generate_charts.py --seed 2039              # all splits -> data/generated/ (not committed)
+python scripts/generate_charts.py --seed 2039 --splits val # only the validation split
+python scripts/generate_charts.py --seed 2039 --samples    # the 12 committed samples in data/samples/
+```
+
+Each chart is seeded from (seed, split, index), so any split can be rebuilt on its own and
+comes out identical.
+
 ## Models
 
 Licenses were checked on each model card.
@@ -96,7 +121,7 @@ Licenses were checked on each model card.
 ## Status
 
 - [x] Repository skeleton and pinned environment
-- [ ] Synthetic chart dataset with exact ground truth
+- [x] Synthetic chart dataset with exact ground truth
 - [ ] Model runners (EasyOCR, DePlot, UniChart, OneChart via Colab)
 - [ ] Model-selection experiment for the AI path
 - [ ] CV path
