@@ -1,0 +1,103 @@
+{
+  "chart_id": "sample_0006",
+  "split": "sample",
+  "seed": 2039,
+  "chart_type": "bar",
+  "series_names": [
+    "Price"
+  ],
+  "x_labels": [
+    "1993",
+    "1994",
+    "1995",
+    "1996",
+    "1997"
+  ],
+  "values": {
+    "Price": [
+      0.37,
+      0.97,
+      0.32,
+      0.39,
+      0.13
+    ]
+  },
+  "y_limits": [
+    0.0,
+    1.25
+  ],
+  "y_ticks": [
+    0.0,
+    0.25,
+    0.5,
+    0.75,
+    1.0,
+    1.25
+  ],
+  "y_tick_labels": [
+    "0.00",
+    "0.25",
+    "0.50",
+    "0.75",
+    "1.00",
+    "1.25"
+  ],
+  "series_colors": {
+    "Price": "#8da0cb"
+  },
+  "image_size": [
+    665,
+    542
+  ],
+  "plot_bbox": [
+    56.906,
+    15.1,
+    653.9,
+    488.684
+  ],
+  "mark_pixels": {
+    "Price": [
+      [
+        125.79,
+        348.503
+      ],
+      [
+        240.596,
+        121.183
+      ],
+      [
+        355.403,
+        367.447
+      ],
+      [
+        470.209,
+        340.926
+      ],
+      [
+        585.016,
+        439.431
+      ]
+    ]
+  },
+  "style": {
+    "x_label_kind": "years",
+    "palette_name": "set2",
+    "dpi": 74,
+    "font_family": "DejaVu Sans Mono",
+    "font_size": 10,
+    "grid_mode": "none",
+    "legend_location": null,
+    "title": null,
+    "x_axis_label": "Year",
+    "y_axis_label": "Price",
+    "x_label_rotation": 30,
+    "hide_top_right_spines": false,
+    "axes_facecolor": "#ffffff",
+    "bar_group_width": 0.6173903343327585,
+    "bar_edge_color": null,
+    "line_width": 1.331432691110931,
+    "line_marker": "o",
+    "marker_size": 5.715099536446643,
+    "dashed_extra_series": false
+  }
+}

@@ -1,0 +1,147 @@
+{
+  "chart_id": "sample_0000",
+  "split": "sample",
+  "seed": 2039,
+  "chart_type": "bar",
+  "series_names": [
+    "Score"
+  ],
+  "x_labels": [
+    "Jan",
+    "Feb",
+    "Mar",
+    "Apr",
+    "May",
+    "Jun",
+    "Jul",
+    "Aug",
+    "Sep",
+    "Oct",
+    "Nov",
+    "Dec"
+  ],
+  "values": {
+    "Score": [
+      8.6,
+      1.6,
+      9.8,
+      6.0,
+      8.0,
+      9.1,
+      7.3,
+      6.7,
+      5.1,
+      2.7,
+      4.4,
+      1.5
+    ]
+  },
+  "y_limits": [
+    0.0,
+    12.0
+  ],
+  "y_ticks": [
+    0.0,
+    2.0,
+    4.0,
+    6.0,
+    8.0,
+    10.0,
+    12.0
+  ],
+  "y_tick_labels": [
+    "0",
+    "2",
+    "4",
+    "6",
+    "8",
+    "10",
+    "12"
+  ],
+  "series_colors": {
+    "Score": "#a65628"
+  },
+  "image_size": [
+    686,
+    466
+  ],
+  "plot_bbox": [
+    58.062,
+    49.895,
+    664.355,
+    414.563
+  ],
+  "mark_pixels": {
+    "Score": [
+      [
+        87.879,
+        153.218
+      ],
+      [
+        137.576,
+        365.941
+      ],
+      [
+        187.272,
+        116.751
+      ],
+      [
+        236.968,
+        232.229
+      ],
+      [
+        286.664,
+        171.451
+      ],
+      [
+        336.36,
+        138.023
+      ],
+      [
+        386.056,
+        192.723
+      ],
+      [
+        435.753,
+        210.957
+      ],
+      [
+        485.449,
+        259.579
+      ],
+      [
+        535.145,
+        332.513
+      ],
+      [
+        584.841,
+        280.852
+      ],
+      [
+        634.537,
+        368.98
+      ]
+    ]
+  },
+  "style": {
+    "x_label_kind": "months",
+    "palette_name": "set1",
+    "dpi": 111,
+    "font_family": "DejaVu Sans",
+    "font_size": 13,
+    "grid_mode": "y",
+    "legend_location": null,
+    "title": "Score by month",
+    "x_axis_label": null,
+    "y_axis_label": null,
+    "x_label_rotation": 0,
+    "hide_top_right_spines": true,
+    "axes_facecolor": "#ffffff",
+    "bar_group_width": 0.6167922481532094,
+    "bar_edge_color": "#ffffff",
+    "line_width": 1.0662206008053874,
+    "line_marker": "o",
+    "marker_size": 3.2645084766827415,
+    "dashed_extra_series": true
+  }
+}

@@ -1,0 +1,114 @@
+{
+  "chart_id": "sample_0002",
+  "split": "sample",
+  "seed": 2039,
+  "chart_type": "bar",
+  "series_names": [
+    "Revenue",
+    "Cost"
+  ],
+  "x_labels": [
+    "Tokyo",
+    "Dublin",
+    "Sydney"
+  ],
+  "values": {
+    "Revenue": [
+      108.0,
+      559.0,
+      921.0
+    ],
+    "Cost": [
+      576.0,
+      829.0,
+      805.0
+    ]
+  },
+  "y_limits": [
+    0.0,
+    1200.0
+  ],
+  "y_ticks": [
+    0.0,
+    200.0,
+    400.0,
+    600.0,
+    800.0,
+    1000.0,
+    1200.0
+  ],
+  "y_tick_labels": [
+    "0",
+    "200",
+    "400",
+    "600",
+    "800",
+    "1,000",
+    "1,200"
+  ],
+  "series_colors": {
+    "Revenue": "#1f78b4",
+    "Cost": "#33a02c"
+  },
+  "image_size": [
+    448,
+    226
+  ],
+  "plot_bbox": [
+    65.211,
+    15.475,
+    436.525,
+    181.539
+  ],
+  "mark_pixels": {
+    "Revenue": [
+      [
+        114.398,
+        166.593
+      ],
+      [
+        230.434,
+        104.181
+      ],
+      [
+        346.469,
+        54.085
+      ]
+    ],
+    "Cost": [
+      [
+        155.267,
+        101.828
+      ],
+      [
+        271.302,
+        66.816
+      ],
+      [
+        387.338,
+        70.138
+      ]
+    ]
+  },
+  "style": {
+    "x_label_kind": "cities",
+    "palette_name": "paired_dark",
+    "dpi": 85,
+    "font_family": "DejaVu Sans",
+    "font_size": 9,
+    "grid_mode": "none",
+    "legend_location": "upper right",
+    "title": null,
+    "x_axis_label": "City",
+    "y_axis_label": "Count",
+    "x_label_rotation": 0,
+    "hide_top_right_spines": true,
+    "axes_facecolor": "#eaeaf2",
+    "bar_group_width": 0.7044198361673379,
+    "bar_edge_color": "#ffffff",
+    "line_width": 1.9545872231738324,
+    "line_marker": "D",
+    "marker_size": 4.209318314672233,
+    "dashed_extra_series": false
+  }
+}
