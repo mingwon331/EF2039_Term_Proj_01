@@ -2,8 +2,9 @@
 
 The chart follows fixed mark specs: thin columns with a rounded data end and a square
 base, a 2 px gap between neighbours, hairline gridlines, text in neutral inks, a legend,
-and value labels only on the "all charts" group. Every model keeps its color (blue,
-orange, aqua in a fixed order), whichever models are shown.
+and value labels only on the "all charts" group, each placed where it covers no other
+column or label. Every model keeps its color (blue, orange, aqua in a fixed order),
+whichever models are shown.
 """
 
 from pathlib import Path
@@ -72,8 +73,32 @@ def draw_column(ax, left, width, height, color, x_units_per_px, y_units_per_px):
     ax.add_patch(Rectangle((left, 0), width, radius_px * y_units_per_px, facecolor=color, edgecolor="none"))
 
 
+def place_value_label(ax, renderer, column_left, column_width, label_y, label, obstacles):
+    """Write a value label on a column's cap where it covers no obstacle; return its box.
+
+    A label is wider than its 24 px column, so centered it can reach over a taller
+    neighbour. It is tried centered, then running right from the column's left edge, then
+    running left from the column's right edge. If none fits, no label is written (the
+    README table has every value) and None is returned. obstacles: display-space boxes of
+    the columns and of the labels placed so far.
+    """
+    placements = ((column_left + column_width / 2, "center"), (column_left, "left"),
+                  (column_left + column_width, "right"))
+    for label_x, alignment in placements:
+        text = ax.text(label_x, label_y, label, ha=alignment, va="bottom", fontsize=8.5,
+                       color=INK_PRIMARY, family=FONT_FAMILY)
+        label_box = text.get_window_extent(renderer)
+        if not any(label_box.overlaps(obstacle) for obstacle in obstacles):
+            return label_box
+        text.remove()
+    return None
+
+
 def plot_mean_errors(summary, image_path, subtitle):
-    """Save a grouped column chart of the mean error per chart type, one column per model."""
+    """Save a grouped column chart of the mean error per chart type, one column per model.
+
+    Returns the matplotlib Figure (already saved to image_path).
+    """
     model_names = [name for name in MODEL_COLORS if name in set(summary["model"])]
     model_names += [name for name in summary["model"].unique() if name not in model_names]
     mean_errors = summary.set_index(["model", "chart_type"])["mean_error_pct"]
@@ -97,6 +122,7 @@ def plot_mean_errors(summary, image_path, subtitle):
     column_width = COLUMN_WIDTH_PX * PIXEL_SCALE * x_units_per_px
     column_step = column_width + COLUMN_GAP_PX * PIXEL_SCALE * x_units_per_px
     group_width = column_step * len(model_names) - (column_step - column_width)
+    labeled_columns = []  # (left edge, mean error) of the "all charts" columns
     for group_index, chart_type in enumerate(CHART_TYPE_TITLES):
         group_left = group_index - group_width / 2
         for model_index, model_name in enumerate(model_names):
@@ -106,10 +132,19 @@ def plot_mean_errors(summary, image_path, subtitle):
             left = group_left + model_index * column_step
             draw_column(ax, left, column_width, error, MODEL_COLORS.get(model_name, INK_SECONDARY),
                         x_units_per_px, y_units_per_px)
-            # Values are labeled on the "all charts" group only; the axis and table carry the rest.
             if chart_type == "all":
-                ax.text(left + column_width / 2, error + 4 * PIXEL_SCALE * y_units_per_px, f"{error:.2f}%",
-                        ha="center", va="bottom", fontsize=8.5, color=INK_PRIMARY, family=FONT_FAMILY)
+                labeled_columns.append((left, error))
+
+    # Values are labeled on the "all charts" group only; the axis and table carry the rest.
+    # Labels are placed after all columns exist, so that each is measured against both neighbours.
+    renderer = figure.canvas.get_renderer()
+    obstacles = [patch.get_window_extent(renderer) for patch in ax.patches]
+    label_lift = 4 * PIXEL_SCALE * y_units_per_px
+    for left, error in labeled_columns:
+        label_box = place_value_label(ax, renderer, left, column_width, error + label_lift, f"{error:.2f}%",
+                                      obstacles)
+        if label_box is not None:
+            obstacles.append(label_box)
 
     # Recessive axes: hairline horizontal grid, baseline, no tick marks.
     ax.set_xticks(range(group_count), list(CHART_TYPE_TITLES.values()))
@@ -138,6 +173,7 @@ def plot_mean_errors(summary, image_path, subtitle):
 
     Path(image_path).parent.mkdir(parents=True, exist_ok=True)
     figure.savefig(image_path, dpi=DPI, facecolor=SURFACE, metadata={"Software": None})
+    return figure
 
 
 def write_readme(output_dir, common_summary, full_summary, chosen_model, reason, subset_notes,

@@ -37,6 +37,21 @@ def test_mean_error_chart_is_written(tmp_path):
         assert image.width >= 1200 and image.height >= 600
 
 
+def test_value_labels_cover_no_column_and_no_other_label(tmp_path):
+    # In the "all" group DePlot's column (4.00%) is taller than UniChart's (2.00%). A label
+    # is wider than its 24 px column, so centered on UniChart's cap it reaches over DePlot's.
+    figure = plot_mean_errors(example_summary(), tmp_path / "mean_error_by_model.png", subtitle="60 charts")
+
+    renderer = figure.canvas.get_renderer()
+    ax = figure.axes[0]
+    assert [text.get_text() for text in ax.texts] == ["4.00%", "2.00%"]
+    label_boxes = [text.get_window_extent(renderer) for text in ax.texts]
+    column_boxes = [patch.get_window_extent(renderer) for patch in ax.patches]
+    for label_box in label_boxes:
+        assert not any(label_box.overlaps(column_box) for column_box in column_boxes)
+    assert not label_boxes[0].overlaps(label_boxes[1])
+
+
 def test_readme_states_the_decision_and_links_the_files(tmp_path):
     write_readme(
         tmp_path, example_summary(), example_summary(), chosen_model="unichart",
