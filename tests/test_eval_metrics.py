@@ -1,0 +1,98 @@
+"""Tests for the per-value and per-chart evaluation, the summary table and the selection rule."""
+
+from types import SimpleNamespace
+
+import pandas as pd
+import pytest
+
+from chart_digitizer.eval.metrics import evaluate_chart, select_model, summarize
+
+# A two-series bar chart; the y axis spans 0-50, so an error of 1 is 2% of the range.
+BAR_CHART = SimpleNamespace(
+    chart_id="val_0000", chart_type="bar", series_names=["A", "B"], x_labels=["Mon", "Tue"],
+    values={"A": [10.0, 20.0], "B": [30.0, 40.0]}, y_limits=(0.0, 50.0),
+)
+LINE_CHART = SimpleNamespace(
+    chart_id="val_0001", chart_type="line", series_names=["S"], x_labels=["1", "2"],
+    values={"S": [1.0, 2.0]}, y_limits=(0.0, 10.0),
+)
+
+
+def test_evaluate_chart_gives_one_row_per_true_value():
+    prediction = {"first": {"Mon": 11.0, "Tue": 20.0}, "second": {"Mon": 30.0}}
+    value_rows, chart_row = evaluate_chart("m", BAR_CHART, prediction, parsed=True, seconds=2.5)
+
+    errors = {(row["series"], row["x_label"]): row["norm_error_pct"] for row in value_rows}
+    assert errors == {("A", "Mon"): pytest.approx(2.0), ("A", "Tue"): 0.0, ("B", "Mon"): 0.0, ("B", "Tue"): None}
+    missing_row = value_rows[-1]
+    assert missing_row["match_method"] == "missing" and missing_row["pred_value"] is None
+    assert value_rows[0]["pred_series"] == "first" and value_rows[0]["y_range"] == 50.0
+    assert chart_row == {
+        "model": "m", "chart_id": "val_0000", "chart_type": "bar", "n_series": 2, "n_points": 2,
+        "parsed": True, "count_match": False, "n_values": 4, "n_matched": 3, "seconds": 2.5,
+    }
+
+
+def test_matching_counts_are_a_count_match():
+    prediction = {"x": {"Mon": 10.0, "Tue": 20.0}, "y": {"Mon": 30.0, "Tue": 40.0}}
+    _, chart_row = evaluate_chart("m", BAR_CHART, prediction, parsed=True, seconds=1.0)
+    assert chart_row["count_match"] and chart_row["n_matched"] == 4
+
+
+def test_an_unparsed_reading_leaves_every_value_missing():
+    value_rows, chart_row = evaluate_chart("m", BAR_CHART, {}, parsed=False, seconds=9.0)
+    assert [row["match_method"] for row in value_rows] == ["missing"] * 4
+    assert not chart_row["parsed"] and not chart_row["count_match"] and chart_row["n_matched"] == 0
+
+
+def test_summary_per_model_and_chart_type():
+    bar_values, bar_chart = evaluate_chart(
+        "m", BAR_CHART, {"first": {"Mon": 11.0, "Tue": 20.0}, "second": {"Mon": 30.0}}, parsed=True, seconds=2.0)
+    line_values, line_chart = evaluate_chart("m", LINE_CHART, {}, parsed=False, seconds=4.0)
+
+    summary = summarize([bar_chart, line_chart], bar_values + line_values).set_index(["model", "chart_type"])
+
+    bar_row = summary.loc[("m", "bar")]
+    assert bar_row["charts"] == 1
+    assert bar_row["parse_success_pct"] == 100.0
+    assert bar_row["count_match_pct"] == 0.0
+    assert bar_row["coverage_pct"] == pytest.approx(75.0)
+    assert bar_row["mean_error_pct"] == pytest.approx(2.0 / 3)
+    assert bar_row["median_error_pct"] == 0.0
+    assert bar_row["within_2_pct"] == pytest.approx(75.0)  # the missing value is not within 2%
+    assert bar_row["within_5_pct"] == pytest.approx(75.0)
+    all_row = summary.loc[("m", "all")]
+    assert all_row["charts"] == 2
+    assert all_row["parse_success_pct"] == 50.0
+    assert all_row["coverage_pct"] == pytest.approx(50.0)  # 3 of 6 true values
+    assert all_row["within_2_pct"] == pytest.approx(50.0)
+    assert all_row["seconds_per_chart"] == 3.0
+    assert pd.isna(summary.loc[("m", "line"), "mean_error_pct"])
+
+
+def summary_of(*models):
+    """A summary table with only the columns the selection rule reads ('all' rows)."""
+    return pd.DataFrame([
+        {"model": name, "chart_type": "all", "parse_success_pct": parse, "mean_error_pct": error,
+         "seconds_per_chart": seconds}
+        for name, parse, error, seconds in models
+    ])
+
+
+def test_selection_takes_the_lowest_mean_error_among_models_that_parse_90_percent():
+    summary = summary_of(("a", 100.0, 3.0, 10.0), ("b", 80.0, 1.0, 5.0), ("c", 95.0, 4.0, 2.0))
+    chosen, reason = select_model(summary)
+    assert chosen == "a"
+    assert "b" in reason and "80" in reason  # the excluded model is named with its parse rate
+
+
+def test_selection_takes_the_faster_model_within_half_a_point():
+    chosen, reason = select_model(summary_of(("a", 100.0, 3.0, 10.0), ("c", 95.0, 3.4, 2.0)))
+    assert chosen == "c"
+    assert "faster" in reason
+
+
+def test_selection_without_an_eligible_model():
+    chosen, reason = select_model(summary_of(("a", 50.0, 1.0, 1.0)))
+    assert chosen is None
+    assert "90" in reason
