@@ -1,0 +1,13 @@
+subset,model,chart_type,charts,parse_success_pct,count_match_pct,coverage_pct,mean_error_pct,median_error_pct,capped_mean_error_pct,within_2_pct,within_5_pct,seconds_per_chart,device
+common,deplot,bar,60,100.0,98.333,100.0,70.63,0.167,2.332,96.689,96.689,11.832,CPU
+common,deplot,line,60,100.0,93.333,95.872,4.795,0.083,5.836,91.121,92.445,15.222,CPU
+common,deplot,all,120,100.0,95.833,97.58,32.707,0.162,4.387,93.425,94.201,13.527,CPU
+common,unichart,bar,60,100.0,98.333,98.344,34.982,0.167,5.529,85.21,89.625,14.409,CPU
+common,unichart,line,60,98.333,86.667,89.174,16.939,0.48,18.029,62.85,70.093,20.106,CPU
+common,unichart,all,120,99.167,92.5,92.968,24.835,0.239,12.858,72.1,78.174,17.258,CPU
+all,deplot,bar,60,100.0,98.333,100.0,70.63,0.167,2.332,96.689,96.689,11.832,CPU
+all,deplot,line,60,100.0,93.333,95.872,4.795,0.083,5.836,91.121,92.445,15.222,CPU
+all,deplot,all,120,100.0,95.833,97.58,32.707,0.162,4.387,93.425,94.201,13.527,CPU
+all,unichart,bar,60,100.0,98.333,98.344,34.982,0.167,5.529,85.21,89.625,14.409,CPU
+all,unichart,line,60,98.333,86.667,89.174,16.939,0.48,18.029,62.85,70.093,20.106,CPU
+all,unichart,all,120,99.167,92.5,92.968,24.835,0.239,12.858,72.1,78.174,17.258,CPU
