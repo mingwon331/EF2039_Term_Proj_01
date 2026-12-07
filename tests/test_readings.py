@@ -1,0 +1,59 @@
+"""Tests for the common model-reading records and the import of OneChart's Colab results."""
+
+import pytest
+
+from chart_digitizer.ai_path.onechart import readings_from_colab_results
+from chart_digitizer.ai_path.reading import ChartReading, load_records, save_records
+from chart_digitizer.synth.dataset import generate_chart
+from test_onechart_parser import SINGLE_SERIES_RELIABLE
+
+
+def test_records_survive_a_jsonl_round_trip(tmp_path):
+    reading = ChartReading(
+        model_name="deplot", image_path="val/val_0000.png", raw_output="A | 1",
+        table={"value": {"A": 1.0}}, seconds=12.3456, parse_error=None,
+    )
+    output_path = tmp_path / "raw" / "deplot_val.jsonl"
+    save_records(output_path, [reading.to_record("val_0000"), reading.to_record("val_0001")])
+    records = load_records(output_path)
+    assert [record["chart_id"] for record in records] == ["val_0000", "val_0001"]
+    assert records[0]["table"] == {"value": {"A": 1.0}}
+    assert records[0]["seconds"] == pytest.approx(12.346)
+
+
+def test_reading_counts_as_parsed_only_with_numbers():
+    with_numbers = ChartReading("m", "x.png", "raw", {"s": {"A": 1.0}}, 1.0)
+    empty_table = ChartReading("m", "x.png", "raw", {}, 1.0)
+    failed = ChartReading("m", "x.png", "raw", {}, 1.0, parse_error="no table")
+    assert with_numbers.parsed and not empty_table.parsed and not failed.parsed
+
+
+def test_colab_results_become_readings_and_fingerprints_are_checked(tmp_path):
+    first_chart = generate_chart(seed=2039, split="val", index=0, output_dir=tmp_path)
+    second_chart = generate_chart(seed=2039, split="val", index=1, output_dir=tmp_path)
+    third_chart = generate_chart(seed=2039, split="val", index=2, output_dir=tmp_path)
+    colab_results = {"records": [
+        {"chart_id": "val_0000", "image_file": "val/val_0000.png", "raw_output": SINGLE_SERIES_RELIABLE,
+         "seconds": 1.5, "reliable_distance": 0.0123, "error": None,
+         "ground_truth_fingerprint": first_chart.table_fingerprint()},
+        {"chart_id": "val_0001", "image_file": "val/val_0001.png", "raw_output": SINGLE_SERIES_RELIABLE,
+         "seconds": 1.2, "reliable_distance": 0.0123, "error": None,
+         "ground_truth_fingerprint": "0" * 40},  # Colab generated a different chart
+        {"chart_id": "val_0002", "image_file": "val/val_0002.png", "raw_output": "",
+         "seconds": 0.4, "reliable_distance": None, "error": "RuntimeError: CUDA error",
+         "ground_truth_fingerprint": third_chart.table_fingerprint()},
+    ]}
+    ground_truths = {"val_0000": first_chart, "val_0001": second_chart, "val_0002": third_chart}
+
+    readings, mismatched_ids = readings_from_colab_results(colab_results, ground_truths)
+
+    assert mismatched_ids == ["val_0001"]
+    assert sorted(readings) == ["val_0000", "val_0002"]
+    reliable_reading = readings["val_0000"]
+    assert reliable_reading.model_name == "onechart"
+    assert reliable_reading.table == {"value": {"Jan": 8.6, "Feb": 1600.0, "Mar": 9.8}}
+    assert reliable_reading.seconds == 1.5
+    assert reliable_reading.extra == {"reliable_distance": 0.0123, "reliable": True}
+    failed_reading = readings["val_0002"]
+    assert not failed_reading.parsed
+    assert "CUDA error" in failed_reading.parse_error

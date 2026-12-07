@@ -16,6 +16,7 @@ reliable when it is below 0.1. ("distence" is the model's own spelling.)
 import json
 import re
 
+from chart_digitizer.ai_path.reading import ChartReading
 from chart_digitizer.ai_path.table_parsing import TableParseError, parse_number
 
 ONECHART_MODEL_ID = "kppkkp/OneChart"
@@ -87,3 +88,39 @@ def parse_onechart_reliability(raw_output):
     else:
         reliable = None
     return {"reliable_distance": float(match.group(1)) if match else None, "reliable": reliable}
+
+
+def readings_from_colab_results(colab_results, ground_truths):
+    """Turn the Colab notebook's results into ChartReadings, keyed by chart id.
+
+    ground_truths maps chart ids to the locally generated ChartGroundTruth. A record whose
+    data-table fingerprint differs from the local chart was computed on a different
+    chart; it is left out and its id returned in mismatched_ids.
+    """
+    readings = {}
+    mismatched_ids = []
+    for record in colab_results["records"]:
+        chart_id = record["chart_id"]
+        local_ground_truth = ground_truths.get(chart_id)
+        if local_ground_truth is None or local_ground_truth.table_fingerprint() != record["ground_truth_fingerprint"]:
+            mismatched_ids.append(chart_id)
+            continue
+
+        # Parse the table; a failed chat() call or an unreadable output is a parse failure.
+        raw_output = record["raw_output"]
+        table, parse_error = {}, record.get("error")
+        if parse_error is None:
+            try:
+                table = parse_onechart_output(raw_output)
+            except TableParseError as error:
+                parse_error = str(error)
+        readings[chart_id] = ChartReading(
+            model_name="onechart",
+            image_path=record["image_file"],
+            raw_output=raw_output,
+            table=table,
+            seconds=record["seconds"],
+            parse_error=parse_error,
+            extra=parse_onechart_reliability(raw_output),
+        )
+    return readings, mismatched_ids
