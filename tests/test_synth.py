@@ -10,6 +10,7 @@ Colab notebook relies on this to rebuild only the validation split).
 import csv
 import json
 from collections import Counter
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -36,6 +37,12 @@ from chart_digitizer.synth.render import build_figure, figure_inches
 from chart_digitizer.synth.sampling import sample_chart_spec
 
 TEST_SEED = 2039
+SAMPLES_DIR = Path(__file__).resolve().parents[1] / "data" / "samples"
+
+
+def load_committed_samples():
+    """Load the ground truth of every committed sample chart."""
+    return [ChartGroundTruth.load_json(path) for path in sorted(SAMPLES_DIR.glob("*.json"))]
 
 
 def sample_spec(split, index):
@@ -89,6 +96,26 @@ def assert_pixels_round_trip(ground_truth):
 def test_generated_mark_pixels_map_back_to_values(generated_charts):
     for ground_truth, _ in generated_charts:
         assert_pixels_round_trip(ground_truth)
+
+
+def test_committed_sample_pixels_map_back_to_values():
+    samples = load_committed_samples()
+    assert len(samples) == 12
+    for ground_truth in samples:
+        assert_pixels_round_trip(ground_truth)
+
+
+def test_committed_samples_cover_each_type_and_series_count():
+    combinations = Counter((gt.chart_type, len(gt.series_names)) for gt in load_committed_samples())
+    expected = {(chart_type, n_series) for chart_type in ("bar", "line") for n_series in (1, 2, 3)}
+    assert set(combinations) == expected
+
+
+def test_committed_samples_match_the_current_generator(tmp_path):
+    """The committed samples must be exactly what the generator produces today."""
+    regenerated = generate_chart(seed=TEST_SEED, split="sample", index=5, output_dir=tmp_path)
+    committed = ChartGroundTruth.load_json(SAMPLES_DIR / "sample_0005.json")
+    assert regenerated == committed
 
 
 def test_figure_inches_give_the_requested_whole_pixels():

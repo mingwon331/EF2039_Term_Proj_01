@@ -1,0 +1,163 @@
+{
+  "chart_id": "sample_0001",
+  "split": "sample",
+  "seed": 2039,
+  "chart_type": "line",
+  "series_names": [
+    "Price"
+  ],
+  "x_labels": [
+    "Admin",
+    "Finance",
+    "Support",
+    "Quality",
+    "Sales",
+    "IT",
+    "Research",
+    "HR",
+    "Operations",
+    "Training",
+    "Marketing",
+    "Legal",
+    "Design",
+    "Security"
+  ],
+  "values": {
+    "Price": [
+      0.66,
+      0.72,
+      0.64,
+      0.64,
+      0.75,
+      0.68,
+      0.67,
+      0.75,
+      0.81,
+      0.87,
+      0.88,
+      0.87,
+      0.86,
+      0.96
+    ]
+  },
+  "y_limits": [
+    0.6,
+    1.0
+  ],
+  "y_ticks": [
+    0.6,
+    0.65,
+    0.7,
+    0.75,
+    0.8,
+    0.85,
+    0.9,
+    0.95,
+    1.0
+  ],
+  "y_tick_labels": [
+    "0.60",
+    "0.65",
+    "0.70",
+    "0.75",
+    "0.80",
+    "0.85",
+    "0.90",
+    "0.95",
+    "1.00"
+  ],
+  "series_colors": {
+    "Price": "#a5a5a5"
+  },
+  "image_size": [
+    930,
+    711
+  ],
+  "plot_bbox": [
+    104.266,
+    29.28,
+    908.22,
+    558.307
+  ],
+  "mark_pixels": {
+    "Price": [
+      [
+        127.569,
+        478.953
+      ],
+      [
+        185.827,
+        399.599
+      ],
+      [
+        244.084,
+        505.405
+      ],
+      [
+        302.342,
+        505.405
+      ],
+      [
+        360.599,
+        359.922
+      ],
+      [
+        418.857,
+        452.502
+      ],
+      [
+        477.114,
+        465.728
+      ],
+      [
+        535.372,
+        359.922
+      ],
+      [
+        593.629,
+        280.568
+      ],
+      [
+        651.887,
+        201.214
+      ],
+      [
+        710.144,
+        187.988
+      ],
+      [
+        768.402,
+        201.214
+      ],
+      [
+        826.659,
+        214.44
+      ],
+      [
+        884.917,
+        82.183
+      ]
+    ]
+  },
+  "style": {
+    "x_label_kind": "departments",
+    "palette_name": "office",
+    "dpi": 121,
+    "font_family": "DejaVu Serif",
+    "font_size": 12,
+    "grid_mode": "y",
+    "legend_location": null,
+    "title": null,
+    "x_axis_label": "Department",
+    "y_axis_label": "Price",
+    "x_label_rotation": 45,
+    "hide_top_right_spines": true,
+    "axes_facecolor": "#eaeaf2",
+    "bar_group_width": 0.661023068859868,
+    "bar_edge_color": null,
+    "line_width": 1.906974700400373,
+    "line_marker": "s",
+    "marker_size": 5.374466363036868,
+    "dashed_extra_series": false
+  }
+}
