@@ -139,6 +139,18 @@ def test_ground_truth_json_loads_back_unchanged(generated_charts):
         assert ChartGroundTruth.load_json(output_dir / f"{ground_truth.chart_id}.json") == ground_truth
 
 
+def test_table_fingerprint_identifies_the_data_table(generated_charts):
+    ground_truth = generated_charts[0][0]
+    same_table = replace(ground_truth, mark_pixels={}, style={})  # pixels and style do not count
+    changed_value = replace(
+        ground_truth,
+        values={**ground_truth.values, ground_truth.series_names[0]: [0.0] * len(ground_truth.x_labels)},
+    )
+    assert len(ground_truth.table_fingerprint()) == 40  # SHA-1 hex digest
+    assert same_table.table_fingerprint() == ground_truth.table_fingerprint()
+    assert changed_value.table_fingerprint() != ground_truth.table_fingerprint()
+
+
 def test_saved_image_size_matches_ground_truth(generated_charts):
     for ground_truth, output_dir in generated_charts:
         with Image.open(output_dir / f"{ground_truth.chart_id}.png") as image:
