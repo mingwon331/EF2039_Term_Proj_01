@@ -5,7 +5,7 @@ from types import SimpleNamespace
 import pandas as pd
 import pytest
 
-from chart_digitizer.eval.metrics import evaluate_chart, select_model, summarize
+from chart_digitizer.eval.metrics import evaluate_chart, robustness_check, select_model, summarize
 
 # A two-series bar chart; the y axis spans 0-50, so an error of 1 is 2% of the range.
 BAR_CHART = SimpleNamespace(
@@ -30,6 +30,7 @@ def test_evaluate_chart_gives_one_row_per_true_value():
     assert chart_row == {
         "model": "m", "chart_id": "val_0000", "chart_type": "bar", "n_series": 2, "n_points": 2,
         "parsed": True, "count_match": False, "n_values": 4, "n_matched": 3, "seconds": 2.5,
+        "device": "CPU",
     }
 
 
@@ -61,21 +62,27 @@ def test_summary_per_model_and_chart_type():
     assert bar_row["median_error_pct"] == 0.0
     assert bar_row["within_2_pct"] == pytest.approx(75.0)  # the missing value is not within 2%
     assert bar_row["within_5_pct"] == pytest.approx(75.0)
+    assert bar_row["capped_mean_error_pct"] == pytest.approx((2.0 + 0.0 + 0.0 + 100.0) / 4)
     all_row = summary.loc[("m", "all")]
     assert all_row["charts"] == 2
     assert all_row["parse_success_pct"] == 50.0
     assert all_row["coverage_pct"] == pytest.approx(50.0)  # 3 of 6 true values
     assert all_row["within_2_pct"] == pytest.approx(50.0)
     assert all_row["seconds_per_chart"] == 3.0
+    assert all_row["capped_mean_error_pct"] == pytest.approx((2.0 + 100.0 * 3) / 6)
+    assert summary.loc[("m", "bar"), "device"] == "CPU"
     assert pd.isna(summary.loc[("m", "line"), "mean_error_pct"])
 
 
 def summary_of(*models):
-    """A summary table with only the columns the selection rule reads ('all' rows)."""
+    """A summary table with only the columns the selection rule reads ('all' rows).
+
+    Each model is (name, parse success %, mean error %, seconds per chart[, device]).
+    """
     return pd.DataFrame([
-        {"model": name, "chart_type": "all", "parse_success_pct": parse, "mean_error_pct": error,
-         "seconds_per_chart": seconds}
-        for name, parse, error, seconds in models
+        {"model": model[0], "chart_type": "all", "parse_success_pct": model[1], "mean_error_pct": model[2],
+         "seconds_per_chart": model[3], "device": model[4] if len(model) > 4 else "CPU"}
+        for model in models
     ])
 
 
@@ -101,3 +108,37 @@ def test_selection_without_an_eligible_model():
     chosen, reason = select_model(summary_of(("a", 50.0, 1.0, 1.0)))
     assert chosen is None
     assert "90" in reason
+
+
+def test_capped_mean_limits_each_error_to_the_full_axis_range():
+    chart = SimpleNamespace(chart_id="val_0002", chart_type="line", series_names=["S"], x_labels=["a", "b"],
+                            values={"S": [1.0, 1.5]}, y_limits=(0.0, 2.0))
+    # 150 read for 1.50 on a 0-2 axis is an error of 7,425% of the range; capped it counts 100%.
+    values, chart_row = evaluate_chart("m", chart, {"S": {"a": 1.0, "b": 150.0}}, parsed=True, seconds=1.0)
+    row = summarize([chart_row], values).set_index("chart_type").loc["all"]
+    assert row["mean_error_pct"] == pytest.approx(7425.0 / 2)
+    assert row["capped_mean_error_pct"] == pytest.approx(50.0)
+
+
+def test_speed_breaks_a_tie_only_between_models_measured_on_the_same_device():
+    # OneChart was timed on a Colab GPU; its seconds say nothing about CPU speed.
+    summary = summary_of(("unichart", 100.0, 3.0, 15.0, "CPU"), ("onechart", 100.0, 3.3, 0.8, "GPU (Tesla T4)"))
+    chosen, reason = select_model(summary)
+    assert chosen == "unichart"
+    assert "not comparable" in reason
+
+
+def test_robustness_check_names_the_winner_of_each_other_criterion():
+    summary = pd.DataFrame([
+        {"model": "deplot", "chart_type": "all", "median_error_pct": 0.5, "capped_mean_error_pct": 9.0,
+         "within_5_pct": 80.0, "coverage_pct": 99.0},
+        {"model": "unichart", "chart_type": "all", "median_error_pct": 0.2, "capped_mean_error_pct": 12.0,
+         "within_5_pct": 85.0, "coverage_pct": 95.0},
+    ])
+    lines = robustness_check(summary, display_name=str.upper)
+    assert lines == [
+        "Lowest median error: UNICHART (0.20%)",
+        "Lowest capped mean error: DEPLOT (9.00%)",
+        "Most values within 5% of the range: UNICHART (85.0%)",
+        "Highest coverage: DEPLOT (99.0%)",
+    ]

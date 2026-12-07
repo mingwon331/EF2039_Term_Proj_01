@@ -47,14 +47,14 @@ def display_name(model_name):
 def markdown_summary_table(summary):
     """Return the summary as a markdown table, one row per model and chart type."""
     header = ("| Model | Charts | Chart type | Parse success | Point-count match | Coverage | Mean error "
-              "| Median error | Within 2% | Within 5% | Seconds per chart |")
-    lines = [header, "|" + "---|" * 11]
+              "| Median error | Capped mean | Within 2% | Within 5% | Seconds per chart | Device |")
+    lines = [header, "|" + "---|" * 13]
     for row in summary.itertuples():
         lines.append(
             f"| {display_name(row.model)} | {row.charts} | {row.chart_type} | {row.parse_success_pct:.1f}% "
             f"| {row.count_match_pct:.1f}% | {row.coverage_pct:.1f}% | {row.mean_error_pct:.2f}% "
-            f"| {row.median_error_pct:.2f}% | {row.within_2_pct:.1f}% | {row.within_5_pct:.1f}% "
-            f"| {row.seconds_per_chart:.1f} |")
+            f"| {row.median_error_pct:.2f}% | {row.capped_mean_error_pct:.2f}% | {row.within_2_pct:.1f}% "
+            f"| {row.within_5_pct:.1f}% | {row.seconds_per_chart:.1f} | {row.device} |")
     return "\n".join(lines)
 
 
@@ -141,8 +141,11 @@ def plot_mean_errors(summary, image_path, subtitle):
 
 
 def write_readme(output_dir, common_summary, full_summary, chosen_model, reason, subset_notes,
-                 missing_models, image_name):
-    """Write results/model_selection/README.md with the tables, the chart and the decision."""
+                 missing_models, image_name, robustness_lines=()):
+    """Write results/model_selection/README.md with the tables, the chart and the decision.
+
+    robustness_lines say which model other criteria would favor on the same charts.
+    """
     decision = (f"**{display_name(chosen_model)}** is selected for the AI path." if chosen_model
                 else "**No model** meets the selection rule yet.")
     lines = [
@@ -160,8 +163,15 @@ def write_readme(output_dir, common_summary, full_summary, chosen_model, reason,
         "",
         "Rule: among the models that parse at least 90% of the charts, the lowest mean",
         "normalized error wins; if another model is within 0.5 percentage points, the faster",
-        "one wins. The rule is applied to the charts that every model read.",
+        "one wins (speeds are only compared between models timed on the same device). The rule",
+        "is applied to the charts that every model read.",
         "",
+    ]
+    if robustness_lines:
+        lines += ["Other criteria on the same charts (not part of the rule):", ""]
+        lines += [f"- {line}" for line in robustness_lines]
+        lines.append("")
+    lines += [
         "## Charts compared",
         "",
     ]
@@ -195,6 +205,9 @@ def write_readme(output_dir, common_summary, full_summary, chosen_model, reason,
         "  is sensitive to a few very wrong values (a value read as 347 instead of 3,473 on a",
         "  3,100-3,500 axis is an error of 782% of the range); the median and the within-2% / 5%",
         "  shares show the typical case.",
+        "- **Capped mean**: the mean over all true values with each error capped at 100% of the",
+        "  range and a missing value counted as 100%, so a few wildly wrong values cannot decide it",
+        "  and skipping values does not help.",
         "- **Matching**: predicted series are assigned to true series by the one-to-one assignment",
         "  with the lowest total error (models invent or swap series names). Points pair by x label",
         "  (case, spaces and \"1997.0\" = \"1997\" normalized); when the labels differ but the counts",
@@ -204,8 +217,10 @@ def write_readme(output_dir, common_summary, full_summary, chosen_model, reason,
         "- **Coverage**: share of the true values that got a predicted value.",
         "- **Within 2% / 5%**: share of all true values predicted within 2% / 5% of the y range",
         "  (a missing value counts as a miss).",
-        "- **Seconds per chart**: model inference and decoding on the CPU with 4 threads (half the",
-        "  physical cores) at below-normal priority, image loading excluded.",
+        "- **Seconds per chart**: measured where each model ran (the Device column). On the CPU:",
+        "  model inference and decoding with half the physical cores (4 threads here) at",
+        "  below-normal priority, image loading excluded. On the Colab GPU (OneChart): the whole",
+        "  `chat()` call, including its reliability check.",
         "",
         "## Files",
         "",

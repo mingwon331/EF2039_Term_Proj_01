@@ -15,7 +15,8 @@ def example_summary():
                 "model": model_name, "chart_type": chart_type, "charts": 30 if chart_type != "all" else 60,
                 "parse_success_pct": 100.0, "count_match_pct": 80.0, "coverage_pct": 95.0,
                 "mean_error_pct": error + offset, "median_error_pct": error / 2, "within_2_pct": 50.0,
-                "within_5_pct": 75.0, "seconds_per_chart": seconds,
+                "within_5_pct": 75.0, "seconds_per_chart": seconds, "capped_mean_error_pct": 10.0 + error,
+                "device": "CPU",
             })
     return pd.DataFrame(rows)
 
@@ -24,8 +25,9 @@ def test_markdown_table_has_one_row_per_model_and_chart_type():
     table = markdown_summary_table(example_summary())
     lines = table.splitlines()
     assert lines[0].startswith("| Model | Charts |")
+    assert "| Capped mean |" in lines[0] and lines[0].endswith("| Device |")
     assert len(lines) == 2 + 6
-    assert "| UniChart | 60 | all | 100.0% | 80.0% | 95.0% | 2.00% | 1.00% | 50.0% | 75.0% | 15.0 |" in lines
+    assert "| UniChart | 60 | all | 100.0% | 80.0% | 95.0% | 2.00% | 1.00% | 12.00% | 50.0% | 75.0% | 15.0 | CPU |" in lines
 
 
 def test_mean_error_chart_is_written(tmp_path):
@@ -40,10 +42,12 @@ def test_readme_states_the_decision_and_links_the_files(tmp_path):
         tmp_path, example_summary(), example_summary(), chosen_model="unichart",
         reason="UniChart has the lowest mean error.", subset_notes=["Common subset: 60 charts."],
         missing_models=["onechart"], image_name="mean_error_by_model.png",
+        robustness_lines=["Lowest median error: UniChart (1.00%)", "Highest coverage: DePlot (99.0%)"],
     )
     readme = (tmp_path / "README.md").read_text(encoding="utf-8")
     assert "**UniChart**" in readme
     assert "UniChart has the lowest mean error." in readme
     assert "Common subset: 60 charts." in readme
+    assert "- Lowest median error: UniChart (1.00%)" in readme and "- Highest coverage: DePlot (99.0%)" in readme
     assert "![" in readme and "mean_error_by_model.png" in readme
     assert "OneChart" in readme and "onechart_val_colab.ipynb" in readme
