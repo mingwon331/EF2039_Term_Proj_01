@@ -23,11 +23,12 @@ import pandas as pd
 REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO_ROOT))
 
-from chart_digitizer.ai_path.deplot import parse_deplot_output  # noqa: E402
+from chart_digitizer.ai_path.deplot import (  # noqa: E402
+    deplot_output_truncated, load_deplot_tokenizer, parse_deplot_output)
 from chart_digitizer.ai_path.onechart import parse_onechart_output  # noqa: E402
 from chart_digitizer.ai_path.reading import load_model_records  # noqa: E402
 from chart_digitizer.ai_path.table_parsing import TableParseError  # noqa: E402
-from chart_digitizer.ai_path.unichart import parse_unichart_output  # noqa: E402
+from chart_digitizer.ai_path.unichart import parse_unichart_output, unichart_output_truncated  # noqa: E402
 from chart_digitizer.eval.metrics import (  # noqa: E402
     error_concentration, evaluate_chart, robustness_check, select_model, summarize)
 from chart_digitizer.eval.report import display_name, plot_mean_errors, write_readme  # noqa: E402
@@ -37,7 +38,7 @@ from chart_digitizer.synth.ground_truth import ChartGroundTruth  # noqa: E402
 # Parsers of every candidate model, in the order the results list them.
 PARSERS = {"deplot": parse_deplot_output, "unichart": parse_unichart_output, "onechart": parse_onechart_output}
 SLOW_MODEL_SECONDS = 30.0  # models slower than this per chart were run on 60 charts only
-IMAGE_NAME = "mean_error_by_model.png"
+IMAGE_NAME = "capped_mean_error_by_model.png"
 
 
 def parse_arguments():
@@ -53,9 +54,24 @@ def parse_arguments():
     return parser.parse_args()
 
 
-def parse_again(model_name, raw_output):
-    """Parse a saved raw output with the model's current parser; return (table, parsed)."""
+def output_truncated(model_name, record, deplot_tokenizer):
+    """Whether a saved output stopped at its model's length limit (not known for OneChart)."""
+    if model_name == "deplot":
+        return deplot_output_truncated(record["raw_output"], deplot_tokenizer, extra=record.get("extra"))
+    if model_name == "unichart":
+        return unichart_output_truncated(record["raw_output"])
+    return False
+
+
+def parse_again(model_name, raw_output, truncated=False):
+    """Parse a saved raw output with the model's current parser; return (table, parsed).
+
+    A truncated DePlot output loses its last row, which may be cut (UniChart's parser
+    already drops it itself).
+    """
     try:
+        if model_name == "deplot":
+            return parse_deplot_output(raw_output, truncated=truncated), True
         return PARSERS[model_name](raw_output), True
     except TableParseError:
         return {}, False
@@ -83,15 +99,17 @@ def main():
     if not records_by_model:
         sys.exit(f"No raw outputs in {arguments.raw}; run scripts/run_chart_model.py first.")
 
-    # Evaluate every reading against its chart.
+    # Evaluate every reading against its chart (DePlot's tokenizer counts the tokens of old outputs).
+    deplot_tokenizer = load_deplot_tokenizer() if "deplot" in records_by_model else None
     chart_rows, value_rows = [], []
     for model_name, records in records_by_model.items():
         for chart_id in sorted(records):
             record = records[chart_id]
-            table, parsed = parse_again(model_name, record["raw_output"])
+            truncated = output_truncated(model_name, record, deplot_tokenizer)
+            table, parsed = parse_again(model_name, record["raw_output"], truncated)
             device = (record.get("extra") or {}).get("device", "CPU")  # local runs are on the CPU
             chart_values, chart_row = evaluate_chart(model_name, ground_truths[chart_id], table, parsed,
-                                                     record["seconds"], device=device)
+                                                     record["seconds"], device=device, truncated=truncated)
             value_rows += chart_values
             chart_rows.append(chart_row)
 
@@ -109,7 +127,9 @@ def main():
     subset_notes = [f"Charts every model read: {describe_charts(common_ids, ground_truths)}."]
     for model_name, records in records_by_model.items():
         mean_seconds = sum(record["seconds"] for record in records.values()) / len(records)
-        note = f"{display_name(model_name)}: {describe_charts(records, ground_truths)}, {mean_seconds:.1f} s per chart."
+        truncated_count = sum(row["truncated"] for row in chart_rows if row["model"] == model_name)
+        note = (f"{display_name(model_name)}: {describe_charts(records, ground_truths)}, {mean_seconds:.1f} s per chart; "
+                f"{truncated_count} outputs stopped at the length limit.")
         if len(records) < len(ground_truths) and mean_seconds > SLOW_MODEL_SECONDS:
             note += (f" It needs more than {SLOW_MODEL_SECONDS:.0f} s per chart on the CPU, so it was run on "
                      f"the first {len(records)} validation charts only (half bar, half line charts).")
@@ -135,7 +155,7 @@ def main():
     print(common_summary.round(2).to_string(index=False))
     print(f"Decision: {display_name(chosen_model) if chosen_model else 'none'}. {reason}")
     print("Other criteria: " + "; ".join(robustness_lines))
-    print("What decides the mean: " + "; ".join(concentration_lines))
+    print("What decides the plain mean: " + "; ".join(concentration_lines))
     print(f"Saved results to {output_dir}")
 
 

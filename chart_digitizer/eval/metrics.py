@@ -14,14 +14,18 @@ from chart_digitizer.eval.matching import match_series
 
 CHART_TYPES = ("bar", "line", "all")
 MIN_PARSE_SUCCESS_PCT = 90.0   # a model must parse at least this share of the charts
-TIE_MARGIN_PP = 0.5            # mean errors this close (percentage points) count as a tie
+TIE_MARGIN_PP = 0.5            # errors this close (percentage points) count as a tie
 ERROR_CAP_PCT = 100.0          # the capped mean counts each value as at most one full axis range
+# The selection rule ranks by the capped mean (changed from the plain mean after Day 1: one
+# chart read without decimal points decided the plain mean; see results/model_selection).
+SELECTION_COLUMN = "capped_mean_error_pct"
+SELECTION_DESCRIPTION = "capped mean error"
 # Other criteria reported next to the decision: (column, description, best is lowest?, format).
 ROBUSTNESS_CRITERIA = (
+    ("mean_error_pct", "Lowest mean error", True, "{:.2f}%"),
     ("median_error_pct", "Lowest median error", True, "{:.2f}%"),
-    ("capped_mean_error_pct", "Lowest capped mean error", True, "{:.2f}%"),
+    ("within_2_pct", "Most values within 2% of the range", False, "{:.1f}%"),
     ("within_5_pct", "Most values within 5% of the range", False, "{:.1f}%"),
-    ("coverage_pct", "Highest coverage", False, "{:.1f}%"),
 )
 
 
@@ -33,12 +37,13 @@ def ground_truth_table(ground_truth):
     }
 
 
-def evaluate_chart(model_name, ground_truth, pred_table, parsed, seconds, device="CPU"):
+def evaluate_chart(model_name, ground_truth, pred_table, parsed, seconds, device="CPU", truncated=False):
     """Compare a predicted table with a chart's ground truth; return (value_rows, chart_row).
 
     There is one value row per true value; a value the model did not give (or that could
     not be paired) has match_method "missing" and no error. device says where the model
-    ran, since seconds are only comparable on the same device.
+    ran, since seconds are only comparable on the same device; truncated marks an output
+    that stopped at the model's length limit.
     """
     y_bottom, y_top = ground_truth.y_limits
     y_range = y_top - y_bottom
@@ -87,6 +92,7 @@ def evaluate_chart(model_name, ground_truth, pred_table, parsed, seconds, device
         "n_matched": sum(row["pred_value"] is not None for row in value_rows),
         "seconds": seconds,
         "device": device,
+        "truncated": bool(truncated),
     }
     return value_rows, chart_row
 
@@ -139,14 +145,14 @@ def select_model(summary, min_parse_success_pct=MIN_PARSE_SUCCESS_PCT, tie_margi
                  display_name=str):
     """Apply the selection rule to the "all" rows of a summary; return (model name or None, reason).
 
-    Rule: among models that parse at least 90% of the charts, take the lowest mean
-    normalized error; if others are within 0.5 percentage points of it, take the fastest
-    of those. Speeds are only compared between models timed on the same device (a GPU
-    time says nothing about CPU speed). display_name turns model names into the names
-    used in the reason.
+    Rule: among models that parse at least 90% of the charts, take the lowest capped mean
+    error; if others are within 0.5 percentage points of it, take the fastest of those.
+    Speeds are only compared between models timed on the same device (a GPU time says
+    nothing about CPU speed). display_name turns model names into the names used in the
+    reason.
     """
     overall = summary[summary["chart_type"] == "all"]
-    eligible = overall[(overall["parse_success_pct"] >= min_parse_success_pct) & overall["mean_error_pct"].notna()]
+    eligible = overall[(overall["parse_success_pct"] >= min_parse_success_pct) & overall[SELECTION_COLUMN].notna()]
     excluded = overall[~overall.index.isin(eligible.index)]
     excluded_note = "".join(
         f" {display_name(row.model)} was excluded (parsed {row.parse_success_pct:.0f}% of the charts, below {min_parse_success_pct:.0f}%)."
@@ -154,30 +160,31 @@ def select_model(summary, min_parse_success_pct=MIN_PARSE_SUCCESS_PCT, tie_margi
     if eligible.empty:
         return None, f"No model parsed at least {min_parse_success_pct:.0f}% of the charts.{excluded_note}"
 
-    # Lowest mean error; within the tie margin, the fastest model timed on the same device.
-    most_accurate = eligible.loc[eligible["mean_error_pct"].idxmin()]
-    close = eligible[eligible["mean_error_pct"] <= most_accurate.mean_error_pct + tie_margin_pp]
+    # Lowest capped mean error; within the tie margin, the fastest model timed on the same device.
+    most_accurate = eligible.loc[eligible[SELECTION_COLUMN].idxmin()]
+    close = eligible[eligible[SELECTION_COLUMN] <= most_accurate[SELECTION_COLUMN] + tie_margin_pp]
     if "device" in close.columns:
         same_device = close[close["device"] == most_accurate.device]
     else:
         same_device = close
-    chosen = same_device.sort_values(["seconds_per_chart", "mean_error_pct"]).iloc[0]
+    chosen = same_device.sort_values(["seconds_per_chart", SELECTION_COLUMN]).iloc[0]
     if len(same_device) == 1:
-        reason = (f"{display_name(chosen.model)} has the lowest mean error ({chosen.mean_error_pct:.2f}% of the y range) "
-                  f"among the models that parsed at least {min_parse_success_pct:.0f}% of the charts.")
+        reason = (f"{display_name(chosen.model)} has the lowest {SELECTION_DESCRIPTION} "
+                  f"({chosen[SELECTION_COLUMN]:.2f}% of the y range) among the models that parsed at least "
+                  f"{min_parse_success_pct:.0f}% of the charts.")
     else:
-        others = ", ".join(f"{display_name(row.model)} {row.mean_error_pct:.2f}% / {row.seconds_per_chart:.1f} s"
-                           for row in same_device.itertuples() if row.model != chosen.model)
-        reason = (f"Mean errors within {tie_margin_pp} percentage points ({display_name(chosen.model)} "
-                  f"{chosen.mean_error_pct:.2f}% / {chosen.seconds_per_chart:.1f} s; {others}), "
-                  f"so the faster model, {display_name(chosen.model)}, was chosen.")
+        others = ", ".join(f"{display_name(row['model'])} {row[SELECTION_COLUMN]:.2f}% / {row['seconds_per_chart']:.1f} s"
+                           for _, row in same_device.iterrows() if row["model"] != chosen.model)
+        reason = (f"{SELECTION_DESCRIPTION.capitalize()}s within {tie_margin_pp} percentage points "
+                  f"({display_name(chosen.model)} {chosen[SELECTION_COLUMN]:.2f}% / {chosen.seconds_per_chart:.1f} s; "
+                  f"{others}), so the faster model, {display_name(chosen.model)}, was chosen.")
 
     # Models within the margin but timed elsewhere: their speed cannot break the tie.
     other_devices = close[~close.index.isin(same_device.index)]
     device_note = "".join(
-        f" {display_name(row.model)} ({row.mean_error_pct:.2f}%) is within {tie_margin_pp} points but was "
-        f"timed on {row.device}, so the speeds are not comparable and the lower error decides."
-        for row in other_devices.itertuples())
+        f" {display_name(row['model'])} ({row[SELECTION_COLUMN]:.2f}%) is within {tie_margin_pp} points but was "
+        f"timed on {row['device']}, so the speeds are not comparable and the lower error decides."
+        for _, row in other_devices.iterrows())
     return chosen.model, reason + device_note + excluded_note
 
 
