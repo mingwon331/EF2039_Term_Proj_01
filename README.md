@@ -70,8 +70,9 @@ Two environment files:
   pinned pip packages (the same list as `requirements.txt`).
 - `environment.lock.yml` — the full environment as tested, every conda and pip package
   with its exact version, made with `conda env export --no-builds` (the local `prefix:`
-  line removed, the PyTorch CPU wheel index added). `conda env create -f environment.lock.yml`
-  rebuilds exactly that environment.
+  line removed, the PyTorch CPU wheel index added, EasyOCR from its GitHub tag as in
+  `requirements.txt`). `conda env create -f environment.lock.yml` rebuilds exactly that
+  environment.
 
 Without conda, a virtual environment with the same pip packages also works:
 

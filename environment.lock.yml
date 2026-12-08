@@ -1,6 +1,7 @@
 # Full environment as tested (Windows 11, CPU only): every conda and pip package with its
 # exact version. Made with `conda env export --no-builds > environment.lock.yml`; the local
-# `prefix:` line was removed and the PyTorch CPU wheel index added for torch==2.14.1+cpu.
+# `prefix:` line was removed, the PyTorch CPU wheel index added for torch==2.14.1+cpu and
+# EasyOCR taken from its GitHub tag, as in requirements.txt (the export lists it by version).
 # environment.yml is the short file to create the environment from; this file records it.
 name: ef2039-chart
 channels:
@@ -37,7 +38,7 @@ dependencies:
       - colorama==0.4.6
       - contourpy==1.3.2
       - cycler==0.12.1
-      - easyocr==1.7.2
+      - easyocr @ git+https://github.com/JaidedAI/EasyOCR.git@v1.7.2
       - exceptiongroup==1.3.2
       - fastapi==0.162.5
       - filelock==4.1.0
