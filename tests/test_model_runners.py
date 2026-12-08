@@ -60,3 +60,10 @@ def test_deplot_runner_generates_with_the_key_value_cache(tiny_deplot_dir):
 
     # With the cache, each step feeds only the newest token.
     assert decoder_input_lengths == [1] * TINY_GENERATION_STEPS
+
+
+def test_deplot_runner_records_a_stop_at_the_token_limit(tiny_deplot_dir):
+    # The tiny model never writes its end token, so it always runs into the limit.
+    runner = DeplotRunner(model_id=str(tiny_deplot_dir), revision=None, max_new_tokens=TINY_GENERATION_STEPS)
+    reading = runner.run(SAMPLE_IMAGE)
+    assert reading.extra == {"generated_tokens": TINY_GENERATION_STEPS, "stopped_at_limit": True}

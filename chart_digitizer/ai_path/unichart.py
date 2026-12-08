@@ -29,6 +29,11 @@ PAD_TOKEN = "<pad>"
 ROW_SEPARATOR = re.compile(r"\s+&\s+")
 
 
+def unichart_output_truncated(raw_output):
+    """True when UniChart's text was cut at the length limit (it has no end token)."""
+    return ANSWER_START in raw_output and END_TOKEN not in raw_output
+
+
 def parse_unichart_output(raw_output):
     """Return {series: {x label: value}} from UniChart's decoded text.
 
@@ -36,7 +41,7 @@ def parse_unichart_output(raw_output):
     ("Characteristic", series names). Without the end token the text was cut at the
     length limit, so its last row may be cut too and is dropped.
     """
-    cut_at_length_limit = ANSWER_START in raw_output and END_TOKEN not in raw_output
+    cut_at_length_limit = unichart_output_truncated(raw_output)
     answer = raw_output.split(ANSWER_START)[-1].split(END_TOKEN)[0].replace(PAD_TOKEN, "")
     rows = [row.strip() for row in ROW_SEPARATOR.split(answer) if row.strip()]
     if cut_at_length_limit:

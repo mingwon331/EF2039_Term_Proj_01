@@ -6,7 +6,7 @@ The SAMPLE_* strings are real UniChart outputs on the committed samples (shorten
 import pytest
 
 from chart_digitizer.ai_path.table_parsing import TableParseError
-from chart_digitizer.ai_path.unichart import parse_unichart_output
+from chart_digitizer.ai_path.unichart import parse_unichart_output, unichart_output_truncated
 
 SAMPLE_0000_SINGLE_SERIES = (
     "<extract_data_table><s_answer> Characteristic | Value & Jan | 8.6 & Feb | 1.6 & Mar | 9.8 & Apr | 5.98</s>"
@@ -69,3 +69,8 @@ def test_ampersands_inside_labels_are_not_row_breaks():
 def test_output_without_numbers_is_a_parse_error(raw_output):
     with pytest.raises(TableParseError):
         parse_unichart_output(raw_output)
+
+
+def test_an_output_without_its_end_token_was_cut_at_the_length_limit():
+    assert unichart_output_truncated("<extract_data_table><s_answer> Characteristic | Value & 2001 | 4.0 & 2002 | 5")
+    assert not unichart_output_truncated("<extract_data_table><s_answer> Characteristic | Value & 2001 | 4.0</s>")
