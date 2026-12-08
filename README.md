@@ -120,6 +120,16 @@ first) and shows:
   y range), flagged, reasons;
 - the table as a **CSV download**.
 
+Select **Show flagged values only** to inspect the rows that need a second look.
+Compare the DePlot and CV readings against the original chart and check the reason
+in each row. Clear the checkbox to see all values again. Both views use the same
+analysis, and **Download full table (CSV)** includes every extracted row.
+
+On the sample `val_0092`, DePlot reads a bar near 1.5 as 150 on a 0–2 axis.
+The review view shows the nine flagged rows out of eighteen.
+
+![Switching between all 18 values and the 9 flagged rows on val_0092](results/flagged-review.gif)
+
 The command line writes the same table as CSV and prints the flagged values. Both say what
 went wrong, if anything (DePlot's output not readable or cut at its token limit, what the
 CV path could not find); the command line exits with code 1 when neither path read a value.
@@ -340,12 +350,10 @@ python scripts/crosscheck.py             # tau sweep on val; per-value records o
 
 ## Contributions
 
-To be filled in as the project progresses.
-
 | Member | Contributions |
 |---|---|
-| cksgus | |
-| mingwon331 | |
+| cksgus | Synthetic chart generation, model comparison, CV extraction, cross-check rules, and the initial Gradio app and CLI. |
+| mingwon331 | Flagged-value review workflow, regression tests, and demo, with Codex assistance. |
 
 ## Team
 
