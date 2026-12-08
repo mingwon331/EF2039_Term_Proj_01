@@ -174,3 +174,25 @@ def test_a_single_bar_on_the_baseline_does_not_make_a_bar_chart(monkeypatch):
         bar_reading = pipeline.CvReading("bar", calibration=object(), bars=bars[:bar_count])
         monkeypatch.setattr(pipeline, "read_bar_chart", lambda rgb, text_reader, reading=bar_reading: reading)
         assert pipeline.read_chart(image, None).chart_type == expected_type
+
+
+@pytest.mark.parametrize("mode", ["RGBA", "LA", "P"])
+def test_a_transparent_background_is_read_as_white(tmp_path, mode):
+    from chart_digitizer.cv_path.pipeline import load_rgb
+
+    # A chart saved with a transparent background: a dark mark on fully transparent black pixels.
+    rgba = np.zeros((20, 20, 4), dtype=np.uint8)
+    rgba[5:15, 5:15] = (30, 30, 30, 255)
+    if mode == "P":
+        image = Image.new("P", (20, 20), 0)
+        image.putpalette([0, 0, 0, 30, 30, 30] + [0] * 762)
+        image.paste(1, (5, 5, 15, 15))
+        image.info["transparency"] = 0
+    else:
+        image = Image.fromarray(rgba, "RGBA").convert(mode)
+    image.save(tmp_path / "chart.png")
+    inputs = [tmp_path / "chart.png", Image.open(tmp_path / "chart.png")] + ([rgba] if mode == "RGBA" else [])
+    for source in inputs:
+        rgb = load_rgb(source)
+        assert rgb.shape == (20, 20, 3)
+        assert tuple(rgb[0, 0]) == (255, 255, 255) and tuple(rgb[10, 10]) == (30, 30, 30)

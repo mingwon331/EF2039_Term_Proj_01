@@ -73,7 +73,9 @@ def build_app(digitizer):
     with gr.Blocks(title="Chart digitizer", analytics_enabled=False) as page:
         gr.Markdown(INTRODUCTION)
         with gr.Row():
-            image = gr.Image(type="filepath", label="Chart image")
+            # image_mode=None: Gradio passes the uploaded file as it is (it would convert an RGBA chart
+            # to RGB, its transparent parts black); load_rgb puts transparent parts on white.
+            image = gr.Image(type="filepath", label="Chart image", image_mode=None)
             overlay = gr.Image(label="Overlay (flagged values in red)", interactive=False)
         button = gr.Button("Read chart", variant="primary")
         summary = gr.Markdown()

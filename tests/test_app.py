@@ -66,6 +66,15 @@ def test_the_page_sends_no_usage_data_to_gradio(monkeypatch):
     assert calls == []
 
 
+def test_the_uploaded_chart_reaches_the_reader_as_the_original_file():
+    import gradio as gr
+
+    # image_mode=None: Gradio would otherwise convert an RGBA upload to RGB, its transparent parts black.
+    page = app.build_app(ChartDigitizer(deplot_runner=FakeDeplot(), read_cv=cv_reading))
+    inputs = [block for block in page.blocks.values() if isinstance(block, gr.Image) and block.label == "Chart image"]
+    assert len(inputs) == 1 and inputs[0].type == "filepath" and inputs[0].image_mode is None
+
+
 def test_the_summary_says_what_went_wrong():
     class CutDeplot(FakeDeplot):
         last_generation = {"stopped_at_limit": True}
