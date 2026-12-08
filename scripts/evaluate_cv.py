@@ -47,7 +47,7 @@ def plain_json(value):
 def parse_arguments():
     """Read the command-line options."""
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--chart-type", choices=("bar",), default="bar")
+    parser.add_argument("--chart-type", choices=("bar", "line"), default="bar")
     parser.add_argument("--split", choices=("train", "val"), default="train",
                         help="train (development) or val; test is never used here")
     parser.add_argument("--threads", type=int, default=None, help="CPU threads (default: half the cores)")
@@ -243,12 +243,12 @@ def main():
 
     import numpy as np
 
-    from chart_digitizer.cv_path.pipeline import load_rgb, read_bar_chart
+    from chart_digitizer.cv_path.pipeline import load_rgb, read_bar_chart, read_line_chart
     from chart_digitizer.eval.cv_stages import score_chart
     from chart_digitizer.synth.dataset import read_index
     from chart_digitizer.synth.ground_truth import ChartGroundTruth
 
-    read_chart = {"bar": read_bar_chart}[arguments.chart_type]
+    read_chart = {"bar": read_bar_chart, "line": read_line_chart}[arguments.chart_type]
     index_rows = [row for row in read_index(DATA_DIR / "index.csv")
                   if row["split"] == arguments.split and row["chart_type"] == arguments.chart_type]
     index_rows = index_rows[:arguments.limit] if arguments.limit else index_rows
