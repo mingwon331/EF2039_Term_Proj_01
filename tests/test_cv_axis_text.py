@@ -4,8 +4,11 @@ import pytest
 
 from chart_digitizer.cv_path.axis_text import (
     TextBox,
+    anchor_x,
     assign_x_labels,
     assign_y_tick_labels,
+    boxes_from_rotated_strip,
+    looks_vertical,
     tick_label_values,
 )
 
@@ -104,3 +107,19 @@ def test_the_x_axis_title_below_the_labels_loses_to_the_label():
     boxes = [box("Mango", 180, 310, 220, 322), box("Fruit", 185, 340, 215, 352)]
     labels = assign_x_labels(boxes, [100.0, 200.0, 300.0])
     assert [label.text for label in labels] == ["", "Mango", ""]
+
+
+def test_boxes_read_in_the_clockwise_rotated_strip_map_back_to_upright_image_boxes():
+    # A strip 100 rows high from image row 200, turned 90 degrees clockwise: a word read at
+    # columns 10-40 and rows 50-62 of the turned strip stands at image columns 50-62, rows 260-290.
+    turned = box("Admin", 10, 50, 40, 62)
+    (mapped,) = boxes_from_rotated_strip([turned], strip_top=200, strip_height=100)
+    assert (mapped.text, mapped.left, mapped.right, mapped.top, mapped.bottom) == ("Admin", 50, 62, 260, 290)
+    assert anchor_x(mapped) == pytest.approx(56)   # vertical text is centered on its tick
+
+
+def test_mostly_tall_boxes_mean_vertical_labels():
+    vertical_misreads = [box("1", 80, 4, 100, 60), box("L", 222, 2, 248, 77), box("Department", 396, 100, 502, 124)]
+    assert looks_vertical(vertical_misreads)
+    assert not looks_vertical([box("Apple", 80, 310, 120, 322), box("Pear", 182, 310, 218, 322)])
+    assert not looks_vertical([])

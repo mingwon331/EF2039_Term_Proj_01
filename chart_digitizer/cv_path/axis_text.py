@@ -11,7 +11,10 @@ labels found at the other ticks.
 x labels: the strip below the tick marks is read the same way, without an allowlist. Each
 box is attached to the nearest x tick mark: horizontal and vertical labels are centered
 on their tick, slanted labels end at it (top right). Below the labels may sit the x-axis
-title; for each tick the box closest to the axis wins.
+title; for each tick the box closest to the axis wins. The text recognizer reads upright
+text only: when most boxes are much taller than wide, the labels are rotated by 90 degrees
+(drawn bottom to top), so the strip is read again turned 90 degrees clockwise, and the
+reading with the higher total confidence is kept.
 
 Thousands separators: OCR sometimes reads the comma of "8,000" as a period. Periods
 followed by groups of three digits are read as thousands separators when other labels on
@@ -44,6 +47,7 @@ RIGHT_ALIGN_SHARE = 0.6     # ... or within this share of their own height
 CENTER_MATCH_SHARE = 0.75   # a y label's center is at most this share of its height from its tick
 SLANT_MIN_DEGREES = 15      # x labels whose top edge is tilted this much (and not vertical) are slanted
 SLANT_MAX_DEGREES = 75
+VERTICAL_BOX_RATIO = 1.5    # a box at least this many times taller than wide holds vertical text
 TICK_LENGTH_POINTS = 3.5    # matplotlib's default major tick length, used to estimate the font scale
 
 PERIOD_GROUPS = re.compile(r"-?[1-9]\d{0,2}(\.\d{3})+")      # 8.000 or 1.500.000
@@ -205,6 +209,33 @@ def anchor_x(box):
     return (box.left + box.right) / 2
 
 
+def looks_vertical(boxes):
+    """True if most boxes with text are much taller than wide (x labels rotated by 90 degrees)."""
+    boxes = [box for box in boxes if box.text.strip()]
+    tall = sum(box.height >= VERTICAL_BOX_RATIO * (box.right - box.left) for box in boxes)
+    return bool(boxes) and tall > len(boxes) / 2
+
+
+def boxes_from_rotated_strip(boxes, strip_top, strip_height, strip_left=0.0):
+    """Boxes read in a strip turned 90 degrees clockwise, back in image coordinates.
+
+    Turning the strip clockwise makes text drawn bottom to top upright: column u of the
+    turned strip is image row strip_top + strip_height - u, and its row v is image column
+    strip_left + v.
+    """
+    def to_image(point):
+        column, row = point
+        return (strip_left + row, strip_top + strip_height - column)
+
+    return [
+        TextBox(text=box.text, confidence=box.confidence,
+                left=strip_left + box.top, right=strip_left + box.bottom,
+                top=strip_top + strip_height - box.right, bottom=strip_top + strip_height - box.left,
+                corners=tuple(to_image(point) for point in box.corners))
+        for box in boxes
+    ]
+
+
 def assign_x_labels(boxes, tick_columns):
     """One XLabel per tick column (in the given order), from the boxes read below the axis."""
     boxes = [box for box in boxes if box.text.strip()]
@@ -339,10 +370,20 @@ class AxisTextReader:
         return readings
 
     def read_x_labels(self, rgb, plot_area, tick_columns, y_tick_rows=()):
-        """XLabels for the x tick marks, from the strip below them."""
+        """XLabels for the x tick marks, from the strip below them (turned if the labels are vertical)."""
         if not tick_columns:
             return []
         length = tick_length(rgb, plot_area, y_tick_rows) if y_tick_rows else 4.0
-        boxes = self.read_region(rgb, 0, plot_area.bottom_axis_row + length + 2, rgb.shape[1], rgb.shape[0],
-                                 self.settings.x_scale)
-        return assign_x_labels(boxes, tick_columns)
+        strip_top = int(round(plot_area.bottom_axis_row + length + 2))
+        boxes = self.read_region(rgb, 0, strip_top, rgb.shape[1], rgb.shape[0], self.settings.x_scale)
+        labels = assign_x_labels(boxes, tick_columns)
+
+        # Labels rotated by 90 degrees: read the strip turned clockwise; the more confident reading wins.
+        if looks_vertical(boxes):
+            turned = np.ascontiguousarray(np.rot90(rgb[strip_top:], k=-1))
+            turned_boxes = self.read_region(turned, 0, 0, turned.shape[1], turned.shape[0], self.settings.x_scale)
+            turned_labels = assign_x_labels(
+                boxes_from_rotated_strip(turned_boxes, strip_top, rgb.shape[0] - strip_top), tick_columns)
+            if sum(label.confidence for label in turned_labels) > sum(label.confidence for label in labels):
+                labels = turned_labels
+        return labels

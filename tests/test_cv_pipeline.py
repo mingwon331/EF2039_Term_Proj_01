@@ -39,6 +39,22 @@ def chart_without_axis_lines():
     return np.asarray(canvas.buffer_rgba())[..., :3].copy()
 
 
+def chart_with_vertical_labels():
+    """A bar chart whose x labels are rotated by 90 degrees, as the generator draws long labels."""
+    figure = Figure(figsize=(6, 4), dpi=100, facecolor="#ffffff")
+    canvas = FigureCanvasAgg(figure)
+    ax = figure.add_subplot()
+    ax.bar(range(5), [3, 7, 5, 9, 4], color="#2ca02c", width=0.8)
+    ax.set_ylim(0, 10)
+    ax.set_xticks(range(5), labels=VERTICAL_LABELS, rotation=90)
+    figure.tight_layout()
+    canvas.draw()
+    return np.asarray(canvas.buffer_rgba())[..., :3].copy()
+
+
+VERTICAL_LABELS = ["Admin", "Legal", "Support", "Finance", "Research"]
+
+
 def true_series_index(reading, ground_truth, series_name):
     """The reading's series whose color is closest to the true series color (scoring only)."""
     true_color = tuple(int(ground_truth.series_colors[series_name][index:index + 2], 16) for index in (1, 3, 5))
@@ -102,3 +118,8 @@ def test_a_blank_image_gives_an_empty_reading_with_a_note(text_reader):
     reading = read_bar_chart(np.full((200, 300, 3), 255, dtype=np.uint8), text_reader)
     assert reading.plot_area is None and reading.values == {}
     assert reading.notes
+
+
+def test_x_labels_rotated_by_90_degrees_are_read(text_reader):
+    reading = read_bar_chart(chart_with_vertical_labels(), text_reader)
+    assert reading.categories == VERTICAL_LABELS
