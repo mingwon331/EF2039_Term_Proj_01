@@ -10,8 +10,8 @@ Steps:
    (nearest x tick); lines: the y of every series at every x position (see lines.py);
 6. the table: one row per category, one column per series.
 
-A chart of unknown type (read_chart) is read as a bar chart if bars stand on its baseline,
-else as a line chart.
+A chart of unknown type (read_chart) is read as a bar chart if at least two bars stand on
+its baseline (a single one can be a line touching it), else as a line chart.
 
 Bar series are named "Series 1", "Series 2", ... in their left-to-right order inside the
 categories, which is the legend order of grouped bar charts; line series in the order of
@@ -38,6 +38,7 @@ from chart_digitizer.cv_path.plot_area import PlotArea, find_plot_area, find_x_t
 FALLBACK_SCALE = 2.0      # upscaling of the whole image when looking for tick labels without axes
 FALLBACK_ALIGN_PX = 4.0   # labels of one y axis end within this many pixels of each other
 FALLBACK_MIN_LABELS = 3
+MIN_BARS = 2                # a bar chart has several bars; one run on the baseline can be a line touching it
 
 
 @dataclass
@@ -282,9 +283,9 @@ def read_line_chart(image, text_reader):
 
 
 def read_chart(image, text_reader):
-    """Read a chart of unknown type: as bars if bars stand on the baseline, else as lines."""
+    """Read a chart of unknown type: as bars if at least MIN_BARS bars stand on the baseline, else as lines."""
     rgb = load_rgb(image)
     reading = read_bar_chart(rgb, text_reader)
-    if reading.bars or reading.calibration is None:
+    if len(reading.bars) >= MIN_BARS or reading.calibration is None:
         return reading
     return read_line_chart(rgb, text_reader)

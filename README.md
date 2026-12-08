@@ -207,8 +207,9 @@ tick-label text (`chart_digitizer/cv_path/`):
 5. **x labels** read by EasyOCR below each tick mark (or each bar group), also when they
    are rotated by 90 degrees.
 
-`read_chart` reads a chart whose type is not given: as bars if bars stand on the baseline,
-else as lines. It never reads the ground truth.
+`read_chart` reads a chart whose type is not given: as bars if at least two bars stand on
+the baseline (a single one can be a line touching it), else as lines. It never reads the
+ground truth.
 
 Stage-by-stage evaluation on the train split (ground truth used for scoring only; a value
 not read counts as 100% off):
