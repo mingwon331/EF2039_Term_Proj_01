@@ -62,6 +62,38 @@ def test_fewer_than_two_consistent_ticks_give_no_calibration(values, rows):
     assert fit_calibration(ticks(values, rows)) is None
 
 
+def test_labels_read_without_their_decimal_point_are_restored_by_one_kept_point():
+    # What OCR read on the demo chart val_0092 (true labels 2.00, 1.75, ..., 0.00 at these rows).
+    rows = [33.5, 81.5, 128.5, 176.5, 224.5, 272.5, 319.5, 367.5, 415.5]
+    readings = [
+        TickReading(33.5, 200.0, "200", alternatives=(2.0, 20.0)),
+        TickReading(81.5, 175.0, "175", alternatives=(1.75, 17.5)),
+        TickReading(128.5, 130.0, "130", alternatives=(1.3, 13.0)),
+        TickReading(176.5, 135.0, "135", alternatives=(1.35, 13.5)),
+        TickReading(224.5, 1.0, "1.00"),
+        TickReading(272.5, None, "075", alternatives=(0.75,)),
+        TickReading(319.5, None, "050", alternatives=(0.5,)),
+        TickReading(367.5, None, "03", alternatives=(0.3,)),
+        TickReading(415.5, None, "00", alternatives=(0.0,)),
+    ]
+    calibration = fit_calibration(readings)
+    assert calibration.value_at(rows[0]) == pytest.approx(2.0, abs=0.01)
+    assert calibration.value_at(rows[-1]) == pytest.approx(0.0, abs=0.01)
+    assert sorted(tick.text for tick in calibration.ticks_rejected) == ["03", "130", "135"]
+    assert [tick.value for tick in calibration.ticks_used] == pytest.approx([2.0, 1.75, 1.0, 0.75, 0.5, 0.0])
+
+
+def test_integer_labels_are_kept_as_read_when_a_decimal_reading_fits_as_well():
+    # 0, 25, ..., 100 also fit a line as 0, 2.5, ..., 10.0; the labels as read win the tie.
+    values = [100.0, 75.0, 50.0, 25.0, 0.0]
+    alternatives = [(1.0, 10.0), (7.5,), (5.0,), (2.5,), ()]
+    readings = [TickReading(row, value, str(int(value)), alternatives=alternative)
+                for row, value, alternative in zip(AXIS_ROWS[::-1], values, alternatives)]
+    calibration = fit_calibration(readings)
+    assert [tick.value for tick in calibration.ticks_used] == values
+    assert calibration.value_at(250.0) == pytest.approx(50.0)
+
+
 def test_slightly_misplaced_ticks_are_fitted_by_least_squares():
     rows = [400.4, 324.6, 250.3, 174.8, 100.1]
     calibration = fit_calibration(ticks(AXIS_VALUES, rows))

@@ -70,6 +70,21 @@ def test_tick_values_are_parsed_together():
     assert [reading.value for reading in readings] == [8000.0, 4000.0, 0.0]
 
 
+def test_labels_without_a_decimal_point_get_the_axis_decimals_as_alternatives():
+    # "1.00" shows that this axis has two decimals; "200" may be "2.00", "075" can only be 0.75.
+    boxes = [box("200", 30, 95, 50, 105), box("1.00", 26, 145, 50, 155), box("075", 30, 195, 50, 205)]
+    readings = assign_y_tick_labels(boxes, [100.0, 150.0, 200.0])
+    assert (readings[0].value, readings[0].alternatives) == (200.0, (2.0,))
+    assert (readings[1].value, readings[1].alternatives) == (1.0, ())
+    assert (readings[2].value, readings[2].alternatives) == (None, (0.75,))
+
+
+def test_without_a_decimal_label_every_point_position_is_an_alternative():
+    readings = assign_y_tick_labels([box("125", 30, 95, 50, 105), box("0", 44, 195, 50, 205)], [100.0, 200.0])
+    assert readings[0].alternatives == (1.25, 12.5)
+    assert readings[1].alternatives == ()
+
+
 # --- x labels -----------------------------------------------------------------------------
 
 def test_horizontal_x_labels_are_matched_by_their_centers():

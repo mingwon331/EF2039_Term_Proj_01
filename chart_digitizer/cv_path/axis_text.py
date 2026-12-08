@@ -4,6 +4,9 @@ y tick labels: the strip left of the plot area, up to the tick marks, is cut out
 with white, upscaled and read with a digits-only allowlist. Every box is attached to the
 tick mark nearest its vertical center. The labels are right-aligned against the axis, so
 a box that ends far left of the others belongs to the rotated y-axis title and is dropped.
+The text detector misses some short labels ("0", "10" in a small font); a tick left
+without a label is read once more by the recognizer alone, in a box shaped like the
+labels found at the other ticks.
 
 x labels: the strip below the tick marks is read the same way, without an allowlist. Each
 box is attached to the nearest x tick mark: horizontal and vertical labels are centered
@@ -14,6 +17,12 @@ Thousands separators: OCR sometimes reads the comma of "8,000" as a period. Peri
 followed by groups of three digits are read as thousands separators when other labels on
 the same axis show thousands (a comma group or four plain digits), or when every such
 label ends in ".000" (a formatter would not print three zero decimals on every label).
+
+Dropped decimal points: a label read as plain digits may have lost its point ("2.00" read
+as "200"). It gets the values with the point put back as alternatives, for the
+calibration to choose from: with as many decimals as the labels of the axis that kept
+their point, or at every position if none did. Digits with a leading zero ("075") are
+not an integer a formatter would print, so they only have their alternatives.
 """
 
 from __future__ import annotations
@@ -94,6 +103,33 @@ def clean_label(text):
     return re.sub(r"\s+", "", str(text)).replace("−", "-")
 
 
+def decimal_alternatives(label, decimals):
+    """Values of a plain-digit label with a decimal point put back (see the module docstring)."""
+    digits = label.lstrip("-")
+    if not digits.isdigit() or len(digits) < 2:
+        return ()
+    sign = -1.0 if label.startswith("-") else 1.0
+    alternatives = []
+    for point in range(len(digits) - 1, 0, -1):
+        integer_part = digits[:point]
+        if len(integer_part) > 1 and integer_part.startswith("0"):
+            continue   # "07.5" is not a number a formatter prints
+        if decimals is not None and len(digits) - point != decimals:
+            continue
+        alternatives.append(sign * float(f"{integer_part}.{digits[point:]}"))
+    return tuple(sorted(alternatives))
+
+
+def axis_decimals(labels):
+    """The number of decimals of the labels that show a decimal point (most common), or None."""
+    counts = {}
+    for label in labels:
+        if re.fullmatch(r"-?\d*\.\d+", label):
+            decimals = len(label.split(".")[1])
+            counts[decimals] = counts.get(decimals, 0) + 1
+    return max(counts, key=lambda decimals: (counts[decimals], -decimals)) if counts else None
+
+
 def tick_label_values(texts):
     """The numbers shown by the tick labels of one axis (None where a label is not a number)."""
     labels = [clean_label(text) for text in texts]
@@ -143,11 +179,21 @@ def assign_y_tick_labels(boxes, tick_rows):
 
     texts = [box_of_tick[index].text if index in box_of_tick else "" for index in range(len(tick_rows))]
     values = tick_label_values(texts)
-    return [
-        TickReading(pixel=float(row), value=values[index], text=texts[index],
-                    confidence=box_of_tick[index].confidence if index in box_of_tick else 0.0)
-        for index, row in enumerate(tick_rows)
-    ]
+
+    # Plain digits may have lost a decimal point; digits with a leading zero surely have.
+    labels = [clean_label(text) for text in texts]
+    decimals = axis_decimals(labels)
+    readings = []
+    for index, row in enumerate(tick_rows):
+        alternatives = decimal_alternatives(labels[index], decimals)
+        value = values[index]
+        if re.fullmatch(r"-?0\d+", labels[index]):
+            value = None
+        readings.append(TickReading(
+            pixel=float(row), value=value, text=texts[index], alternatives=alternatives,
+            confidence=box_of_tick[index].confidence if index in box_of_tick else 0.0,
+        ))
+    return readings
 
 
 def anchor_x(box):
@@ -241,6 +287,24 @@ class AxisTextReader:
                                  right=max(xs), bottom=max(ys), corners=points))
         return boxes
 
+    def recognize_box(self, rgb, left, top, right, bottom, scale, allowlist=None):
+        """Text and confidence in one box, read by the recognizer alone (no detection)."""
+        left, top = max(int(left), 0), max(int(top), 0)
+        right, bottom = min(int(np.ceil(right)), rgb.shape[1]), min(int(np.ceil(bottom)), rgb.shape[0])
+        if right - left < 2 or bottom - top < 2:
+            return "", 0.0
+        padding = self.settings.padding_px
+        gray = cv2.cvtColor(np.ascontiguousarray(rgb[top:bottom, left:right]), cv2.COLOR_RGB2GRAY)
+        padded = cv2.copyMakeBorder(gray, padding, padding, padding, padding, cv2.BORDER_CONSTANT, value=255)
+        enlarged = cv2.resize(padded, None, fx=scale, fy=scale, interpolation=cv2.INTER_CUBIC)
+        height, width = enlarged.shape
+        results = self.reader.recognize(enlarged, horizontal_list=[[0, width, 0, height]], free_list=[],
+                                        allowlist=allowlist, decoder=self.settings.decoder)
+        if not results:
+            return "", 0.0
+        _, text, confidence = results[0]
+        return text, float(confidence)
+
     def read_y_tick_labels(self, rgb, plot_area, tick_rows):
         """TickReadings for the y tick marks, from the strip left of them."""
         if not tick_rows:
@@ -249,7 +313,30 @@ class AxisTextReader:
         margin = max(4.0, 1.7 * length)   # about 6 points: half the height of the largest label
         boxes = self.read_region(rgb, 0, plot_area.top - margin, plot_area.left_axis_column - length - 1,
                                  plot_area.bottom + margin, self.settings.y_scale, allowlist=Y_TICK_ALLOWLIST)
-        return assign_y_tick_labels(boxes, tick_rows)
+        readings = assign_y_tick_labels(boxes, tick_rows)
+
+        # Ticks the detector found no label for: recognize a box shaped like the labels found.
+        found = [box for box in boxes if any(reading.text == box.text and abs(box.center_y - reading.pixel)
+                                                 <= CENTER_MATCH_SHARE * box.height for reading in readings)]
+        if found and any(not reading.text for reading in readings):
+            right = float(np.median([box.right for box in found]))
+            left = min(box.left for box in found)
+            half_height = 0.6 * float(np.median([box.height for box in found]))
+            boxes = list(boxes)
+            for reading in readings:
+                if reading.text:
+                    continue
+                text, confidence = self.recognize_box(rgb, left, reading.pixel - half_height, right,
+                                                      reading.pixel + half_height, self.settings.y_scale,
+                                                      allowlist=Y_TICK_ALLOWLIST)
+                if text.strip():
+                    boxes.append(TextBox(text=text, confidence=confidence, left=left,
+                                         top=reading.pixel - half_height, right=right,
+                                         bottom=reading.pixel + half_height,
+                                         corners=((left, reading.pixel - half_height), (right, reading.pixel - half_height),
+                                                  (right, reading.pixel + half_height), (left, reading.pixel + half_height))))
+            readings = assign_y_tick_labels(boxes, tick_rows)
+        return readings
 
     def read_x_labels(self, rgb, plot_area, tick_columns, y_tick_rows=()):
         """XLabels for the x tick marks, from the strip below them."""

@@ -7,6 +7,14 @@ every pair of readable ticks proposes a line, and the line that the most ticks a
 (within TOLERANCE_PX, measured as a row distance) wins. There are at most a dozen ticks,
 so all pairs are tried instead of a random sample, and the result is deterministic.
 
+OCR also drops decimal points ("2.00" read as "200"), and on one axis it tends to drop
+many of them, so the wrong readings agree with each other on a line 100 times too steep.
+A reading can therefore carry alternative values (the label with the decimal point put
+back). Every candidate value of a tick takes part in the screening; the line with the
+most agreeing ticks wins, and among equally many, the line that takes more labels as
+OCR read them. An axis of integers (0, 25, 50) thus stays integer, while one label read
+with its point ("1.00") is enough to put the points back on the others.
+
 At least MIN_TICKS ticks must agree; otherwise there is no calibration. Values must grow
 upwards (a negative slope), as on every chart in this project.
 """
@@ -15,7 +23,7 @@ from __future__ import annotations
 
 import itertools
 import math
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 import numpy as np
 
@@ -31,6 +39,7 @@ class TickReading:
     value: float | None          # the label as a number; None if it could not be read as one
     text: str = ""               # the label as OCR read it
     confidence: float = 0.0      # OCR confidence, 0..1
+    alternatives: tuple = ()     # other values the label may show (a decimal point OCR dropped)
 
 
 @dataclass(frozen=True)
@@ -53,45 +62,55 @@ class AxisCalibration:
         return (value - self.intercept) / self.slope
 
 
-def readable(tick):
-    """True if a tick's label was read as a finite number."""
-    return tick.value is not None and math.isfinite(tick.value)
+def candidates(tick):
+    """(value, read as is) pairs a tick's label may show: its reading first, then the alternatives."""
+    values = []
+    if tick.value is not None and math.isfinite(tick.value):
+        values.append((float(tick.value), True))
+    values.extend((float(value), False) for value in tick.alternatives if math.isfinite(value))
+    return values
 
 
-def best_consensus(ticks, tolerance_px):
-    """Indices of the largest set of ticks that agree with a line through two of them."""
-    best_score, best_inliers = None, []
-    for first, second in itertools.combinations(range(len(ticks)), 2):
-        tick_a, tick_b = ticks[first], ticks[second]
-        if tick_a.pixel == tick_b.pixel or tick_a.value == tick_b.value:
-            continue
-        slope = (tick_b.value - tick_a.value) / (tick_b.pixel - tick_a.pixel)
-        if slope >= 0:
-            continue   # values would grow downwards
-        intercept = tick_a.value - slope * tick_a.pixel
+def best_consensus(tick_candidates, tolerance_px):
+    """{tick index: value} of the largest set of ticks that agree with a line through two candidates."""
+    best_score, best_choice = None, {}
+    for first, second in itertools.combinations(range(len(tick_candidates)), 2):
+        for (value_a, _), (value_b, _) in itertools.product(tick_candidates[first][1], tick_candidates[second][1]):
+            pixel_a, pixel_b = tick_candidates[first][0], tick_candidates[second][0]
+            if pixel_a == pixel_b or value_a == value_b:
+                continue
+            slope = (value_b - value_a) / (pixel_b - pixel_a)
+            if slope >= 0:
+                continue   # values would grow downwards
+            intercept = value_a - slope * pixel_a
 
-        # Row distance of every tick from the proposed line; more agreeing ticks win, and
-        # among equally many, the closer fit.
-        distances = [abs(tick.pixel - (tick.value - intercept) / slope) for tick in ticks]
-        inliers = [index for index, distance in enumerate(distances) if distance <= tolerance_px]
-        score = (len(inliers), -sum(distances[index] for index in inliers))
-        if best_score is None or score > best_score:
-            best_score, best_inliers = score, inliers
-    return best_inliers
+            # Every tick agrees through its candidate closest to the line (row distance).
+            choice, literal_count, distance_sum = {}, 0, 0.0
+            for index, (pixel, values) in enumerate(tick_candidates):
+                distances = [(abs(pixel - (value - intercept) / slope), not literal, value)
+                             for value, literal in values]
+                if not distances:
+                    continue
+                distance, not_literal, value = min(distances)
+                if distance <= tolerance_px:
+                    choice[index] = value
+                    literal_count += not not_literal
+                    distance_sum += distance
+            score = (len(choice), literal_count, -distance_sum)
+            if best_score is None or score > best_score:
+                best_score, best_choice = score, choice
+    return best_choice
 
 
 def fit_calibration(ticks, tolerance_px=TOLERANCE_PX):
     """Fit value = slope * row + intercept to the agreeing ticks; None if fewer than MIN_TICKS agree."""
     ticks = list(ticks)
-    readable_indices = [index for index, tick in enumerate(ticks) if readable(tick)]
-    candidates = [ticks[index] for index in readable_indices]
-    inliers = best_consensus(candidates, tolerance_px)
-    if len(inliers) < MIN_TICKS:
+    choice = best_consensus([(tick.pixel, candidates(tick)) for tick in ticks], tolerance_px)
+    if len(choice) < MIN_TICKS:
         return None
-    used_indices = {readable_indices[index] for index in inliers}
 
-    # Least squares on the agreeing ticks only.
-    used = [ticks[index] for index in sorted(used_indices)]
+    # Least squares on the agreeing ticks only, each with the value it agreed with.
+    used = [replace(ticks[index], value=choice[index]) for index in sorted(choice)]
     pixels = np.array([tick.pixel for tick in used], dtype=float)
     values = np.array([tick.value for tick in used], dtype=float)
     slope, intercept = np.polyfit(pixels, values, 1)
@@ -103,6 +122,6 @@ def fit_calibration(ticks, tolerance_px=TOLERANCE_PX):
         intercept=float(intercept),
         r_squared=r_squared,
         ticks_used=tuple(used),
-        ticks_rejected=tuple(tick for index, tick in enumerate(ticks) if index not in used_indices),
+        ticks_rejected=tuple(tick for index, tick in enumerate(ticks) if index not in choice),
         residuals=tuple(float(residual) for residual in residuals),
     )
