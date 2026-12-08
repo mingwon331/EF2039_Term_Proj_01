@@ -43,6 +43,19 @@ class DigitizedChart:
         return self.parsed and not self.truncated
 
 
+def status_notes(result):
+    """What the user should know about how the chart was read (empty when both paths read it)."""
+    notes = []
+    if not result.parsed:
+        notes.append("DePlot's output could not be read as a table")
+    elif result.truncated:
+        notes.append("DePlot stopped at its token limit: the rows after its last one are missing")
+    notes += [f"CV path: {note}" for note in result.cv_reading.to_dict().get("notes", [])]
+    if not result.checked:
+        notes.append("neither path read any value")
+    return notes
+
+
 def table_rows(checked):
     """One dict per CheckedValue with the TABLE_COLUMNS (CV values to 4 decimals, differences to 2)."""
     return [{"series": value.series,

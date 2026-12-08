@@ -119,7 +119,9 @@ first) and shows:
   y range), flagged, reasons;
 - the table as a **CSV download**.
 
-The command line writes the same table as CSV and prints the flagged values.
+The command line writes the same table as CSV and prints the flagged values. Both say what
+went wrong, if anything (DePlot's output not readable or cut at its token limit, what the
+CV path could not find); the command line exits with code 1 when neither path read a value.
 
 ## Synthetic dataset
 

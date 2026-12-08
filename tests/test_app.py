@@ -64,3 +64,11 @@ def test_the_page_sends_no_usage_data_to_gradio(monkeypatch):
     page = app.build_app(ChartDigitizer(deplot_runner=FakeDeplot(), read_cv=cv_reading))
     assert page.analytics_enabled is False
     assert calls == []
+
+
+def test_the_summary_says_what_went_wrong():
+    class CutDeplot(FakeDeplot):
+        last_generation = {"stopped_at_limit": True}
+
+    _, _, _, summary = app.analyze(ChartDigitizer(deplot_runner=CutDeplot(), read_cv=cv_reading), IMAGE)
+    assert "DePlot stopped at its token limit" in summary

@@ -16,7 +16,7 @@ import tempfile
 from pathlib import Path
 
 from chart_digitizer.digitize import (
-    TABLE_COLUMNS, ChartDigitizer, flag_markers, overlay_image, table_rows, write_table_csv)
+    TABLE_COLUMNS, ChartDigitizer, flag_markers, overlay_image, status_notes, table_rows, write_table_csv)
 
 REPO_ROOT = Path(__file__).resolve().parent
 SAMPLES_DIR = REPO_ROOT / "data" / "samples"
@@ -38,12 +38,12 @@ def example_paths(samples_dir=SAMPLES_DIR):
     return sorted(Path(samples_dir).glob("*.png"), key=lambda path: (path.stem != DEMO_CHART, path.name))
 
 
-def summarize(rows):
-    """'N values, M flagged' and the reasons that occur, for the line above the table."""
+def summarize(rows, notes=()):
+    """'N values, M flagged', the reasons that occur and what went wrong, for the line above the table."""
     flagged = [row for row in rows if row["flagged"]]
     reasons = sorted({reason for row in flagged for reason in row["reasons"].split(", ") if reason})
-    text = f"{len(rows)} values, {len(flagged)} flagged"
-    return text + (f" (reasons: {', '.join(reasons)})." if reasons else ".")
+    text = f"{len(rows)} values, {len(flagged)} flagged" + (f" (reasons: {', '.join(reasons)})." if reasons else ".")
+    return text + "".join(f"\n\n**Note:** {note}." for note in notes)
 
 
 def analyze(digitizer, image):
@@ -56,7 +56,8 @@ def analyze(digitizer, image):
     overlay = overlay_image(result.rgb, result.cv_reading, markers, scale=OVERLAY_SCALE)
     csv_path = Path(tempfile.mkdtemp(prefix="chart_table_")) / "table.csv"
     write_table_csv(rows, csv_path)
-    return overlay, pd.DataFrame(rows, columns=list(TABLE_COLUMNS)), str(csv_path), summarize(rows)
+    summary = summarize(rows, status_notes(result))
+    return overlay, pd.DataFrame(rows, columns=list(TABLE_COLUMNS)), str(csv_path), summary
 
 
 def build_app(digitizer):

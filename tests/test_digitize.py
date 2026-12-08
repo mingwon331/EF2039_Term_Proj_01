@@ -145,3 +145,34 @@ def test_the_command_line_writes_the_cross_checked_table_as_csv(tmp_path, capsys
     assert [(row["x_label"], row["deplot_value"], row["flagged"]) for row in rows] == [
         ("A", "1.5", "False"), ("B", "150.0", "True")]
     assert "2 values, 1 flagged" in capsys.readouterr().out
+
+
+def test_what_went_wrong_is_told_to_the_user():
+    from chart_digitizer.digitize import status_notes
+
+    failed = reading_dict(series_names=[], categories=[], values={}, bars=[], calibration=None, value_range=None,
+                          notes=["fewer than 2 tick labels agree on one line: no calibration"])
+    result = ChartDigitizer(deplot_runner=FakeDeplot("not a table"),
+                            read_cv=lambda rgb: FakeCvReading(failed)).digitize(IMAGE)
+    assert status_notes(result) == ["DePlot's output could not be read as a table",
+                                    "CV path: fewer than 2 tick labels agree on one line: no calibration",
+                                    "neither path read any value"]
+    reading = reading_dict(series_names=["Series 1"], categories=["A", "B"], values={"Series 1": [1.5, 2.0]})
+    cut = ChartDigitizer(deplot_runner=FakeDeplot(OUTPUT, stopped_at_limit=True),
+                         read_cv=lambda rgb: FakeCvReading(reading)).digitize(IMAGE)
+    assert status_notes(cut) == ["DePlot stopped at its token limit: the rows after its last one are missing"]
+    good = ChartDigitizer(deplot_runner=FakeDeplot(OUTPUT), read_cv=lambda rgb: FakeCvReading(reading)).digitize(IMAGE)
+    assert status_notes(good) == []
+
+
+def test_the_command_line_fails_when_neither_path_read_a_value(tmp_path, capsys):
+    from chart_digitizer import cli
+
+    failed = reading_dict(series_names=[], categories=[], values={}, bars=[], calibration=None, value_range=None,
+                          notes=["no axis lines and no column of tick labels found"])
+    image_path = tmp_path / "chart.png"
+    Image.fromarray(IMAGE).save(image_path)
+    digitizer = ChartDigitizer(deplot_runner=FakeDeplot("not a table"), read_cv=lambda rgb: FakeCvReading(failed))
+    assert cli.main([str(image_path), "--out", str(tmp_path / "table.csv")], digitizer=digitizer) == 1
+    output = capsys.readouterr().out
+    assert "0 values" in output and "neither path read any value" in output
