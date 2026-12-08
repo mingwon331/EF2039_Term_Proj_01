@@ -1,0 +1,96 @@
+"""Gradio app: upload a chart image, get its table from DePlot, checked value by value by the CV path.
+
+    python app.py      (serves http://127.0.0.1:7860; no browser window is opened)
+
+The page shows the overlay (what the CV path read, drawn on the chart; flagged values are
+red x marks labelled with the value DePlot gave), the table (series, x label, DePlot
+value, CV value, difference as % of the calibrated y range, flagged, reasons) and the
+table as a CSV download. The examples are the sample charts of data/samples, val_0092
+first: DePlot reads its "1.5" as 150, which lies outside the calibrated axis range.
+
+The models load on the first request and run on half the CPU cores at below-normal
+priority (chart_digitizer/runtime.py).
+"""
+
+import tempfile
+from pathlib import Path
+
+from chart_digitizer.digitize import (
+    TABLE_COLUMNS, ChartDigitizer, flag_markers, overlay_image, table_rows, write_table_csv)
+
+REPO_ROOT = Path(__file__).resolve().parent
+SAMPLES_DIR = REPO_ROOT / "data" / "samples"
+DEMO_CHART = "val_0092"
+OVERLAY_SCALE = 2.0
+INTRODUCTION = """# Chart digitizer
+Upload a bar or line chart. **DePlot** (an image-to-table model) reads its table; the **CV path**
+(plot area, OCR of the tick labels, axis calibration, bars or lines by color) reads the same chart on
+its own, and the two are compared value by value. A value is **flagged** when the two differ by more
+than the threshold, when DePlot's value lies outside the axis range, when only one of them found it,
+when DePlot's output was cut off or unreadable, or when the axis calibration is weak.
+
+Overlay: dashed blue = plot area, green = y ticks used for the calibration, black = what the CV path
+read, **red x = flagged value** (labelled with DePlot's value)."""
+
+
+def example_paths(samples_dir=SAMPLES_DIR):
+    """The sample chart images, the demo chart val_0092 first."""
+    return sorted(Path(samples_dir).glob("*.png"), key=lambda path: (path.stem != DEMO_CHART, path.name))
+
+
+def summarize(rows):
+    """'N values, M flagged' and the reasons that occur, for the line above the table."""
+    flagged = [row for row in rows if row["flagged"]]
+    reasons = sorted({reason for row in flagged for reason in row["reasons"].split(", ") if reason})
+    text = f"{len(rows)} values, {len(flagged)} flagged"
+    return text + (f" (reasons: {', '.join(reasons)})." if reasons else ".")
+
+
+def analyze(digitizer, image):
+    """Read one chart: (overlay image, table as a DataFrame, CSV path, summary)."""
+    import pandas as pd
+
+    result = digitizer.digitize(image)
+    rows = table_rows(result.checked)
+    markers = flag_markers(result.checked, result.cv_reading.to_dict())
+    overlay = overlay_image(result.rgb, result.cv_reading, markers, scale=OVERLAY_SCALE)
+    csv_path = Path(tempfile.mkdtemp(prefix="chart_table_")) / "table.csv"
+    write_table_csv(rows, csv_path)
+    return overlay, pd.DataFrame(rows, columns=list(TABLE_COLUMNS)), str(csv_path), summarize(rows)
+
+
+def build_app(digitizer):
+    """The Gradio Blocks page around one ChartDigitizer."""
+    import gradio as gr
+
+    def read_chart(image_path):
+        if image_path is None:
+            raise gr.Error("Upload a chart image or pick an example first.")
+        return analyze(digitizer, image_path)
+
+    # analytics_enabled=False: Gradio would otherwise report usage and check its version online.
+    with gr.Blocks(title="Chart digitizer", analytics_enabled=False) as page:
+        gr.Markdown(INTRODUCTION)
+        with gr.Row():
+            image = gr.Image(type="filepath", label="Chart image")
+            overlay = gr.Image(label="Overlay (flagged values in red)", interactive=False)
+        button = gr.Button("Read chart", variant="primary")
+        summary = gr.Markdown()
+        table = gr.Dataframe(headers=list(TABLE_COLUMNS), label="Values", interactive=False, wrap=True)
+        csv_file = gr.File(label="Table as CSV", interactive=False)
+        gr.Examples(examples=[[str(path)] for path in example_paths()], inputs=[image],
+                    label=f"Examples from data/samples ({DEMO_CHART} first)")
+        button.click(read_chart, inputs=[image], outputs=[overlay, table, csv_file, summary], api_name="analyze")
+    return page
+
+
+def main():
+    """Serve the app on 127.0.0.1:7860 without opening a browser."""
+    from chart_digitizer.runtime import limit_cpu_usage
+
+    limit_cpu_usage()
+    build_app(ChartDigitizer()).launch(inbrowser=False, server_name="127.0.0.1", allowed_paths=[str(SAMPLES_DIR)])
+
+
+if __name__ == "__main__":
+    main()
