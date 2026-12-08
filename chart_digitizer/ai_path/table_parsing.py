@@ -1,8 +1,8 @@
 """Helpers shared by the parsers of chart-to-table model outputs.
 
 Model outputs are text tables whose cells may carry percent signs, thousands
-separators, currency symbols or units ("$1,200", "45%", "12.5 kg"). parse_number keeps
-only the number, in the units of the chart's axis.
+separators, currency symbols, units or metric suffixes ("$1,200", "3 473", "45%",
+"12.5 kg", "2.3M"). parse_number keeps only the number, in the units of the chart's axis.
 """
 
 import re
@@ -11,6 +11,14 @@ import re
 NUMBER_PATTERN = re.compile(r"[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][-+]?\d+)?")
 # A comma between digits followed by exactly three digits is a thousands separator.
 THOUSANDS_SEPARATOR = re.compile(r"(?<=\d),(?=\d{3}(?!\d))")
+# Spaces as thousands separators: a group of 1-3 digits, then groups of exactly three
+# ("3 473", "12 345 678"). "2007 2008" or "10 20" are two numbers, not one.
+SPACED_THOUSANDS = re.compile(r"(?<![\d.])\d{1,3}(?: \d{3})+(?!\d)")
+# No-break and thin spaces that typesetting puts between digit groups.
+SPACE_CHARACTERS = str.maketrans({" ": " ", " ": " ", " ": " "})
+# A metric suffix right after the number, not the start of a unit word ("1.5kg").
+METRIC_SUFFIX = re.compile(r"(k|K|M|B|bn)(?![A-Za-z])")
+SUFFIX_MULTIPLIERS = {"k": 1e3, "K": 1e3, "M": 1e6, "B": 1e9, "bn": 1e9}
 MISSING_MARKERS = {"", "-", "nan", "n/a", "na", "none", "null"}
 
 
@@ -19,13 +27,25 @@ class TableParseError(ValueError):
 
 
 def parse_number(cell):
-    """Return the number in a table cell as a float, or None when the cell holds no number."""
-    text = str(cell).strip().replace("−", "-")  # unicode minus -> ASCII minus
+    """Return the number in a table cell as a float, or None when the cell holds no number.
+
+    Thousands separators (commas or spaces) are dropped and a metric suffix multiplies
+    the number: "1.5k" -> 1500, "2.3M" -> 2,300,000, "4bn" -> 4e9.
+    """
+    text = str(cell).translate(SPACE_CHARACTERS).strip().replace("−", "-")  # unicode minus -> ASCII
     if text.lower() in MISSING_MARKERS:
         return None
+
+    # Join digit groups, then take the first number in the cell.
     text = THOUSANDS_SEPARATOR.sub("", text)
+    text = SPACED_THOUSANDS.sub(lambda match: match.group().replace(" ", ""), text)
     match = NUMBER_PATTERN.search(text)
-    return float(match.group()) if match else None
+    if not match:
+        return None
+
+    # Scale by a metric suffix written directly after the number.
+    suffix = METRIC_SUFFIX.match(text, match.end())
+    return float(match.group()) * (SUFFIX_MULTIPLIERS[suffix.group(1)] if suffix else 1.0)
 
 
 def unique_name(name, used_names):
