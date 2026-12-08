@@ -278,14 +278,19 @@ and a legend that covers a mark hides it.
 Every value of DePlot's table is checked against the CV reading of the same image
 (`chart_digitizer/crosscheck/`). The two tables are aligned first: series by the pairing
 with the lowest total disagreement (the CV path only knows "Series 1", "Series 2", ...),
-points by x label, then similar label, then order. A value is **flagged** when
+points by x label, then similar label, then by order when as many points are left on both
+sides. A value is **flagged** when
 
 - a) DePlot and the CV path differ by more than **τ** (% of the calibrated y range),
 - b) DePlot's value lies outside the calibrated axis range (2% margin) — this catches
   `val_0092`, where DePlot reads 1.5 as 150,
 - c) only one of the two paths found it,
 - d) DePlot's output stopped at its token limit or could not be parsed,
-- e) the calibration is weak (fewer than 2 ticks, or R² below 0.999).
+- e) the calibration is weak (fewer than 2 ticks, or R² below 0.999). The R² is taken
+  over the ticks the calibration kept, which lie within 1.5 px of its line, so it is about
+  1 by construction: in practice (e) fires only when there is no calibration. A wrong
+  calibration whose misread ticks agree with each other is caught by a) and b) only; the
+  number of ticks used is a feature for the learned classifier.
 
 τ was chosen on the validation split. A value is **wrong** when the reported (DePlot)
 value misses the truth by more than 2% of the y range, has no true value, or is a true
@@ -295,9 +300,11 @@ value DePlot missed. Flagged against wrong over τ = 0.5–10%
 (163 of the 189 wrong values flagged, and 169 of the 2088 right ones). A value left
 unflagged is wrong 1.3% of the time, against 8.3% over all values. On `val_0092` the nine
 values DePlot reads about 100 times too large are flagged (disagreement and outside the
-axis range) and the nine it reads right are not. Most false alarms come from charts the
-CV path itself misreads (a tick label misread by a factor of 10 scales its calibration,
-or a mark or x label it did not find); the learned classifier is meant to tell those apart.
+axis range) and the nine it reads right are not (`val_0092` is the demo chart the task
+named; its tick labels also guided the calibration's decimal-point rule). Most false
+alarms come from charts the CV path itself misreads (a tick label misread by a factor of
+10 scales its calibration, or a mark or x label it did not find); the learned classifier
+is meant to tell those apart.
 
 The per-value records of train and val (`results/crosscheck/<split>_values.csv`) keep
 every field, the flag reasons and the features for a learned flag classifier: the

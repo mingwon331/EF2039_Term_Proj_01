@@ -3,9 +3,10 @@
 The two tables are aligned first. Series: the one-to-one pairing of DePlot series with CV
 series with the lowest total disagreement (eval.matching.best_assignment; series names are
 not compared: the CV path only knows "Series 1", "Series 2", ...). Points: by x label (equal,
-then similar), then by order (eval.matching.match_points). The CV table keeps its unread
-categories (value None) during the alignment, so that a point the CV path could not read
-does not shift the pairing by order.
+then similar), then by order when as many are left on both sides
+(eval.matching.match_points). The CV table keeps its unread categories (value None) during
+the alignment, so that a point the CV path could not read does not shift the pairing by
+order.
 
 Every value then gets the DePlot value, the CV value, their disagreement as % of the
 calibrated y range of the CV path, and the reasons to flag it:
@@ -13,7 +14,9 @@ a) "disagreement": the two values differ by more than tau;
 b) "outside_axis": the DePlot value lies outside the calibrated axis range (with a margin);
 c) "one_path": only one path has the value;
 d) "deplot_unparsed": the DePlot output was truncated or could not be parsed;
-e) "weak_calibration": the CV calibration rests on fewer than 2 ticks or has a low R^2.
+e) "weak_calibration": the CV calibration rests on fewer than 2 ticks or has a low R^2 (the
+   R^2 is over the ticks within 1.5 px of the line, so about 1: in practice (e) means no
+   calibration).
 A value is flagged when any reason applies.
 """
 
