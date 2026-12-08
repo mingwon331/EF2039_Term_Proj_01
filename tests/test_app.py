@@ -1,12 +1,14 @@
 """The Gradio app's pieces: the example charts and one analysis with stand-in models."""
 
 import csv
+from dataclasses import replace
 
 import numpy as np
+import pandas as pd
 
 import app
 from chart_digitizer.cv_path.bars import DetectedBar
-from chart_digitizer.cv_path.calibration import AxisCalibration
+from chart_digitizer.cv_path.calibration import AxisCalibration, TickReading
 from chart_digitizer.cv_path.pipeline import CvReading
 from chart_digitizer.cv_path.plot_area import PlotArea
 from chart_digitizer.digitize import TABLE_COLUMNS, ChartDigitizer
@@ -81,3 +83,30 @@ def test_the_summary_says_what_went_wrong():
 
     _, _, _, summary = app.analyze(ChartDigitizer(deplot_runner=CutDeplot(), read_cv=cv_reading), IMAGE)
     assert "DePlot stopped at its token limit" in summary
+
+
+def test_review_selects_only_b_and_the_csv_still_contains_both_rows():
+    def calibrated_reading(rgb):
+        # Two reliable ticks let A pass the cross-check while B is outside the axis range.
+        reading = cv_reading(rgb)
+        ticks = (TickReading(100, 0), TickReading(0, 2))
+        return replace(reading, calibration=replace(reading.calibration, ticks_used=ticks))
+
+    digitizer = ChartDigitizer(deplot_runner=FakeDeplot(), read_cv=calibrated_reading)
+    _, full, csv_path, _ = app.analyze(digitizer, IMAGE)
+    flagged, message = app.review_rows(full)
+    assert flagged["x_label"].tolist() == ["B"]
+    assert flagged["deplot_value"].tolist() == [150]
+    assert message == "Showing 1 of 2 values."
+    assert full["x_label"].tolist() == ["A", "B"]
+    with open(csv_path, encoding="utf-8", newline="") as csv_file:
+        assert [row["x_label"] for row in csv.DictReader(csv_file)] == ["A", "B"]
+
+
+def test_review_distinguishes_no_flags_from_no_extracted_values():
+    full = pd.DataFrame([{"flagged": False}], columns=TABLE_COLUMNS)
+    for table, expected in [(full, "No values were flagged for review."),
+                            (full.iloc[:0], "No values were extracted.")]:
+        flagged, message = app.review_rows(table)
+        assert flagged.empty and list(flagged.columns) == list(TABLE_COLUMNS)
+        assert message == expected
