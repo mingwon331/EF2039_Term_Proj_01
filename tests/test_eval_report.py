@@ -40,7 +40,8 @@ def test_mean_error_chart_is_written(tmp_path):
 def test_value_labels_cover_no_column_and_no_other_label(tmp_path):
     # In the "all" group DePlot's column (4.00%) is taller than UniChart's (2.00%). A label
     # is wider than its 24 px column, so centered on UniChart's cap it reaches over DePlot's.
-    figure = plot_mean_errors(example_summary(), tmp_path / "mean_error_by_model.png", subtitle="60 charts")
+    figure = plot_mean_errors(example_summary(), tmp_path / "mean_error_by_model.png", subtitle="60 charts",
+                              column="mean_error_pct")
 
     renderer = figure.canvas.get_renderer()
     ax = figure.axes[0]
@@ -50,6 +51,12 @@ def test_value_labels_cover_no_column_and_no_other_label(tmp_path):
     for label_box in label_boxes:
         assert not any(label_box.overlaps(column_box) for column_box in column_boxes)
     assert not label_boxes[0].overlaps(label_boxes[1])
+
+
+def test_the_chart_shows_the_capped_mean_that_decides_by_default(tmp_path):
+    figure = plot_mean_errors(example_summary(), tmp_path / "capped_mean_error_by_model.png", subtitle="60 charts")
+    assert [text.get_text() for text in figure.axes[0].texts] == ["14.00%", "12.00%"]
+    assert figure.texts[0].get_text().startswith("Capped mean error")
 
 
 def test_readme_states_the_decision_and_links_the_files(tmp_path):
@@ -63,9 +70,12 @@ def test_readme_states_the_decision_and_links_the_files(tmp_path):
     readme = (tmp_path / "README.md").read_text(encoding="utf-8")
     assert "**UniChart**" in readme
     assert "UniChart has the lowest mean error." in readme
+    assert "the lowest capped mean error wins" in readme
+    assert "## Rule change after the validation results" in readme
+    assert "1.07 as 107" in readme and "The test split has not been used" in readme
     assert "Common subset: 60 charts." in readme
     assert "- Lowest median error: UniChart (1.00%)" in readme and "- Highest coverage: DePlot (99.0%)" in readme
-    assert "What decides the mean error" in readme
+    assert "What decides the plain mean error" in readme
     assert "- DePlot: val_0092 holds 89.8% of the summed error" in readme
     assert "![" in readme and "mean_error_by_model.png" in readme
     assert "OneChart" in readme and "onechart_val_colab.ipynb" in readme

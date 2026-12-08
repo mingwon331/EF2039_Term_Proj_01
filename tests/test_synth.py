@@ -41,8 +41,8 @@ SAMPLES_DIR = Path(__file__).resolve().parents[1] / "data" / "samples"
 
 
 def load_committed_samples():
-    """Load the ground truth of every committed sample chart."""
-    return [ChartGroundTruth.load_json(path) for path in sorted(SAMPLES_DIR.glob("*.json"))]
+    """Load the ground truth of every generated sample chart (sample_*.json, not the demo chart)."""
+    return [ChartGroundTruth.load_json(path) for path in sorted(SAMPLES_DIR.glob("sample_*.json"))]
 
 
 def sample_spec(split, index):
@@ -116,6 +116,13 @@ def test_committed_samples_match_the_current_generator(tmp_path):
     regenerated = generate_chart(seed=TEST_SEED, split="sample", index=5, output_dir=tmp_path)
     committed = ChartGroundTruth.load_json(SAMPLES_DIR / "sample_0005.json")
     assert regenerated == committed
+
+
+def test_the_demo_chart_is_validation_chart_92(tmp_path):
+    """data/samples/val_0092 is a copy of the validation chart, exactly as the generator makes it."""
+    regenerated = generate_chart(seed=TEST_SEED, split="val", index=92, output_dir=tmp_path)
+    assert regenerated == ChartGroundTruth.load_json(SAMPLES_DIR / "val_0092.json")
+    assert (tmp_path / "val_0092.png").read_bytes() == (SAMPLES_DIR / "val_0092.png").read_bytes()
 
 
 def test_figure_inches_give_the_requested_whole_pixels():

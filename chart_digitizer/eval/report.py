@@ -1,4 +1,6 @@
-"""Write the model-selection report: a markdown table, a bar chart of the mean errors and a README.
+"""Write the model-selection report: a markdown table, a bar chart of the errors and a README.
+
+The chart shows the capped mean error, the metric the selection rule ranks by.
 
 The chart follows fixed mark specs: thin columns with a rounded data end and a square
 base, a 2 px gap between neighbours, hairline gridlines, text in neutral inks, a legend,
@@ -14,10 +16,33 @@ from matplotlib.backends.backend_agg import FigureCanvasAgg
 from matplotlib.figure import Figure
 from matplotlib.patches import FancyBboxPatch, Patch, Rectangle
 
+from chart_digitizer.eval.metrics import SELECTION_COLUMN
+
 MODEL_DISPLAY_NAMES = {"deplot": "DePlot", "unichart": "UniChart", "onechart": "OneChart"}
 # Categorical slots 1-3 (checked for color-vision deficiency with the palette validator).
 MODEL_COLORS = {"deplot": "#257de0", "unichart": "#f47230", "onechart": "#00b894"}
 CHART_TYPE_TITLES = {"bar": "Bar charts", "line": "Line charts", "all": "All charts"}
+# Chart title and description of each error column the chart can show.
+ERROR_CHART_TEXT = {
+    "capped_mean_error_pct": ("Capped mean error of the chart-to-table models",
+                              "Error as % of the y-axis range, each capped at 100% (missing value = 100%); lower is better."),
+    "mean_error_pct": ("Mean error of the chart-to-table models",
+                       "Absolute error as % of the y-axis range, lower is better."),
+}
+# Why and when the selection rule changed (Day 2), kept in the generated README.
+RULE_CHANGE_NOTE = [
+    "## Rule change after the validation results",
+    "",
+    "The rule first ranked by the plain mean error, which chose UniChart on Day 1 (24.83%",
+    "against 32.71% for DePlot). It was changed to the capped mean after the validation",
+    "results had been seen. On val_0092 (a 0-2 axis) DePlot dropped decimal points, reading",
+    "1.5 as 150 and 1.07 as 107, and that one chart held about 90% of DePlot's summed error",
+    "(see \"What decides the plain mean error\" above). The capped mean counts each error as",
+    "at most 100% of the range, so one chart cannot decide it. The plain mean, the median and",
+    "the within-2% / 5% shares are still reported as other criteria.",
+    "The test split has not been used, so the final evaluation stays clean.",
+    "",
+]
 
 # Neutral inks and chart chrome on a white surface.
 SURFACE = "#ffffff"
@@ -94,18 +119,20 @@ def place_value_label(ax, renderer, column_left, column_width, label_y, label, o
     return None
 
 
-def plot_mean_errors(summary, image_path, subtitle):
-    """Save a grouped column chart of the mean error per chart type, one column per model.
+def plot_mean_errors(summary, image_path, subtitle, column=SELECTION_COLUMN):
+    """Save a grouped column chart of an error column per chart type, one column per model.
 
-    Returns the matplotlib Figure (already saved to image_path).
+    column is a summary column in ERROR_CHART_TEXT; by default the capped mean error that
+    the selection rule ranks by. Returns the matplotlib Figure (already saved to image_path).
     """
     model_names = [name for name in MODEL_COLORS if name in set(summary["model"])]
     model_names += [name for name in summary["model"].unique() if name not in model_names]
-    mean_errors = summary.set_index(["model", "chart_type"])["mean_error_pct"]
+    mean_errors = summary.set_index(["model", "chart_type"])[column]
+    title, description = ERROR_CHART_TEXT[column]
 
     figure = Figure(figsize=(7.2, 4.2), dpi=DPI, facecolor=SURFACE)
     FigureCanvasAgg(figure)
-    ax = figure.add_axes((0.08, 0.1, 0.9, 0.62), facecolor=SURFACE)
+    ax = figure.add_axes((0.08, 0.1, 0.9, 0.58), facecolor=SURFACE)
 
     # Axis limits first: the column geometry is set in screen pixels.
     group_count = len(CHART_TYPE_TITLES)
@@ -160,12 +187,13 @@ def plot_mean_errors(summary, image_path, subtitle):
     ax.spines["bottom"].set_linewidth(px_to_points(1))
 
     # Title, subtitle and legend above the plot area, left-aligned.
-    figure.text(0.08, 0.94, "Mean error of the chart-to-table models", fontsize=11.5, fontweight="semibold",
+    figure.text(0.08, 0.94, title, fontsize=11.5, fontweight="semibold",
                 color=INK_PRIMARY, family=FONT_FAMILY, va="top")
-    figure.text(0.08, 0.875, f"Absolute error as % of the y-axis range, lower is better. {subtitle}",
+    # Description and chart set on two lines, so that a long subtitle is not cut at the edge.
+    figure.text(0.08, 0.875, f"{description}\n{subtitle}", linespacing=1.6,
                 fontsize=8.5, color=INK_SECONDARY, family=FONT_FAMILY, va="top")
     handles = [Patch(facecolor=MODEL_COLORS.get(name, INK_SECONDARY), label=display_name(name)) for name in model_names]
-    legend = figure.legend(handles=handles, loc="upper left", bbox_to_anchor=(0.072, 0.83), ncol=len(handles),
+    legend = figure.legend(handles=handles, loc="upper left", bbox_to_anchor=(0.072, 0.785), ncol=len(handles),
                            frameon=False, handlelength=0.9, handleheight=0.9, columnspacing=1.6,
                            prop={"family": FONT_FAMILY, "size": 8.5})
     for text in legend.get_texts():
@@ -198,10 +226,10 @@ def write_readme(output_dir, common_summary, full_summary, chosen_model, reason,
         "",
         reason,
         "",
-        "Rule: among the models that parse at least 90% of the charts, the lowest mean",
-        "normalized error wins; if another model is within 0.5 percentage points, the faster",
-        "one wins (speeds are only compared between models timed on the same device). The rule",
-        "is applied to the charts that every model read.",
+        "Rule: among the models that parse at least 90% of the charts, the lowest capped mean error wins;",
+        "if another model is within 0.5 percentage points, the faster one wins (speeds are only",
+        "compared between models timed on the same device). The rule is applied to the charts that",
+        "every model read.",
         "",
     ]
     if robustness_lines:
@@ -209,10 +237,11 @@ def write_readme(output_dir, common_summary, full_summary, chosen_model, reason,
         lines += [f"- {line}" for line in robustness_lines]
         lines.append("")
     if concentration_lines:
-        lines += ["### What decides the mean error", "",
+        lines += ["### What decides the plain mean error", "",
                   "The chart with the largest summed error of each model, and the mean without it:", ""]
         lines += [f"- {line}" for line in concentration_lines]
         lines.append("")
+    lines += RULE_CHANGE_NOTE
     lines += [
         "## Charts compared",
         "",
@@ -234,7 +263,7 @@ def write_readme(output_dir, common_summary, full_summary, chosen_model, reason,
         "",
         markdown_summary_table(common_summary),
         "",
-        f"![Mean error per model and chart type]({image_name})",
+        f"![Capped mean error per model and chart type]({image_name})",
         "",
         "## Results on all charts each model read",
         "",
@@ -252,8 +281,10 @@ def write_readme(output_dir, common_summary, full_summary, chosen_model, reason,
         "  and skipping values does not help.",
         "- **Matching**: predicted series are assigned to true series by the one-to-one assignment",
         "  with the lowest total error (models invent or swap series names). Points pair by x label",
-        "  (case, spaces and \"1997.0\" = \"1997\" normalized); when the labels differ but the counts",
-        "  match, by position; otherwise only the matching labels pair and the rest are missing.",
+        "  (case, spaces and \"1997.0\" = \"1997\" normalized); the points left pair by label",
+        "  similarity (normalized edit distance at most 0.5, e.g. \"Wad\" for \"Wed\"); the points",
+        "  still left pair by position when both sides have as many left; the rest are missing.",
+        "  `value_errors.csv` gives the method of every pair (`match_method`).",
         "- **Parse success**: the output gave a table with at least one number.",
         "- **Point-count match**: as many series as the truth, and as many values as x labels in each.",
         "- **Coverage**: share of the true values that got a predicted value.",

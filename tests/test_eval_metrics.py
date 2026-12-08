@@ -31,14 +31,26 @@ def test_evaluate_chart_gives_one_row_per_true_value():
     assert chart_row == {
         "model": "m", "chart_id": "val_0000", "chart_type": "bar", "n_series": 2, "n_points": 2,
         "parsed": True, "count_match": False, "n_values": 4, "n_matched": 3, "seconds": 2.5,
-        "device": "CPU",
+        "device": "CPU", "truncated": False,
     }
+
+
+def test_a_reading_cut_at_the_token_limit_is_marked_in_its_chart_row():
+    _, chart_row = evaluate_chart("m", BAR_CHART, {"x": {"Mon": 10.0}}, parsed=True, seconds=1.0, truncated=True)
+    assert chart_row["truncated"] is True
 
 
 def test_matching_counts_are_a_count_match():
     prediction = {"x": {"Mon": 10.0, "Tue": 20.0}, "y": {"Mon": 30.0, "Tue": 40.0}}
     _, chart_row = evaluate_chart("m", BAR_CHART, prediction, parsed=True, seconds=1.0)
     assert chart_row["count_match"] and chart_row["n_matched"] == 4
+
+
+def test_each_value_row_says_how_its_own_point_was_paired():
+    # "Tue" read as "Tux": only that point is paired by similarity; "Mon" keeps its label.
+    prediction = {"first": {"Mon": 10.0, "Tux": 20.0}, "second": {"Mon": 30.0, "Tue": 40.0}}
+    value_rows, _ = evaluate_chart("m", BAR_CHART, prediction, parsed=True, seconds=1.0)
+    assert [row["match_method"] for row in value_rows] == ["label", "fuzzy", "label", "label"]
 
 
 def test_an_unparsed_reading_leaves_every_value_missing():
@@ -78,16 +90,16 @@ def test_summary_per_model_and_chart_type():
 def summary_of(*models):
     """A summary table with only the columns the selection rule reads ('all' rows).
 
-    Each model is (name, parse success %, mean error %, seconds per chart[, device]).
+    Each model is (name, parse success %, capped mean error %, seconds per chart[, device]).
     """
     return pd.DataFrame([
-        {"model": model[0], "chart_type": "all", "parse_success_pct": model[1], "mean_error_pct": model[2],
+        {"model": model[0], "chart_type": "all", "parse_success_pct": model[1], "capped_mean_error_pct": model[2],
          "seconds_per_chart": model[3], "device": model[4] if len(model) > 4 else "CPU"}
         for model in models
     ])
 
 
-def test_selection_takes_the_lowest_mean_error_among_models_that_parse_90_percent():
+def test_selection_takes_the_lowest_capped_mean_error_among_models_that_parse_90_percent():
     summary = summary_of(("a", 100.0, 3.0, 10.0), ("b", 80.0, 1.0, 5.0), ("c", 95.0, 4.0, 2.0))
     chosen, reason = select_model(summary)
     assert chosen == "a"
@@ -102,7 +114,21 @@ def test_selection_takes_the_faster_model_within_half_a_point():
 
 def test_selection_reason_uses_display_names():
     _, reason = select_model(summary_of(("unichart", 100.0, 2.0, 15.0)), display_name=str.upper)
-    assert reason.startswith("UNICHART has the lowest mean error")
+    assert reason.startswith("UNICHART has the lowest capped mean error")
+
+
+def test_selection_ranks_by_the_capped_mean_not_the_plain_mean():
+    # Day 1 on the validation charts: one chart read without decimal points (150 for 1.50)
+    # gave DePlot the higher plain mean, although its values were better almost everywhere.
+    summary = pd.DataFrame([
+        {"model": "deplot", "chart_type": "all", "parse_success_pct": 100.0, "mean_error_pct": 32.71,
+         "capped_mean_error_pct": 4.39, "seconds_per_chart": 13.5, "device": "CPU"},
+        {"model": "unichart", "chart_type": "all", "parse_success_pct": 99.2, "mean_error_pct": 24.83,
+         "capped_mean_error_pct": 12.86, "seconds_per_chart": 17.3, "device": "CPU"},
+    ])
+    chosen, reason = select_model(summary)
+    assert chosen == "deplot"
+    assert "4.39%" in reason
 
 
 def test_selection_without_an_eligible_model():
@@ -131,17 +157,17 @@ def test_speed_breaks_a_tie_only_between_models_measured_on_the_same_device():
 
 def test_robustness_check_names_the_winner_of_each_other_criterion():
     summary = pd.DataFrame([
-        {"model": "deplot", "chart_type": "all", "median_error_pct": 0.5, "capped_mean_error_pct": 9.0,
-         "within_5_pct": 80.0, "coverage_pct": 99.0},
-        {"model": "unichart", "chart_type": "all", "median_error_pct": 0.2, "capped_mean_error_pct": 12.0,
-         "within_5_pct": 85.0, "coverage_pct": 95.0},
+        {"model": "deplot", "chart_type": "all", "mean_error_pct": 32.7, "median_error_pct": 0.5,
+         "within_2_pct": 90.0, "within_5_pct": 80.0},
+        {"model": "unichart", "chart_type": "all", "mean_error_pct": 24.8, "median_error_pct": 0.2,
+         "within_2_pct": 70.0, "within_5_pct": 85.0},
     ])
     lines = robustness_check(summary, display_name=str.upper)
     assert lines == [
+        "Lowest mean error: UNICHART (24.80%)",
         "Lowest median error: UNICHART (0.20%)",
-        "Lowest capped mean error: DEPLOT (9.00%)",
+        "Most values within 2% of the range: DEPLOT (90.0%)",
         "Most values within 5% of the range: UNICHART (85.0%)",
-        "Highest coverage: DEPLOT (99.0%)",
     ]
 
 

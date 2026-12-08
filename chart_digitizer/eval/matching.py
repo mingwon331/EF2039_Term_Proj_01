@@ -2,9 +2,13 @@
 
 Series: predicted series are assigned one-to-one to the true series by the assignment with
 the lowest total error (series names are not trusted: models invent or swap them).
-Points: by x label after normalization (case, spaces, "1997.0" == "1997"); when the labels
-do not all match but both series have the same number of points, by position; otherwise
-only the points whose labels match are paired and the rest count as missing.
+Points, in three passes:
+1. by x label after normalization (case, spaces, "1997.0" == "1997");
+2. the points left, by label similarity (normalized edit distance at most
+   FUZZY_MAX_DISTANCE), most similar first, so that one misread label ("Wad" for "Wed")
+   is paired without disturbing the other points;
+3. the points still left, by position, when both sides have the same number left.
+Points left after that count as missing. Every pair records the pass that paired it.
 """
 
 import itertools
@@ -14,14 +18,17 @@ from dataclasses import dataclass
 
 WHITESPACE = re.compile(r"\s+")
 PLAIN_NUMBER = re.compile(r"[-+]?(?:\d+(?:\.\d*)?|\.\d+)")
+# Labels at most this far apart (edit distance / length of the longer label) count as similar.
+FUZZY_MAX_DISTANCE = 0.5
 
 
 @dataclass(frozen=True)
 class PointMatch:
-    """A true point and the predicted point paired with it (None: the model gave none)."""
+    """A true point, the predicted point paired with it (None: none), and how they were paired."""
 
     gt_label: str
     pred_label: str | None
+    method: str = "missing"     # "label", "fuzzy", "order" or "missing"
 
 
 @dataclass
@@ -31,7 +38,7 @@ class SeriesMatch:
     gt_series: str
     pred_series: str | None     # None: no predicted series was left for this true series
     point_matches: list         # one PointMatch per true point, in the true order
-    method: str                 # "label", "order", "partial label" or "missing"
+    method: str                 # "label" (every point by label), "mixed" or "missing"
 
 
 def normalize_label(label):
@@ -43,23 +50,74 @@ def normalize_label(label):
     return text
 
 
+def edit_distance(text_a, text_b):
+    """Levenshtein distance: the fewest single-character insertions, deletions and substitutions."""
+    previous_row = list(range(len(text_b) + 1))
+    for index_a, char_a in enumerate(text_a, start=1):
+        current_row = [index_a]
+        for index_b, char_b in enumerate(text_b, start=1):
+            current_row.append(min(previous_row[index_b] + 1,                            # deletion
+                                   current_row[index_b - 1] + 1,                         # insertion
+                                   previous_row[index_b - 1] + (char_a != char_b)))      # substitution
+        previous_row = current_row
+    return previous_row[-1]
+
+
+def label_distance(label_a, label_b):
+    """Normalized edit distance of two labels after normalize_label: 0 = equal, 1 = nothing shared."""
+    text_a, text_b = normalize_label(label_a), normalize_label(label_b)
+    longest = max(len(text_a), len(text_b))
+    return edit_distance(text_a, text_b) / longest if longest else 0.0
+
+
 def match_points(gt_points, pred_points):
     """Pair the points of a true series with those of a predicted series.
 
-    Both arguments map x labels to values, in reading order. Returns the pairs (one per
-    true point, in the true order) and the method used: "label", "order" or "partial label".
+    Both arguments map x labels to values, in reading order. Returns one PointMatch per
+    true point, in the true order; its method says which pass paired it.
     """
-    # Predicted labels by normalized text; the first of equal labels wins.
-    pred_label_by_key = {}
-    for pred_label in pred_points:
-        pred_label_by_key.setdefault(normalize_label(pred_label), pred_label)
-    label_pairs = [PointMatch(gt_label, pred_label_by_key.get(normalize_label(gt_label))) for gt_label in gt_points]
+    gt_labels, pred_labels = list(gt_points), list(pred_points)
+    pred_keys = [normalize_label(label) for label in pred_labels]
+    partner = {}                                  # true index -> (predicted index, method)
+    free_pred = list(range(len(pred_labels)))     # unpaired predicted points, in reading order
 
-    if all(pair.pred_label is not None for pair in label_pairs):
-        return label_pairs, "label"
-    if len(pred_points) == len(gt_points):
-        return [PointMatch(gt_label, pred_label) for gt_label, pred_label in zip(gt_points, pred_points)], "order"
-    return label_pairs, "partial label"
+    # 1. Equal labels after normalization; repeated labels pair in reading order.
+    for gt_index, gt_label in enumerate(gt_labels):
+        gt_key = normalize_label(gt_label)
+        pred_index = next((index for index in free_pred if pred_keys[index] == gt_key), None)
+        if pred_index is not None:
+            partner[gt_index] = (pred_index, "label")
+            free_pred.remove(pred_index)
+
+    # 2. Similar labels among the points left: most similar first, ties by closest position.
+    candidates = sorted(
+        (label_distance(gt_labels[gt_index], pred_labels[pred_index]), abs(gt_index - pred_index), gt_index, pred_index)
+        for gt_index in range(len(gt_labels)) if gt_index not in partner
+        for pred_index in free_pred)
+    for distance, _, gt_index, pred_index in candidates:
+        if distance > FUZZY_MAX_DISTANCE:
+            break
+        if gt_index not in partner and pred_index in free_pred:
+            partner[gt_index] = (pred_index, "fuzzy")
+            free_pred.remove(pred_index)
+
+    # 3. Position: the points still left pair in reading order if both sides have as many left.
+    free_gt = [index for index in range(len(gt_labels)) if index not in partner]
+    if free_gt and len(free_gt) == len(free_pred):
+        for gt_index, pred_index in zip(free_gt, free_pred):
+            partner[gt_index] = (pred_index, "order")
+
+    return [PointMatch(gt_label, pred_labels[partner[index][0]], partner[index][1]) if index in partner
+            else PointMatch(gt_label, None, "missing")
+            for index, gt_label in enumerate(gt_labels)]
+
+
+def series_method(point_matches):
+    """How a series was paired overall: "label" (every point by label), "missing" (none) or "mixed"."""
+    methods = {pair.method for pair in point_matches}
+    if methods == {"label"}:
+        return "label"
+    return "missing" if methods == {"missing"} else "mixed"
 
 
 def pair_cost(gt_points, pred_points, point_matches, y_range):
@@ -86,9 +144,9 @@ def match_series(gt_table, pred_table, y_range):
     # Point pairs and cost of every (true series, predicted series) combination.
     pairings = {}
     for gt_name, pred_name in itertools.product(gt_names, pred_names):
-        point_matches, method = match_points(gt_table[gt_name], pred_table[pred_name])
+        point_matches = match_points(gt_table[gt_name], pred_table[pred_name])
         cost = pair_cost(gt_table[gt_name], pred_table[pred_name], point_matches, y_range)
-        pairings[gt_name, pred_name] = (point_matches, method, cost)
+        pairings[gt_name, pred_name] = (point_matches, series_method(point_matches), cost)
 
     # The assignment with the lowest total cost; None = no partner (all its points missing).
     best_assignment, best_cost = None, math.inf

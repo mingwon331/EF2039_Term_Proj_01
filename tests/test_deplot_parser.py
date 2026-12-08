@@ -6,7 +6,7 @@ other cases cover missing cells, decorated numbers and malformed output.
 
 import pytest
 
-from chart_digitizer.ai_path.deplot import parse_deplot_output
+from chart_digitizer.ai_path.deplot import deplot_output_truncated, parse_deplot_output
 from chart_digitizer.ai_path.table_parsing import TableParseError
 
 SAMPLE_0000_EMPTY_HEADER = (
@@ -99,3 +99,34 @@ def test_rows_longer_than_the_header_add_unnamed_series():
 def test_output_without_numbers_is_a_parse_error(raw_output):
     with pytest.raises(TableParseError):
         parse_deplot_output(raw_output)
+
+
+# DePlot cut at a token limit on sample_0003: the last row stops inside the table.
+SAMPLE_0003_CUT_AT_40_TOKENS = "TITLE |  <0x0A> Year | Exports | Imports <0x0A> 1960 | 741 | 896 <0x0A> 1961 | 705"
+
+
+class OneTokenPerWord:
+    """Stand-in tokenizer: one token per space-separated word."""
+
+    def __call__(self, text, add_special_tokens=False):
+        return {"input_ids": text.split()}
+
+
+def test_a_truncated_output_loses_its_last_row_which_may_be_cut_inside_a_number():
+    assert parse_deplot_output(SAMPLE_0003_CUT_AT_40_TOKENS, truncated=True) == {
+        "Exports": {"1960": 741.0}, "Imports": {"1960": 896.0}}
+    # Without the mark, the cut row is read as it stands.
+    assert parse_deplot_output(SAMPLE_0003_CUT_AT_40_TOKENS)["Exports"]["1961"] == 705.0
+
+
+def test_a_saved_output_within_two_tokens_of_the_limit_counts_as_truncated():
+    # Re-encoding DePlot's decoded text gives back 0-1 tokens fewer than were generated.
+    assert not deplot_output_truncated("a b c", OneTokenPerWord(), max_new_tokens=10)
+    assert not deplot_output_truncated(" ".join(["w"] * 7), OneTokenPerWord(), max_new_tokens=10)
+    assert deplot_output_truncated(" ".join(["w"] * 8), OneTokenPerWord(), max_new_tokens=10)
+
+
+def test_a_recorded_stop_at_the_limit_is_used_as_it_is():
+    assert deplot_output_truncated("a b c", OneTokenPerWord(), extra={"stopped_at_limit": True})
+    assert not deplot_output_truncated(" ".join(["w"] * 600), OneTokenPerWord(),
+                                       extra={"stopped_at_limit": False})
