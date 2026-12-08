@@ -1,0 +1,104 @@
+"""End-to-end CV reading of bar charts (EasyOCR included), against the ground truth."""
+
+from pathlib import Path
+
+import numpy as np
+import pytest
+from matplotlib.backends.backend_agg import FigureCanvasAgg
+from matplotlib.figure import Figure
+from PIL import Image
+
+from chart_digitizer.cv_path.axis_text import AxisTextReader
+from chart_digitizer.cv_path.colors import color_distance
+from chart_digitizer.cv_path.pipeline import read_bar_chart
+from chart_digitizer.cv_path.plot_area import find_plot_area
+from chart_digitizer.synth.ground_truth import ChartGroundTruth
+
+SAMPLES_DIR = Path(__file__).resolve().parents[1] / "data" / "samples"
+
+
+@pytest.fixture(scope="module")
+def text_reader():
+    """One EasyOCR reader for the whole module (loading it takes a few seconds)."""
+    return AxisTextReader()
+
+
+def chart_without_axis_lines():
+    """A bar chart with hidden axis lines and no tick marks; values 3, 7, 5, 9 on a 0-10 axis."""
+    figure = Figure(figsize=(5, 3.5), dpi=100, facecolor="#ffffff")
+    canvas = FigureCanvasAgg(figure)
+    ax = figure.add_subplot()
+    ax.bar(range(4), [3, 7, 5, 9], color="#1f77b4", width=0.6)
+    ax.set_ylim(0, 10)
+    ax.set_yticks([0, 2, 4, 6, 8, 10])
+    ax.set_xticks(range(4), labels=["A", "B", "C", "D"])
+    for spine in ax.spines.values():
+        spine.set_visible(False)
+    ax.tick_params(length=0)
+    canvas.draw()
+    return np.asarray(canvas.buffer_rgba())[..., :3].copy()
+
+
+def true_series_index(reading, ground_truth, series_name):
+    """The reading's series whose color is closest to the true series color (scoring only)."""
+    true_color = tuple(int(ground_truth.series_colors[series_name][index:index + 2], 16) for index in (1, 3, 5))
+    return min(range(len(reading.mark_colors)),
+               key=lambda index: color_distance(reading.mark_colors[index].rgb, true_color))
+
+
+SMALL_SERIF_DIGITS = pytest.mark.xfail(
+    strict=True,
+    reason="known limitation: EasyOCR drops the first digit of four of the six small serif tick labels "
+           "(50, 40, 30, 20 are read as 30, 4, 2, 0); the misreadings 0, 2, 4 lie on one line, so RANSAC "
+           "takes them and the calibration is wrong",
+)
+
+
+@pytest.mark.parametrize("chart_id", ["sample_0000", pytest.param("sample_0004", marks=SMALL_SERIF_DIGITS),
+                                      "val_0092"])
+def test_the_bar_values_of_a_chart_are_read_within_two_percent(text_reader, chart_id):
+    ground_truth = ChartGroundTruth.load_json(SAMPLES_DIR / f"{chart_id}.json")
+    reading = read_bar_chart(SAMPLES_DIR / f"{chart_id}.png", text_reader)
+
+    assert reading.plot_area.method == "axis lines" and reading.calibration is not None
+    assert len(reading.series_names) == len(ground_truth.series_names)
+    assert len(reading.categories) == len(ground_truth.x_labels)
+    value_range = ground_truth.y_limits[1] - ground_truth.y_limits[0]
+    for series_name in ground_truth.series_names:
+        read_values = reading.values[reading.series_names[true_series_index(reading, ground_truth, series_name)]]
+        for read_value, true_value in zip(read_values, ground_truth.values[series_name]):
+            assert abs(read_value - true_value) <= 0.02 * value_range
+
+
+def test_series_are_ordered_left_to_right_within_the_groups(text_reader):
+    # val_0092: Online is drawn left of Retail in every group.
+    ground_truth = ChartGroundTruth.load_json(SAMPLES_DIR / "val_0092.json")
+    reading = read_bar_chart(SAMPLES_DIR / "val_0092.png", text_reader)
+    for series_index, series_name in enumerate(ground_truth.series_names):
+        assert true_series_index(reading, ground_truth, series_name) == series_index
+    assert reading.series_names == ["Series 1", "Series 2"]
+
+
+def test_the_table_rows_list_every_series_and_category(text_reader):
+    reading = read_bar_chart(SAMPLES_DIR / "val_0092.png", text_reader)
+    rows = reading.table_rows()
+    assert len(rows) == len(reading.series_names) * len(reading.categories)
+    assert set(rows[0]) == {"series", "x_label", "value"}
+
+
+def test_without_axis_lines_there_is_no_plot_area_from_lines():
+    assert find_plot_area(chart_without_axis_lines()) is None
+
+
+def test_without_axis_lines_the_plot_area_comes_from_the_tick_labels(text_reader):
+    reading = read_bar_chart(chart_without_axis_lines(), text_reader)
+    assert reading.plot_area.method == "tick labels"
+    assert len(reading.categories) == 4
+    values = reading.values[reading.series_names[0]]
+    assert values == pytest.approx([3, 7, 5, 9], abs=0.3)
+
+
+def test_a_blank_image_gives_an_empty_reading_with_a_note(text_reader):
+    reading = read_bar_chart(np.full((200, 300, 3), 255, dtype=np.uint8), text_reader)
+    assert reading.plot_area is None and reading.values == {}
+    assert reading.notes

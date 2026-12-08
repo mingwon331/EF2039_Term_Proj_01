@@ -138,6 +138,11 @@ def find_plot_area(rgb):
     # axis runs up from the bottom axis to the top of the plot area.
     right_end = axis_end(rgb[bottom_row], left_column)
     top_end = image_height - 1 - axis_end(rgb[::-1, left_column], image_height - 1 - bottom_row)
+
+    # Without axis lines, the darkest row and column can belong to dark bars; their lines
+    # end at the bar's own edge, far short of a plot area.
+    if right_end - left_column < MIN_AXIS_SHARE * image_width or bottom_row - top_end < MIN_AXIS_SHARE * image_height:
+        return None
     return PlotArea(
         left=left_column + 0.5,
         top=top_end + 0.5,
