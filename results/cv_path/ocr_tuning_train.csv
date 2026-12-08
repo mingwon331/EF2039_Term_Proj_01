@@ -1,0 +1,7 @@
+setting,ticks_read_right_pct,ticks_unread_pct,charts_calibrated_pct,calibration_right_pct,seconds_per_chart,y_scale,x_scale,padding_px,text_threshold,low_text,link_threshold,decoder
+"default (y x3, pad 10, text 0.7, low 0.4)",87.0,10.3,100.0,96.7,4.83,3.0,2.0,10,0.7,0.4,0.4,greedy
+y x2,82.1,15.4,96.7,93.3,2.42,2.0,2.0,10,0.7,0.4,0.4,greedy
+y x4,87.3,10.0,100.0,96.7,7.64,4.0,2.0,10,0.7,0.4,0.4,greedy
+no padding,82.9,14.6,100.0,95.0,3.86,3.0,2.0,0,0.7,0.4,0.4,greedy
+"text 0.5, low 0.3",91.3,5.1,100.0,96.7,4.78,3.0,2.0,10,0.5,0.3,0.4,greedy
+beam search,87.0,10.3,100.0,96.7,4.85,3.0,2.0,10,0.7,0.4,0.4,beamsearch
