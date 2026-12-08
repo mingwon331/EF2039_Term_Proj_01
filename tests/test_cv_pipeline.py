@@ -10,7 +10,7 @@ from PIL import Image
 
 from chart_digitizer.cv_path.axis_text import AxisTextReader
 from chart_digitizer.cv_path.colors import color_distance
-from chart_digitizer.cv_path.pipeline import read_bar_chart
+from chart_digitizer.cv_path.pipeline import read_bar_chart, read_chart, read_line_chart
 from chart_digitizer.cv_path.plot_area import find_plot_area
 from chart_digitizer.synth.ground_truth import ChartGroundTruth
 
@@ -123,3 +123,40 @@ def test_a_blank_image_gives_an_empty_reading_with_a_note(text_reader):
 def test_x_labels_rotated_by_90_degrees_are_read(text_reader):
     reading = read_bar_chart(chart_with_vertical_labels(), text_reader)
     assert reading.categories == VERTICAL_LABELS
+
+
+HIDDEN_BY_LEGEND = {"sample_0011": 1}   # Team A at Kenya runs under the legend: not read
+
+
+@pytest.mark.parametrize("chart_id", ["sample_0001", "sample_0003", "sample_0005", "sample_0007", "sample_0009",
+                                      "sample_0011"])
+def test_the_line_values_of_a_chart_are_read_within_two_percent(text_reader, chart_id):
+    ground_truth = ChartGroundTruth.load_json(SAMPLES_DIR / f"{chart_id}.json")
+    reading = read_line_chart(SAMPLES_DIR / f"{chart_id}.png", text_reader)
+
+    assert reading.calibration is not None
+    assert len(reading.series_names) == len(ground_truth.series_names)
+    assert len(reading.categories) == len(ground_truth.x_labels)
+    value_range = ground_truth.y_limits[1] - ground_truth.y_limits[0]
+    unread = 0
+    for series_name in ground_truth.series_names:
+        read_values = reading.values[reading.series_names[true_series_index(reading, ground_truth, series_name)]]
+        for read, true in zip(read_values, ground_truth.values[series_name]):
+            if read is None:
+                unread += 1
+            else:
+                assert abs(read - true) <= 0.02 * value_range
+    assert unread == HIDDEN_BY_LEGEND.get(chart_id, 0)
+
+
+def test_the_words_inside_the_plot_area_are_the_legend_labels(text_reader):
+    rgb = np.asarray(Image.open(SAMPLES_DIR / "sample_0011.png").convert("RGB"))
+    words = [box.text for box in text_reader.read_plot_text(rgb, find_plot_area(rgb))]
+    assert len(words) == 3 and all(word.startswith("Team") for word in words)   # the last letters vary in OCR
+
+
+@pytest.mark.parametrize("chart_id, chart_type", [("sample_0002", "bar"), ("sample_0003", "line")])
+def test_a_chart_of_unknown_type_is_read_as_bars_if_bars_stand_on_the_baseline(text_reader, chart_id, chart_type):
+    reading = read_chart(SAMPLES_DIR / f"{chart_id}.png", text_reader)
+    assert reading.chart_type == chart_type
+    assert all(value is not None for values in reading.values.values() for value in values)

@@ -1,4 +1,4 @@
-"""Read a bar chart image with the classical CV path, without any ground truth.
+"""Read a bar or line chart image with the classical CV path, without any ground truth.
 
 Steps:
 1. plot area from the axis lines; without axis lines, from the positions of the y tick
@@ -6,12 +6,17 @@ Steps:
 2. y tick marks and their labels (EasyOCR), then the calibration (least squares + RANSAC);
 3. x tick marks and their labels;
 4. mark colors (K-means), one per series;
-5. bars standing on the baseline, each in its series (color) and category (nearest x tick);
+5. bars: the bars standing on the baseline, each in its series (color) and category
+   (nearest x tick); lines: the y of every series at every x position (see lines.py);
 6. the table: one row per category, one column per series.
 
-Series are named "Series 1", "Series 2", ... in their left-to-right order inside the
-categories, which is the legend order of grouped bar charts. Categories are named by
-their x labels; a category whose label could not be read is "Category <n>".
+A chart of unknown type (read_chart) is read as a bar chart if bars stand on its baseline,
+else as a line chart.
+
+Bar series are named "Series 1", "Series 2", ... in their left-to-right order inside the
+categories, which is the legend order of grouped bar charts; line series in the order of
+their pixel counts. Categories are named by their x labels; a category whose label could
+not be read is "Category <n>".
 """
 
 from __future__ import annotations
@@ -26,7 +31,8 @@ from PIL import Image
 from chart_digitizer.cv_path.axis_text import Y_TICK_ALLOWLIST, assign_y_tick_labels
 from chart_digitizer.cv_path.bars import detect_bars
 from chart_digitizer.cv_path.calibration import fit_calibration
-from chart_digitizer.cv_path.colors import find_mark_colors
+from chart_digitizer.cv_path.colors import find_line_colors, find_mark_colors
+from chart_digitizer.cv_path.lines import detect_line_points, fill_even_spacing, legend_exclusions
 from chart_digitizer.cv_path.plot_area import PlotArea, find_plot_area, find_x_tick_marks, find_y_tick_marks
 
 FALLBACK_SCALE = 2.0      # upscaling of the whole image when looking for tick labels without axes
@@ -47,6 +53,7 @@ class CvReading:
     x_labels: list = field(default_factory=list)       # XLabels, one per x tick mark
     mark_colors: list = field(default_factory=list)    # series colors, in series order
     bars: list = field(default_factory=list)           # DetectedBars (series index in series order)
+    points: list = field(default_factory=list)         # DetectedPoints of line charts
     series_names: list = field(default_factory=list)
     categories: list = field(default_factory=list)     # category labels, left to right
     values: dict = field(default_factory=dict)         # series name -> value (or None) per category
@@ -86,6 +93,8 @@ class CvReading:
             "bars": [{"series": bar.series_index, "category": bar.category_index, "left": bar.left,
                       "right": bar.right, "top": bar.top, "bottom": bar.bottom, "value": bar.value}
                      for bar in self.bars],
+            "points": [{"series": point.series_index, "point": point.point_index, "x": point.x, "y": point.y,
+                        "value": point.value} for point in self.points],
             "series_names": list(self.series_names),
             "categories": list(self.categories),
             "category_centers": list(self.category_centers),
@@ -166,12 +175,11 @@ def category_centers_of(bars, tick_columns):
 
 # --- The whole reading ------------------------------------------------------------------
 
-def read_bar_chart(image, text_reader):
-    """Read a bar chart image into a CvReading (table plus everything found on the way)."""
-    start_time = time.perf_counter()
-    rgb = load_rgb(image)
-    reading = CvReading(chart_type="bar")
+def read_axes(rgb, text_reader, reading):
+    """Steps 1-2: plot area, tick marks, y tick labels and the calibration, into the reading.
 
+    Returns the y tick rows, or None if there is no calibration (the reading says why).
+    """
     # 1. Plot area: axis lines, else tick-label positions.
     plot_area = find_plot_area(rgb)
     if plot_area is not None:
@@ -183,8 +191,7 @@ def read_bar_chart(image, text_reader):
         plot_area, reading.y_ticks = plot_area_from_tick_labels(rgb, text_reader)
         if plot_area is None:
             reading.notes.append("no axis lines and no column of tick labels found")
-            reading.seconds = time.perf_counter() - start_time
-            return reading
+            return None
         reading.plot_area = plot_area
         reading.notes.append("no axis lines: plot area from the tick-label positions")
         y_tick_rows = [tick.pixel for tick in reading.y_ticks]
@@ -193,8 +200,30 @@ def read_bar_chart(image, text_reader):
     reading.calibration = fit_calibration(reading.y_ticks)
     if reading.calibration is None:
         reading.notes.append("fewer than 2 tick labels agree on one line: no calibration")
+        return None
+    return y_tick_rows
+
+
+def fill_table(reading, category_count):
+    """Step 6: series names, categories (x labels) and an empty value table."""
+    reading.series_names = [f"Series {index + 1}" for index in range(len(reading.mark_colors))]
+    if reading.x_labels:
+        reading.categories = [label.text or f"Category {index + 1}" for index, label in enumerate(reading.x_labels)]
+    else:
+        reading.categories = [f"Category {index + 1}" for index in range(category_count)]
+    reading.values = {name: [None] * len(reading.categories) for name in reading.series_names}
+
+
+def read_bar_chart(image, text_reader):
+    """Read a bar chart image into a CvReading (table plus everything found on the way)."""
+    start_time = time.perf_counter()
+    rgb = load_rgb(image)
+    reading = CvReading(chart_type="bar")
+    y_tick_rows = read_axes(rgb, text_reader, reading)
+    if y_tick_rows is None:
         reading.seconds = time.perf_counter() - start_time
         return reading
+    plot_area = reading.plot_area
 
     # 3-5. x labels, mark colors and bars.
     if reading.x_tick_columns:
@@ -210,13 +239,52 @@ def read_bar_chart(image, text_reader):
     reading.bars, reading.mark_colors = order_series(bars, colors, category_centers)
 
     # 6. The table.
-    reading.series_names = [f"Series {index + 1}" for index in range(len(reading.mark_colors))]
-    if reading.x_labels:
-        reading.categories = [label.text or f"Category {index + 1}" for index, label in enumerate(reading.x_labels)]
-    else:
-        reading.categories = [f"Category {index + 1}" for index in range(len(category_centers))]
-    reading.values = {name: [None] * len(reading.categories) for name in reading.series_names}
+    fill_table(reading, len(category_centers))
     for bar in reading.bars:
         reading.values[reading.series_names[bar.series_index]][bar.category_index] = bar.value
     reading.seconds = time.perf_counter() - start_time
     return reading
+
+
+def read_line_chart(image, text_reader):
+    """Read a line chart image into a CvReading (table plus everything found on the way)."""
+    start_time = time.perf_counter()
+    rgb = load_rgb(image)
+    reading = CvReading(chart_type="line")
+    y_tick_rows = read_axes(rgb, text_reader, reading)
+    if y_tick_rows is None:
+        reading.seconds = time.perf_counter() - start_time
+        return reading
+    plot_area = reading.plot_area
+
+    # 3. x positions: the x tick marks, with missing ones filled in from the even spacing.
+    x_positions = fill_even_spacing(reading.x_tick_columns)
+    if not x_positions:
+        reading.notes.append("no x tick marks: no x positions")
+        reading.seconds = time.perf_counter() - start_time
+        return reading
+    reading.category_centers = x_positions
+    reading.x_labels = text_reader.read_x_labels(rgb, plot_area, x_positions, y_tick_rows)
+
+    # 4-5. Line colors and the y of every series at every x position, outside the legend.
+    exclusions = legend_exclusions(text_reader.read_plot_text(rgb, plot_area))
+    reading.mark_colors, reading.points = detect_line_points(
+        rgb, plot_area, reading.calibration, find_line_colors(rgb, plot_area), x_positions, exclusions)
+    if not reading.points:
+        reading.notes.append("no line found through the x positions")
+
+    # 6. The table.
+    fill_table(reading, len(x_positions))
+    for point in reading.points:
+        reading.values[reading.series_names[point.series_index]][point.point_index] = point.value
+    reading.seconds = time.perf_counter() - start_time
+    return reading
+
+
+def read_chart(image, text_reader):
+    """Read a chart of unknown type: as bars if bars stand on the baseline, else as lines."""
+    rgb = load_rgb(image)
+    reading = read_bar_chart(rgb, text_reader)
+    if reading.bars or reading.calibration is None:
+        return reading
+    return read_line_chart(rgb, text_reader)

@@ -48,6 +48,8 @@ CENTER_MATCH_SHARE = 0.75   # a y label's center is at most this share of its he
 SLANT_MIN_DEGREES = 15      # x labels whose top edge is tilted this much (and not vertical) are slanted
 SLANT_MAX_DEGREES = 75
 VERTICAL_BOX_RATIO = 1.5    # a box at least this many times taller than wide holds vertical text
+PLOT_TEXT_MIN_CONFIDENCE = 0.4   # words inside the plot area (legend labels) are read at least this surely ...
+PLOT_TEXT_MIN_LETTERS = 2        # ... and have this many letters (lines and markers give single symbols)
 TICK_LENGTH_POINTS = 3.5    # matplotlib's default major tick length, used to estimate the font scale
 
 PERIOD_GROUPS = re.compile(r"-?[1-9]\d{0,2}(\.\d{3})+")      # 8.000 or 1.500.000
@@ -368,6 +370,13 @@ class AxisTextReader:
                                                   (right, reading.pixel + half_height), (left, reading.pixel + half_height))))
             readings = assign_y_tick_labels(boxes, tick_rows)
         return readings
+
+    def read_plot_text(self, rgb, plot_area):
+        """Words inside the plot area (legend labels), as TextBoxes in image coordinates."""
+        boxes = self.read_region(rgb, int(np.ceil(plot_area.left)) + 1, int(np.ceil(plot_area.top)) + 1,
+                                 int(plot_area.right), int(plot_area.bottom), self.settings.x_scale)
+        return [box for box in boxes if box.confidence >= PLOT_TEXT_MIN_CONFIDENCE
+                and sum(character.isalpha() for character in box.text) >= PLOT_TEXT_MIN_LETTERS]
 
     def read_x_labels(self, rgb, plot_area, tick_columns, y_tick_rows=()):
         """XLabels for the x tick marks, from the strip below them (turned if the labels are vertical)."""
