@@ -37,12 +37,15 @@ flowchart LR
 ## Repository layout
 
 ```
+app.py             Gradio app (python app.py)
 chart_digitizer/   Python package
   synth/           synthetic chart generator with exact ground truth
   ai_path/         runners for pretrained chart-to-table models
   eval/            matching predictions to ground truth, error metrics, flag scoring
   cv_path/         classical computer-vision path: plot area, OCR, calibration, bars, lines
   crosscheck/      cross-check of the two paths: alignment, flag reasons, classifier features
+  digitize.py      one chart through both paths and the cross-check (used by app.py and cli.py)
+  cli.py           command line: python -m chart_digitizer.cli chart.png --out table.csv
 scripts/           command-line entry points
 notebooks/         Colab notebook for OneChart (needs a CUDA GPU)
 tests/             pytest tests
@@ -60,6 +63,15 @@ conda env create -f environment.yml
 conda activate ef2039-chart
 pytest
 ```
+
+Two environment files:
+
+- `environment.yml` — the short file to create the environment from: Python 3.10 and the
+  pinned pip packages (the same list as `requirements.txt`).
+- `environment.lock.yml` — the full environment as tested, every conda and pip package
+  with its exact version, made with `conda env export --no-builds` (the local `prefix:`
+  line removed, the PyTorch CPU wheel index added). `conda env create -f environment.lock.yml`
+  rebuilds exactly that environment.
 
 Without conda, a virtual environment with the same pip packages also works:
 
@@ -84,6 +96,30 @@ Tested on Windows 11, CPU only:
 | torch | 2.14.1+cpu |
 | transformers | 5.20.2 |
 | easyocr | 1.7.2 (GitHub tag v1.7.2) |
+
+## Using the digitizer
+
+The app and the command line run both paths on one chart and cross-check them. The models
+load on first use (DePlot from the Hugging Face cache, EasyOCR from its model folder) and
+run on half the CPU cores at below-normal priority. On a laptop CPU the first chart takes
+about 40 s (the models load) and every further one about 18 s, most of it DePlot.
+
+```bash
+python app.py                                             # Gradio app on http://127.0.0.1:7860 (open it yourself)
+python -m chart_digitizer.cli chart.png --out table.csv   # command line; --overlay overlay.png also saves the overlay
+```
+
+The app takes an uploaded chart (or one of the examples from `data/samples/`, `val_0092`
+first) and shows:
+
+- the **overlay**: the plot area (dashed blue), the y ticks used for the calibration
+  (green), what the CV path read (black bar outlines or line points with their values) and
+  every **flagged value as a red x**, labelled with the value DePlot gave;
+- the **table**: series, x label, DePlot value, CV value, difference (% of the calibrated
+  y range), flagged, reasons;
+- the table as a **CSV download**.
+
+The command line writes the same table as CSV and prints the flagged values.
 
 ## Synthetic dataset
 
@@ -290,7 +326,7 @@ python scripts/crosscheck.py             # tau sweep on val; per-value records o
 - [x] CV path for bars and lines, evaluated stage by stage on train
 - [x] Cross-check of the two paths with rule-based flags, tau chosen on val
 - [ ] Learned flag classifier (logistic regression)
-- [ ] User application
+- [x] User application: Gradio app and command line
 
 ## Contributions
 
