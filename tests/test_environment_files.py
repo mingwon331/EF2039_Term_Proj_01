@@ -42,3 +42,16 @@ def test_environment_pip_section_matches_requirements():
 def test_environment_pins_python_310():
     environment = read_environment_file()
     assert "python=3.10" in environment["dependencies"]
+
+
+def test_the_lock_file_installs_from_the_same_sources_as_the_requirements():
+    # A package that requirements.txt takes from a source URL (EasyOCR from its GitHub tag)
+    # must come from that URL in the full environment file too, not from PyPI by version.
+    with open(REPO_ROOT / "environment.lock.yml", encoding="utf-8") as lock_file:
+        lock = yaml.safe_load(lock_file)
+    lock_pip = next(dependency["pip"] for dependency in lock["dependencies"]
+                    if isinstance(dependency, dict) and "pip" in dependency)
+    source_installs = [line for line in read_requirement_lines(REPO_ROOT / "requirements.txt") if " @ " in line]
+    assert source_installs
+    for line in source_installs:
+        assert line in lock_pip

@@ -17,6 +17,7 @@ TICK_REJECTED_COLOR = "#f08c00"
 BAR_OUTLINE_COLOR = "#000000"
 POINT_COLOR = "#000000"
 MISS_COLOR = "#d62728"
+LEFT_LABEL_SHARE = 0.2       # markers in this right share of the image get their label on their left
 
 
 def format_value(value):
@@ -60,8 +61,12 @@ def draw_reading(ax, rgb, reading, markers=(), font_size=6, show_values=True):
             ax.text(point.x, point.y - 4, format_value(point.value), fontsize=font_size - 1,
                     ha="center", va="bottom", color=POINT_COLOR)
 
+    # Marker labels go right of the marker, or left of it near the right edge of the image,
+    # so that they stay inside the image.
+    left_label_from = rgb.shape[1] * (1 - LEFT_LABEL_SHARE)
     for x, y, text, color in markers:
         ax.plot([x], [y], marker="x", color=color, markersize=5, markeredgewidth=1.5)
         if text:
-            ax.text(x + 3, y, text, color=color, fontsize=font_size - 1, va="center", ha="left",
-                    fontweight="bold")
+            on_left = x > left_label_from
+            ax.text(x - 3 if on_left else x + 3, y, text, color=color, fontsize=font_size - 1, va="center",
+                    ha="right" if on_left else "left", fontweight="bold")

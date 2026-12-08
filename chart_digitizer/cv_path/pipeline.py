@@ -106,14 +106,24 @@ class CvReading:
 
 
 def load_rgb(image):
-    """An RGB uint8 array from a path, a PIL image or an array."""
+    """An RGB uint8 array from a path, a PIL image or an array; transparent parts become white."""
     if isinstance(image, (str, Path)):
         with Image.open(image) as opened:
-            return np.asarray(opened.convert("RGB"))
+            return np.asarray(opaque_rgb(opened))
     if isinstance(image, Image.Image):
-        return np.asarray(image.convert("RGB"))
+        return np.asarray(opaque_rgb(image))
     array = np.asarray(image)
+    if array.ndim == 3 and array.shape[2] == 4 and array.dtype == np.uint8:
+        return np.asarray(opaque_rgb(Image.fromarray(array, "RGBA")))
     return array[..., :3] if array.ndim == 3 else np.stack([array] * 3, axis=-1)
+
+
+def opaque_rgb(image):
+    """A PIL image in RGB; one with transparency (a chart saved with a transparent background) on white."""
+    if image.mode in ("RGBA", "LA", "PA", "RGBa", "La") or "transparency" in image.info:
+        rgba = image.convert("RGBA")
+        return Image.alpha_composite(Image.new("RGBA", rgba.size, (255, 255, 255, 255)), rgba).convert("RGB")
+    return image.convert("RGB")
 
 
 # --- Fallback: plot area from the tick labels -------------------------------------------

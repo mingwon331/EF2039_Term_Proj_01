@@ -1,7 +1,8 @@
 """Match a predicted table to the ground truth: which series and which points belong together.
 
 Series: predicted series are assigned one-to-one to the true series by the assignment with
-the lowest total error (series names are not trusted: models invent or swap them).
+the lowest total error (series names are not trusted: models invent or swap them); see
+best_assignment.
 Points, in three passes:
 1. by x label after normalization (case, spaces, "1997.0" == "1997");
 2. the points left, by label similarity (normalized edit distance at most
@@ -20,6 +21,8 @@ WHITESPACE = re.compile(r"\s+")
 PLAIN_NUMBER = re.compile(r"[-+]?(?:\d+(?:\.\d*)?|\.\d+)")
 # Labels at most this far apart (edit distance / length of the longer label) count as similar.
 FUZZY_MAX_DISTANCE = 0.5
+# Up to this many assignments of series every one is tried; above it, the Hungarian algorithm.
+MAX_PERMUTATIONS = 100_000
 
 
 @dataclass(frozen=True)
@@ -131,10 +134,39 @@ def pair_cost(gt_points, pred_points, point_matches, y_range):
     return cost
 
 
+def best_assignment(row_names, column_names, pair_cost, missing_cost, max_permutations=MAX_PERMUTATIONS):
+    """The one-to-one assignment of columns to rows with the lowest total cost: one column or None per row.
+
+    pair_cost(row, column) is the cost of a pairing, missing_cost(row) that of a row left
+    without a partner (None); columns may stay unassigned. While there are at most
+    max_permutations assignments (every chart in scope), each is tried in order and the first
+    with the lowest cost wins, so a tie (every error capped, or all values on one side of
+    both series) keeps the pairing in order. Beyond that, trying each would take minutes (7
+    series a side) and the Hungarian algorithm (scipy's linear_sum_assignment) finds an
+    assignment with the same lowest cost in polynomial time.
+    """
+    rows, columns = list(row_names), list(column_names)
+    if not rows:
+        return []
+    # One column per partner, then one "no partner" column per row; any row may take any of those.
+    costs = [[pair_cost(row, column) for column in columns] + [missing_cost(row)] * len(rows) for row in rows]
+    if math.perm(len(columns) + len(rows), len(rows)) <= max_permutations:
+        best, best_cost = None, math.inf
+        for assignment in itertools.permutations(range(len(columns) + len(rows)), len(rows)):
+            cost = sum(costs[row][column] for row, column in enumerate(assignment))
+            if cost < best_cost:
+                best, best_cost = assignment, cost
+    else:
+        from scipy.optimize import linear_sum_assignment
+
+        best = linear_sum_assignment(costs)[1]
+    return [columns[column] if column < len(columns) else None for column in best]
+
+
 def match_series(gt_table, pred_table, y_range):
     """Assign predicted series to true series by the lowest total error; return one SeriesMatch per true series.
 
-    Every one-to-one assignment is tried (charts have at most a few series); a true series
+    The one-to-one assignment with the lowest total cost wins (best_assignment); a true series
     may stay without a partner, and extra predicted series are ignored.
     """
     if y_range <= 0:
@@ -149,16 +181,12 @@ def match_series(gt_table, pred_table, y_range):
         pairings[gt_name, pred_name] = (point_matches, series_method(point_matches), cost)
 
     # The assignment with the lowest total cost; None = no partner (all its points missing).
-    best_assignment, best_cost = None, math.inf
-    for assignment in itertools.permutations(pred_names + [None] * len(gt_names), len(gt_names)):
-        cost = sum(len(gt_table[gt_name]) if pred_name is None else pairings[gt_name, pred_name][2]
-                   for gt_name, pred_name in zip(gt_names, assignment))
-        if cost < best_cost:
-            best_assignment, best_cost = assignment, cost
+    assignment = best_assignment(gt_names, pred_names, lambda gt_name, pred_name: pairings[gt_name, pred_name][2],
+                                 lambda gt_name: len(gt_table[gt_name]))
 
     # One SeriesMatch per true series, in the true order.
     matches = []
-    for gt_name, pred_name in zip(gt_names, best_assignment):
+    for gt_name, pred_name in zip(gt_names, assignment):
         if pred_name is None:
             missing_points = [PointMatch(gt_label, None) for gt_label in gt_table[gt_name]]
             matches.append(SeriesMatch(gt_name, None, missing_points, "missing"))

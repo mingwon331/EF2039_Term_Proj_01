@@ -31,3 +31,14 @@ def test_bars_are_outlined_and_misses_are_marked_in_the_given_color():
     outlines = [patch for patch in ax.patches if patch.get_height() == 60.0]
     assert len(outlines) == 1
     assert drawn_points(ax) == [(70.0, 25.0, MISS_COLOR)]
+
+
+def test_a_marker_label_near_the_right_edge_is_drawn_on_the_left_of_its_marker():
+    # IMAGE is 120 pixels wide: a label right of x = 115 would run off the image.
+    ax = Figure().add_subplot()
+    draw_reading(ax, IMAGE, CvReading(chart_type="bar"),
+                 markers=[(115.0, 40.0, "DePlot 168", MISS_COLOR), (30.0, 40.0, "DePlot 150", MISS_COLOR)])
+    labels = {text.get_text(): text for text in ax.texts}
+    near_edge, inside = labels["DePlot 168"], labels["DePlot 150"]
+    assert near_edge.get_ha() == "right" and near_edge.get_position()[0] < 115.0
+    assert inside.get_ha() == "left" and inside.get_position()[0] > 30.0
