@@ -9,8 +9,9 @@ Writes, for the chart type and split given (default: bar charts of the train spl
 
 The test split is refused: the CV path is developed on train and its thresholds are
 chosen on val; test is kept for the final evaluation. EasyOCR results are cached in
-outputs/cv/ocr_cache_<type>.json (keyed by the exact pixels read and the OCR settings), so
-a re-run after a change in the later stages takes seconds per chart, not OCR time.
+outputs/cv/ocr_cache_<type>.json (cv_path/ocr_cache.py: keyed by the exact pixels read and
+the OCR settings), so a re-run after a change in the later stages takes seconds per chart,
+not OCR time.
 
 Usage (from the repository root):
     python scripts/evaluate_cv.py --chart-type bar --split train
@@ -18,7 +19,6 @@ Usage (from the repository root):
 
 import argparse
 import csv
-import hashlib
 import json
 import sys
 import time
@@ -39,11 +39,6 @@ REVIEW_SEED = 2039
 TARGETS = {"bar": {"single": 90.0, "grouped": 80.0}, "line": {"all": 80.0}}
 
 
-def plain_json(value):
-    """json.dumps fallback: numpy numbers as Python numbers."""
-    return value.item() if hasattr(value, "item") else str(value)
-
-
 def parse_arguments():
     """Read the command-line options."""
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -53,47 +48,6 @@ def parse_arguments():
     parser.add_argument("--threads", type=int, default=None, help="CPU threads (default: half the cores)")
     parser.add_argument("--limit", type=int, default=None, help="only the first N charts (for a quick look)")
     return parser.parse_args()
-
-
-# --- Cached OCR -----------------------------------------------------------------------------
-
-def cached_text_reader(cache_path):
-    """An AxisTextReader whose EasyOCR calls are cached on disk by pixels and settings."""
-    from chart_digitizer.cv_path.axis_text import AxisTextReader, TextBox
-
-    class CachedTextReader(AxisTextReader):
-        def __init__(self):
-            super().__init__()
-            self.cache = json.loads(cache_path.read_text(encoding="utf-8")) if cache_path.exists() else {}
-            self.new_entries = 0
-
-        def key(self, kind, rgb, box, *options):
-            left, top, right, bottom = (int(value) for value in box)
-            pixels = rgb[max(top, 0):max(bottom, 0), max(left, 0):max(right, 0)]
-            text = repr((kind, box, options, sorted(asdict(self.settings).items())))
-            return hashlib.sha1(text.encode("utf-8") + pixels.tobytes()).hexdigest()
-
-        def read_region(self, rgb, left, top, right, bottom, scale, allowlist=None):
-            key = self.key("region", rgb, (left, top, right, bottom), scale, allowlist)
-            if key not in self.cache:
-                boxes = super().read_region(rgb, left, top, right, bottom, scale, allowlist)
-                self.cache[key] = [asdict(box) for box in boxes]
-                self.new_entries += 1
-            return [TextBox(**{**entry, "corners": tuple(tuple(point) for point in entry["corners"])})
-                    for entry in self.cache[key]]
-
-        def recognize_box(self, rgb, left, top, right, bottom, scale, allowlist=None):
-            key = self.key("box", rgb, (left, top, right, bottom), scale, allowlist)
-            if key not in self.cache:
-                self.cache[key] = list(super().recognize_box(rgb, left, top, right, bottom, scale, allowlist))
-                self.new_entries += 1
-            return tuple(self.cache[key])
-
-        def save(self):
-            cache_path.parent.mkdir(parents=True, exist_ok=True)
-            cache_path.write_text(json.dumps(self.cache, default=plain_json), encoding="utf-8")
-
-    return CachedTextReader()
 
 
 # --- Report ---------------------------------------------------------------------------------
@@ -243,6 +197,7 @@ def main():
 
     import numpy as np
 
+    from chart_digitizer.cv_path.ocr_cache import CachedTextReader, plain_json
     from chart_digitizer.cv_path.pipeline import load_rgb, read_bar_chart, read_line_chart
     from chart_digitizer.eval.cv_stages import score_chart
     from chart_digitizer.synth.dataset import read_index
@@ -252,7 +207,7 @@ def main():
     index_rows = [row for row in read_index(DATA_DIR / "index.csv")
                   if row["split"] == arguments.split and row["chart_type"] == arguments.chart_type]
     index_rows = index_rows[:arguments.limit] if arguments.limit else index_rows
-    text_reader = cached_text_reader(CACHE_DIR / f"ocr_cache_{arguments.chart_type}.json")
+    text_reader = CachedTextReader(CACHE_DIR / f"ocr_cache_{arguments.chart_type}.json")
     print(f"{len(index_rows)} {arguments.split} {arguments.chart_type} charts, {thread_count} threads", flush=True)
 
     # Read and score every chart; keep the readings for the cross-check.
