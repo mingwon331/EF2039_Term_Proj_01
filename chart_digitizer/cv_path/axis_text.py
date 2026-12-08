@@ -90,8 +90,8 @@ class OcrSettings:
     y_scale: float = 3.0            # upscaling of the y tick-label strip
     x_scale: float = 2.0            # upscaling of the x label strip
     padding_px: int = 10            # white border around a strip, before upscaling
-    text_threshold: float = 0.7     # EasyOCR (CRAFT) detection thresholds
-    low_text: float = 0.4
+    text_threshold: float = 0.5     # EasyOCR (CRAFT) detection thresholds; lower than EasyOCR's
+    low_text: float = 0.3           # 0.7/0.4, so that short labels such as "0" are found
     link_threshold: float = 0.4
     decoder: str = "greedy"
 
