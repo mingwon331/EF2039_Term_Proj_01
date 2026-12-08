@@ -89,3 +89,63 @@ def test_extra_predicted_series_are_ignored():
     truth = {"A": {"x": 1.0}}
     matches = match_series(truth, {"noise": {"x": 9.0}, "good": {"x": 1.1}}, y_range=10.0)
     assert [(match.gt_series, match.pred_series) for match in matches] == [("A", "good")]
+
+
+def run_with_time_limit(function, seconds):
+    """(finished, result) of function() run in a daemon thread for at most the given time."""
+    import threading
+
+    result = {}
+    thread = threading.Thread(target=lambda: result.update(value=function()), daemon=True)
+    thread.start()
+    thread.join(seconds)
+    return not thread.is_alive(), result.get("value")
+
+
+def test_many_series_are_matched_in_time():
+    # Trying every permutation took minutes from 7 series a side; 9 a side must not hang.
+    gt_table = {f"True {index}": {"A": 10.0 * index, "B": 10.0 * index + 1} for index in range(9)}
+    pred_table = {f"Pred {index}": dict(gt_table[f"True {8 - index}"]) for index in range(9)}
+    finished, matches = run_with_time_limit(lambda: match_series(gt_table, pred_table, 100.0), 10.0)
+    assert finished
+    assert [(match.gt_series, match.pred_series) for match in matches] == [
+        (f"True {index}", f"Pred {8 - index}") for index in range(9)]
+
+
+@pytest.mark.parametrize("max_permutations", [100_000, 0])   # every assignment tried / Hungarian
+def test_the_best_assignment_has_the_lowest_total_cost_of_all_assignments(max_permutations):
+    import itertools
+    import random
+
+    from chart_digitizer.eval.matching import best_assignment
+
+    generator = random.Random(2039)
+    for _ in range(200):
+        rows = [f"r{index}" for index in range(generator.randint(1, 3))]
+        columns = [f"c{index}" for index in range(generator.randint(0, 4))]
+        pair_costs = {(row, column): generator.choice([0.0, 0.5, 1.0, 2.0, generator.random() * 3])
+                      for row in rows for column in columns}
+        missing_costs = {row: generator.choice([1.0, 2.0, 3.0]) for row in rows}
+
+        def total(assignment):
+            return sum(missing_costs[row] if column is None else pair_costs[row, column]
+                       for row, column in zip(rows, assignment))
+
+        lowest = min(total(assignment)
+                     for assignment in itertools.permutations(columns + [None] * len(rows), len(rows)))
+        assignment = best_assignment(rows, columns, lambda row, column: pair_costs[row, column],
+                                     lambda row: missing_costs[row], max_permutations=max_permutations)
+        partners = [column for column in assignment if column is not None]
+        assert len(assignment) == len(rows) and len(partners) == len(set(partners))
+        assert total(assignment) == pytest.approx(lowest)
+
+
+def test_a_tie_keeps_the_pairing_in_order():
+    from chart_digitizer.eval.matching import best_assignment
+
+    # Equal totals, as when every error is capped or all values lie on one side of both series:
+    # a-x + b-y = 5 + 1 = a-y + b-x = 3 + 3. The pairing in order wins the tie.
+    costs = {("a", "x"): 5.0, ("a", "y"): 3.0, ("b", "x"): 3.0, ("b", "y"): 1.0}
+    assert best_assignment(["a", "b"], ["x", "y"], lambda row, column: costs[row, column], lambda row: 20.0) == ["x", "y"]
+    for rows, columns in ((["a", "b", "c"], ["x", "y", "z"]), (["a"], ["x", "y"])):
+        assert best_assignment(rows, columns, lambda row, column: 1.0, lambda row: 5.0) == columns[:len(rows)]

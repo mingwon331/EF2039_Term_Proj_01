@@ -1,8 +1,8 @@
 """Cross-check the AI path (DePlot) with the CV path, value by value.
 
-The two tables are aligned first. Series: every one-to-one pairing of DePlot series with CV
-series is tried and the one with the lowest total disagreement wins (series names are not
-compared: the CV path only knows "Series 1", "Series 2", ...). Points: by x label (equal,
+The two tables are aligned first. Series: the one-to-one pairing of DePlot series with CV
+series with the lowest total disagreement (eval.matching.best_assignment; series names are
+not compared: the CV path only knows "Series 1", "Series 2", ...). Points: by x label (equal,
 then similar), then by order (eval.matching.match_points). The CV table keeps its unread
 categories (value None) during the alignment, so that a point the CV path could not read
 does not shift the pairing by order.
@@ -20,10 +20,9 @@ A value is flagged when any reason applies.
 from __future__ import annotations
 
 import itertools
-import math
 from dataclasses import dataclass
 
-from chart_digitizer.eval.matching import match_points
+from chart_digitizer.eval.matching import best_assignment, match_points
 
 TAU_PCT = 2.0                # flag threshold on the disagreement, % of the calibrated y range;
                              # chosen on val (results/crosscheck/val_tau_sweep.md)
@@ -103,15 +102,14 @@ def align(deplot, cv, span):
     deplot_names, cv_names = list(deplot), list(cv)
     pairings = {(deplot_name, cv_name): match_points(deplot[deplot_name], cv[cv_name])
                 for deplot_name, cv_name in itertools.product(deplot_names, cv_names)}
-    best_assignment, best_cost = None, math.inf
-    for assignment in itertools.permutations(cv_names + [None] * len(deplot_names), len(deplot_names)):
-        cost = sum(len(deplot[deplot_name]) if cv_name is None
-                   else pairing_cost(deplot[deplot_name], cv[cv_name], pairings[deplot_name, cv_name], span)
-                   for deplot_name, cv_name in zip(deplot_names, assignment))
-        if cost < best_cost:
-            best_assignment, best_cost = assignment, cost
+
+    def cost(deplot_name, cv_name):
+        return pairing_cost(deplot[deplot_name], cv[cv_name], pairings[deplot_name, cv_name], span)
+
+    # The series pairing with the lowest total disagreement; an unpaired DePlot series costs 1 per value.
+    assignment = best_assignment(deplot_names, cv_names, cost, lambda deplot_name: len(deplot[deplot_name]))
     pairs = []
-    for deplot_name, cv_name in zip(deplot_names, best_assignment):
+    for deplot_name, cv_name in zip(deplot_names, assignment):
         for label in deplot[deplot_name]:
             pairs.append((deplot_name, label, None, None))
         if cv_name is not None:

@@ -126,3 +126,20 @@ def test_repeated_cv_labels_are_made_unique_in_reading_order():
     from chart_digitizer.crosscheck.compare import unique_labels
 
     assert unique_labels(["A", "B", "A", "A"]) == ["A", "B", "A #2", "A #3"]
+
+
+def test_charts_with_many_series_are_aligned_in_time():
+    import threading
+
+    # Trying every permutation took minutes from 7 series a side; 9 a side must not hang.
+    deplot = {f"Sales {index}": {"A": 5.0 * index, "B": 5.0 * index + 1} for index in range(9)}
+    values = {f"Series {index + 1}": [5.0 * (8 - index), 5.0 * (8 - index) + 1] for index in range(9)}
+    result = {}
+    thread = threading.Thread(daemon=True, target=lambda: result.update(
+        checked=cross_check(deplot, True, cv_reading(values, ["A", "B"]), tau_pct=2.0)))
+    thread.start()
+    thread.join(10.0)
+    assert not thread.is_alive()
+    assert all(not value.reasons for value in result["checked"])
+    assert {value.series: value.cv_series for value in result["checked"]} == {
+        f"Sales {index}": f"Series {9 - index}" for index in range(9)}
