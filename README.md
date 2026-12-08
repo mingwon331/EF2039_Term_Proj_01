@@ -19,9 +19,9 @@ flowchart LR
 1. **AI path** — a pretrained chart-to-table model reads the chart directly. The model is
    chosen by measurement on synthetic charts with known values (DePlot vs UniChart vs
    OneChart).
-2. **CV path** (planned) — EasyOCR reads the y-axis tick labels, linear regression maps
-   pixel rows to values, K-means separates the mark colors, and bar heights or line traces
-   are converted to values.
+2. **CV path** — EasyOCR reads the y-axis tick labels, linear regression maps pixel rows
+   to values, K-means separates the mark colors, and bar heights or line traces are
+   converted to values (see [CV path](#cv-path)).
 3. **Cross-check** (planned) — values where the two paths disagree are flagged; later a
    logistic-regression classifier learns the flag rule.
 
@@ -39,7 +39,7 @@ chart_digitizer/   Python package
   synth/           synthetic chart generator with exact ground truth
   ai_path/         runners for pretrained chart-to-table models
   eval/            matching predictions to ground truth, error metrics
-  cv_path/         classical computer-vision path (placeholder)
+  cv_path/         classical computer-vision path: plot area, OCR, calibration, bars, lines
   crosscheck/      cross-check and flagging (placeholder)
 scripts/           command-line entry points
 notebooks/         Colab notebook for OneChart (needs a CUDA GPU)
@@ -186,6 +186,52 @@ of DePlot's summed error. The test split has not been used, so the final evaluat
 clean. `val_0092` is kept in `data/samples/` as the demo chart. OneChart is added, and the
 decision re-made, once its Colab results are imported.
 
+## CV path
+
+The classical path reads a chart without any learned table model, only EasyOCR for the
+tick-label text (`chart_digitizer/cv_path/`):
+
+1. **Plot area** from the axis lines (the tick labels when there are none), and the tick
+   marks on both axes.
+2. **y tick labels** read by EasyOCR (digits only; a label that lost its decimal point
+   also gets decimal alternatives), then a **calibration** value = slope × row + intercept
+   by least squares with RANSAC over the labels that agree (R², residuals and the ticks
+   used are kept).
+3. **Mark colors** by K-means on the plot area. Bars: the colors of runs standing on the
+   baseline. Lines: grid lines, anti-aliasing blends, light gray furniture and the edge
+   pixels of darker lines are dropped.
+4. **Values**. Bars: each bar's top edge through the calibration, grouped bars ordered by
+   color. Lines: each series' color mask (legend entries cut out, found from the words
+   EasyOCR reads in the plot area) is fitted with a straight line between neighbouring x
+   positions (RANSAC), and the value at an x position is where the two fits meet.
+5. **x labels** read by EasyOCR below each tick mark (or each bar group), also when they
+   are rotated by 90 degrees.
+
+`read_chart` reads a chart whose type is not given: as bars if at least two bars stand on
+the baseline (a single one can be a line touching it), else as lines. It never reads the
+ground truth.
+
+Stage-by-stage evaluation on the train split (ground truth used for scoring only; a value
+not read counts as 100% off):
+
+| Values within 2% of the y range | Charts (values) | Result | Target |
+|---|---|---|---|
+| Bars, single series | 60 (481) | **94.4%** | >= 90% **PASS** |
+| Bars, grouped | 120 (2231) | **99.7%** | >= 80% **PASS** |
+| Lines | 180 (3400) | **96.5%** | >= 80% **PASS** |
+
+```bash
+python scripts/evaluate_cv.py --chart-type bar --split train    # -> results/cv_path/bars_train_eval.md
+python scripts/evaluate_cv.py --chart-type line --split train   # -> results/cv_path/lines_train_eval.md
+```
+
+Full stage tables, failure types and review grids:
+[bars](results/cv_path/bars_train_eval.md) ([grid](results/cv_path/review_bars.png)),
+[lines](results/cv_path/lines_train_eval.md) ([grid](results/cv_path/review_lines.png)).
+Main failures: tick labels misread by OCR (often small serif digits that lose a digit) give a
+wrong calibration whose misreadings still lie on one line (3 train bar and 5 line charts),
+and a legend that covers a mark hides it.
+
 ## Troubleshooting
 
 - **DePlot is very slow on the CPU.** DePlot's configuration on the Hugging Face Hub
@@ -201,7 +247,7 @@ decision re-made, once its Colab results are imported.
 - [x] Synthetic chart dataset with exact ground truth
 - [x] Model runners (EasyOCR, DePlot, UniChart; OneChart through the Colab notebook)
 - [x] Model-selection experiment for the AI path: DePlot, by the capped mean (OneChart after its Colab run)
-- [ ] CV path
+- [x] CV path for bars and lines, evaluated stage by stage on train
 - [ ] Cross-check and flag classifier
 - [ ] User application
 

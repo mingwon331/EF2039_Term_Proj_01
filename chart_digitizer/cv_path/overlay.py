@@ -2,8 +2,9 @@
 
 On a matplotlib axes: the plot area (blue dashed), the y ticks used for the calibration
 (green, with the value they were read as) and the rejected ones (orange), every detected
-bar (black outline, read value above it) and extra markers given by the caller, such as
-misses in red for the review grid or flagged values in red in the app.
+bar (black outline, read value above it), every line point read (black ring, value above
+it) and extra markers given by the caller, such as misses in red for the review grid or
+flagged values in red in the app.
 """
 
 from __future__ import annotations
@@ -14,6 +15,7 @@ PLOT_AREA_COLOR = "#1f5fbf"
 TICK_USED_COLOR = "#1a9850"
 TICK_REJECTED_COLOR = "#f08c00"
 BAR_OUTLINE_COLOR = "#000000"
+POINT_COLOR = "#000000"
 MISS_COLOR = "#d62728"
 
 
@@ -49,6 +51,14 @@ def draw_reading(ax, rgb, reading, markers=(), font_size=6, show_values=True):
         if show_values:
             ax.text(bar.center_x, bar.top - 2, format_value(bar.value), fontsize=font_size - 1,
                     ha="center", va="bottom", color=BAR_OUTLINE_COLOR)
+
+    # Line points: a ring where the y was read, and the value.
+    for point in reading.points:
+        ax.plot([point.x], [point.y], marker="o", markersize=3.5, markerfacecolor="none",
+                markeredgecolor=POINT_COLOR, markeredgewidth=0.8, linestyle="none")
+        if show_values:
+            ax.text(point.x, point.y - 4, format_value(point.value), fontsize=font_size - 1,
+                    ha="center", va="bottom", color=POINT_COLOR)
 
     for x, y, text, color in markers:
         ax.plot([x], [y], marker="x", color=color, markersize=5, markeredgewidth=1.5)
