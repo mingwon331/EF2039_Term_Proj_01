@@ -22,8 +22,10 @@ flowchart LR
 2. **CV path** — EasyOCR reads the y-axis tick labels, linear regression maps pixel rows
    to values, K-means separates the mark colors, and bar heights or line traces are
    converted to values (see [CV path](#cv-path)).
-3. **Cross-check** (planned) — values where the two paths disagree are flagged; later a
-   logistic-regression classifier learns the flag rule.
+3. **Cross-check** — the two tables are aligned value by value, and a value is flagged when
+   the paths disagree by more than τ, when DePlot's value lies outside the axis range, when
+   only one path found it, or when DePlot's output or the calibration is unreliable (see
+   [Cross-check](#cross-check)); later a logistic-regression classifier learns the flag rule.
 
 ## Scope
 
@@ -38,9 +40,9 @@ flowchart LR
 chart_digitizer/   Python package
   synth/           synthetic chart generator with exact ground truth
   ai_path/         runners for pretrained chart-to-table models
-  eval/            matching predictions to ground truth, error metrics
+  eval/            matching predictions to ground truth, error metrics, flag scoring
   cv_path/         classical computer-vision path: plot area, OCR, calibration, bars, lines
-  crosscheck/      cross-check and flagging (placeholder)
+  crosscheck/      cross-check of the two paths: alignment, flag reasons, classifier features
 scripts/           command-line entry points
 notebooks/         Colab notebook for OneChart (needs a CUDA GPU)
 tests/             pytest tests
@@ -232,6 +234,44 @@ Main failures: tick labels misread by OCR (often small serif digits that lose a 
 wrong calibration whose misreadings still lie on one line (3 train bar and 5 line charts),
 and a legend that covers a mark hides it.
 
+## Cross-check
+
+Every value of DePlot's table is checked against the CV reading of the same image
+(`chart_digitizer/crosscheck/`). The two tables are aligned first: series by the pairing
+with the lowest total disagreement (the CV path only knows "Series 1", "Series 2", ...),
+points by x label, then similar label, then order. A value is **flagged** when
+
+- a) DePlot and the CV path differ by more than **τ** (% of the calibrated y range),
+- b) DePlot's value lies outside the calibrated axis range (2% margin) — this catches
+  `val_0092`, where DePlot reads 1.5 as 150,
+- c) only one of the two paths found it,
+- d) DePlot's output stopped at its token limit or could not be parsed,
+- e) the calibration is weak (fewer than 2 ticks, or R² below 0.999).
+
+τ was chosen on the validation split. A value is **wrong** when the reported (DePlot)
+value misses the truth by more than 2% of the y range, has no true value, or is a true
+value DePlot missed. Flagged against wrong over τ = 0.5–10%
+([results/crosscheck/val_tau_sweep.md](results/crosscheck/val_tau_sweep.md)):
+τ = **2%** has the highest F1: precision **0.491**, recall **0.862**, F1 **0.626**
+(163 of the 189 wrong values flagged, and 169 of the 2088 right ones). A value left
+unflagged is wrong 1.3% of the time, against 8.3% over all values. On `val_0092` the nine
+values DePlot reads about 100 times too large are flagged (disagreement and outside the
+axis range) and the nine it reads right are not. Most false alarms come from charts the
+CV path itself misreads (a tick label misread by a factor of 10 scales its calibration,
+or a mark or x label it did not find); the learned classifier is meant to tell those apart.
+
+The per-value records of train and val (`results/crosscheck/<split>_values.csv`) keep
+every field, the flag reasons and the features for a learned flag classifier: the
+disagreement, R², ticks used, the lowest OCR confidence of those ticks, the size mismatch
+of the two tables, truncation, the detected chart type, the series counts, repeated DePlot
+labels and the share of x labels the CV path read, with the label "wrong".
+
+```bash
+python scripts/run_cv.py --split val     # CV readings, chart type found in the image -> outputs/cv/
+python scripts/run_cv.py --split train
+python scripts/crosscheck.py             # tau sweep on val; per-value records of val and train
+```
+
 ## Troubleshooting
 
 - **DePlot is very slow on the CPU.** DePlot's configuration on the Hugging Face Hub
@@ -248,7 +288,8 @@ and a legend that covers a mark hides it.
 - [x] Model runners (EasyOCR, DePlot, UniChart; OneChart through the Colab notebook)
 - [x] Model-selection experiment for the AI path: DePlot, by the capped mean (OneChart after its Colab run)
 - [x] CV path for bars and lines, evaluated stage by stage on train
-- [ ] Cross-check and flag classifier
+- [x] Cross-check of the two paths with rule-based flags, tau chosen on val
+- [ ] Learned flag classifier (logistic regression)
 - [ ] User application
 
 ## Contributions

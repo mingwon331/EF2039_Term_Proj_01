@@ -25,7 +25,8 @@ from dataclasses import dataclass
 
 from chart_digitizer.eval.matching import match_points
 
-TAU_PCT = 5.0                # flag threshold on the disagreement, % of the calibrated y range
+TAU_PCT = 2.0                # flag threshold on the disagreement, % of the calibrated y range;
+                             # chosen on val (results/crosscheck/val_tau_sweep.md)
 OUTSIDE_MARGIN_SHARE = 0.02  # a DePlot value this share of the range beyond the axis ends is outside it
 MIN_TICKS = 2
 MIN_R_SQUARED = 0.999        # tick labels on one straight line give an R^2 of 1 up to rounding
