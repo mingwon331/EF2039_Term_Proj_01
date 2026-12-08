@@ -63,7 +63,7 @@ def evaluate_chart(model_name, ground_truth, pred_table, parsed, seconds, device
                 "pred_series": series_match.pred_series,
                 "x_label": pair.gt_label,
                 "pred_x_label": pair.pred_label,
-                "match_method": series_match.method if matched else "missing",
+                "match_method": pair.method,
                 "gt_value": gt_value,
                 "pred_value": pred_value,
                 "abs_error": abs_error,

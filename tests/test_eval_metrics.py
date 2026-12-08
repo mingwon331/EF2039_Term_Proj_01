@@ -41,6 +41,13 @@ def test_matching_counts_are_a_count_match():
     assert chart_row["count_match"] and chart_row["n_matched"] == 4
 
 
+def test_each_value_row_says_how_its_own_point_was_paired():
+    # "Tue" read as "Tux": only that point is paired by similarity; "Mon" keeps its label.
+    prediction = {"first": {"Mon": 10.0, "Tux": 20.0}, "second": {"Mon": 30.0, "Tue": 40.0}}
+    value_rows, _ = evaluate_chart("m", BAR_CHART, prediction, parsed=True, seconds=1.0)
+    assert [row["match_method"] for row in value_rows] == ["label", "fuzzy", "label", "label"]
+
+
 def test_an_unparsed_reading_leaves_every_value_missing():
     value_rows, chart_row = evaluate_chart("m", BAR_CHART, {}, parsed=False, seconds=9.0)
     assert [row["match_method"] for row in value_rows] == ["missing"] * 4

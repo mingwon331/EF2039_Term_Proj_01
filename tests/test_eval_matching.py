@@ -2,7 +2,7 @@
 
 import pytest
 
-from chart_digitizer.eval.matching import match_points, match_series, normalize_label
+from chart_digitizer.eval.matching import label_distance, match_points, match_series, normalize_label
 
 
 @pytest.mark.parametrize("label, normalized", [
@@ -17,29 +17,54 @@ def test_normalize_label(label, normalized):
     assert normalize_label(label) == normalized
 
 
+def pairs_of(point_matches):
+    """(true label, predicted label, method) of every pair, for short assertions."""
+    return [(pair.gt_label, pair.pred_label, pair.method) for pair in point_matches]
+
+
 def test_points_are_matched_by_label_in_any_order_and_case():
-    pairs, method = match_points({"Jan": 1.0, "Feb": 2.0}, {"feb": 2.1, "JAN ": 0.9})
-    assert method == "label"
-    assert [(pair.gt_label, pair.pred_label) for pair in pairs] == [("Jan", "JAN "), ("Feb", "feb")]
+    pairs = match_points({"Jan": 1.0, "Feb": 2.0}, {"feb": 2.1, "JAN ": 0.9})
+    assert pairs_of(pairs) == [("Jan", "JAN ", "label"), ("Feb", "feb", "label")]
 
 
 def test_year_labels_written_as_floats_match_by_label():
-    pairs, method = match_points({"1997": 740.0, "1998": 707.0}, {"1997.0": 740.0, "1998.0": 707.0})
-    assert method == "label"
-    assert [pair.pred_label for pair in pairs] == ["1997.0", "1998.0"]
+    pairs = match_points({"1997": 740.0, "1998": 707.0}, {"1997.0": 740.0, "1998.0": 707.0})
+    assert pairs_of(pairs) == [("1997", "1997.0", "label"), ("1998", "1998.0", "label")]
 
 
-def test_points_fall_back_to_order_when_labels_differ_but_counts_match():
-    # UniChart read "Tue" as "Tic" on sample_0004.
-    pairs, method = match_points({"Mon": 21.5, "Tue": 16.0, "Wed": 18.6}, {"Mon": 21.5, "Tic": 15.9, "Wad": 18.5})
-    assert method == "order"
-    assert [pair.pred_label for pair in pairs] == ["Mon", "Tic", "Wad"]
+def test_a_misread_label_is_paired_by_similarity_and_the_others_keep_their_labels():
+    # The prediction lists the points in another order, so pairing the whole series by
+    # position (the Day 1 fallback for one misread label) would pair every point wrongly.
+    pairs = match_points({"Mon": 21.5, "Tue": 16.0, "Wed": 18.6}, {"Wed": 18.5, "Mon": 21.5, "Tux": 15.9})
+    assert pairs_of(pairs) == [("Mon", "Mon", "label"), ("Tue", "Tux", "fuzzy"), ("Wed", "Wed", "label")]
 
 
-def test_only_matching_labels_pair_up_when_counts_differ():
-    pairs, method = match_points({"A": 1.0, "B": 2.0, "C": 3.0}, {"A": 1.0, "X": 9.0})
-    assert method == "partial label"
-    assert [(pair.gt_label, pair.pred_label) for pair in pairs] == [("A", "A"), ("B", None), ("C", None)]
+def test_points_left_after_labels_and_similarity_pair_by_position_when_counts_match():
+    # UniChart read "Tue" as "Tic" on sample_0004: too different to count as similar.
+    pairs = match_points({"Mon": 21.5, "Tue": 16.0, "Wed": 18.6}, {"Mon": 21.5, "Tic": 15.9, "Wad": 18.5})
+    assert pairs_of(pairs) == [("Mon", "Mon", "label"), ("Tue", "Tic", "order"), ("Wed", "Wad", "fuzzy")]
+
+
+def test_a_dropped_point_and_a_misread_label_in_the_same_series():
+    pairs = match_points({"Jan": 1.0, "Feb": 2.0, "Mar": 3.0, "Apr": 4.0}, {"Jan": 1.0, "Mar": 3.0, "Apx": 4.0})
+    assert pairs_of(pairs) == [
+        ("Jan", "Jan", "label"), ("Feb", None, "missing"), ("Mar", "Mar", "label"), ("Apr", "Apx", "fuzzy")]
+
+
+def test_points_left_unpaired_stay_missing_when_the_counts_left_differ():
+    pairs = match_points({"A": 1.0, "B": 2.0, "C": 3.0}, {"A": 1.0, "X": 9.0})
+    assert pairs_of(pairs) == [("A", "A", "label"), ("B", None, "missing"), ("C", None, "missing")]
+
+
+@pytest.mark.parametrize("label_a, label_b, distance", [
+    ("Wed", "wed ", 0.0),
+    ("1997.0", "1997", 0.0),
+    ("Wed", "Wad", 1 / 3),
+    ("Product F", "Product - F", 2 / 11),
+    ("abc", "xyz", 1.0),
+])
+def test_label_distance_is_the_normalized_edit_distance(label_a, label_b, distance):
+    assert label_distance(label_a, label_b) == pytest.approx(distance)
 
 
 def test_series_are_assigned_by_the_lowest_total_error():
