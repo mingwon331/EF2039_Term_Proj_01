@@ -1,5 +1,7 @@
 """Cross-checking the DePlot table with the CV reading, value by value."""
 
+import math
+
 import pytest
 
 from chart_digitizer.crosscheck.compare import cross_check
@@ -77,6 +79,41 @@ def test_points_are_aligned_by_similar_labels_then_by_order():
                           cv_reading({"Series 1": [10.0, 20.0]}, ["Wad", "Category 2"]), tau_pct=2.0)
     assert [(value.x_label, value.cv_value) for value in checked] == [("Wed", 10.0), ("Thu", 20.0)]
     assert all(value.reasons == () for value in checked)
+
+
+def test_chart_features_describe_the_calibration_and_how_well_the_two_tables_agree_in_size():
+    from chart_digitizer.crosscheck.features import chart_features
+
+    reading = cv_reading({"Series 1": [10.0, None, 30.0]}, ["A", "B", "C"], r_squared=0.9995, ticks_used=3)
+    for tick, confidence in zip(reading["calibration"]["ticks_used"], (0.9, 0.6, 0.8)):
+        tick["confidence"] = confidence
+    reading["chart_type"] = "bar"
+    deplot = {"Sales": {"A": 10.0, "B": 20.0, "C": 30.0, "D": 40.0}, "Cost": {"A": 1.0}}
+    assert chart_features(reading, deplot, truncated=True) == {
+        "r_squared": 0.9995, "ticks_used": 3, "min_ocr_confidence": 0.6, "count_mismatch": 3,
+        "truncated": True, "chart_type": "bar", "deplot_series_count": 2, "cv_series_count": 1,
+        "deplot_repeated_labels": 0, "cv_labels_read": 1.0}
+
+
+def test_chart_features_count_repeated_deplot_labels_and_the_share_of_x_labels_the_cv_path_read():
+    from chart_digitizer.crosscheck.features import chart_features
+
+    # DePlot dropped a label and repeated another (labels shifted); the CV path read 2 of 4 labels.
+    reading = cv_reading({"Series 1": [1.0, 2.0, 3.0, 4.0]}, ["Mon", "Category 2", "Wed", "Category 4"])
+    deplot = {"Sales": {"Mon": 1.0, "Tue": 2.0, "Tue #2": 3.0, "Thu": 4.0}}
+    features = chart_features(reading, deplot, truncated=False)
+    assert features["deplot_repeated_labels"] == 1 and features["cv_labels_read"] == 0.5
+
+
+def test_chart_features_without_a_calibration_have_no_r_squared_and_no_ticks():
+    from chart_digitizer.crosscheck.features import chart_features
+
+    reading = cv_reading({}, [])
+    reading.update(calibration=None, chart_type=None)
+    features = chart_features(reading, {}, truncated=False)
+    assert math.isnan(features["r_squared"]) and math.isnan(features["min_ocr_confidence"])
+    assert features["ticks_used"] == 0 and features["count_mismatch"] == 0 and features["cv_series_count"] == 0
+    assert math.isnan(features["cv_labels_read"])
 
 
 def test_a_value_keeps_the_cv_label_it_was_aligned_with():
