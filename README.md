@@ -34,7 +34,9 @@ chart twice, with two independent methods, and points at the values that need a 
 On 120 fresh charts drawn after every rule was frozen, **checking 13.0% of the values
 catches 97.3% of the wrong ones** (a value is wrong when DePlot is more than 2% of the y
 range off). Of the values left unflagged, 0.3% are wrong, against 8.5% of all values
-([Results](#7-results)).
+([Results](#7-results)). On 40 charts drawn with another library (Vega-Altair) DePlot stays
+accurate, but the CV path does not, and most values get flagged
+([Results](#charts-from-another-library-vega-altair)).
 
 Scope:
 
@@ -197,6 +199,9 @@ scored against the truth.
 - **A fresh split** of 120 charts (60 bar, 60 line) from its own seed 2040, drawn after the
   test split had been looked at, for the final evaluation. The generator refuses any other
   seed for it.
+- **40 Altair charts** (20 bar, 20 line) drawn with a second plotting library, Vega-Altair,
+  by `scripts/make_altair_charts.py` (seed 2041, in an environment of their own), within the
+  same scope, after every rule was frozen.
 - **Randomized**: number of categories (bars 3–12) or points (lines 5–15), series count
   (grouped bars when > 1), value range (0–1 up to 0–50,000; line charts may start above
   zero), tick spacing, figure size and aspect, dpi 72–150, font family and size, color
@@ -547,6 +552,32 @@ Values within 2% of the true y range:
 Time per chart on the fresh split: DePlot median 11.8 s (2 CPU threads), CV path median
 11.8 s (1 thread, OCR included).
 
+### Charts from another library (Vega-Altair)
+
+The 40 Altair charts were scored once, at commit `fc51987`, with the frozen rules; nothing
+was changed for them ([results/altair/README.md](results/altair/README.md)).
+
+| Chart type | DePlot | CV path | Fused (final rule) |
+|---|---:|---:|---:|
+| All (559 true values) | 99.8% | 26.1% | 98.6% |
+| Bar (240) | 100.0% | 60.8% | 97.1% |
+| Line (319) | 99.7% | 0.0% | 99.7% |
+
+*Values within 2% of the true y range.*
+
+- **DePlot carries over.** One of the 622 values is wrong.
+- **The CV path does not.** Its calibration is right on all 40 charts: every tick it used
+  is a true tick. But it looks for dark axis lines (luminance below 110), and Vega draws
+  its axis lines and tick marks gray (#888, luminance 136). On all 40 charts the plot
+  area falls back to the tick-label positions, and on the 20 line charts it finds no x
+  positions, so it reads no line value. On 9 of the 20 bar charts it misses some values.
+- **The flags are therefore almost all false alarms.** The final rule flags 69.3% of the
+  values (every line value, 37.0% of the bar values) to catch the one wrong value; every
+  rule flags 59–77%. The fused table is worse than DePlot alone.
+
+The cross-check is only as general as the CV path. On charts styled unlike the ones it was
+built on, it raises false alarms rather than missing errors.
+
 ### Comparisons
 
 **Pending.** Two kits compare the app with other ways to get a chart's table, on charts of
@@ -561,9 +592,12 @@ with `python comparisons/webplotdigitizer/score.py` and `python comparisons/gene
 
 ## 8. Limitations
 
-- **Synthetic charts from one generator.** Every split, the fresh one included, comes from
-  this repository's matplotlib generator, within the scope above. Charts from other
-  libraries, styles or scans were not evaluated.
+- **Synthetic charts, and a CV path built on one generator.** Every rule was chosen on
+  charts of this repository's matplotlib generator, and the fresh split comes from it too.
+  On 40 Vega-Altair charts, the CV path read no line value (it found no x positions next
+  to Vega's gray axes), and the flag rule flagged 69% of the values, almost all of them
+  false alarms ([Results](#charts-from-another-library-vega-altair)). Charts from
+  other tools, real reports or scans were not evaluated.
 - **The fused value can be worse than DePlot's on bars.** On fresh bar charts, it is within
   2% for 96.4% of the values, against 97.7% for DePlot alone. A false alarm swaps a right
   DePlot value for the CV path's value, and the CV path misreads some bar charts: a tick
