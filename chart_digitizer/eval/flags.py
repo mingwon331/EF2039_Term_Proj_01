@@ -19,7 +19,7 @@ truth is used here only for scoring, never by the cross-check itself.
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from chart_digitizer.crosscheck.compare import cv_table
 from chart_digitizer.eval.matching import match_series
@@ -103,6 +103,12 @@ def reasons_at(value, tau_pct):
     others = tuple(reason for reason in value.reasons if reason != "disagreement")
     above_tau = value.disagreement_pct is not None and value.disagreement_pct > tau_pct
     return ("disagreement",) + others if above_tau else others
+
+
+def without_reasons(checked, dropped):
+    """The CheckedValues with the reasons in dropped taken out: to measure what a reason adds."""
+    return [replace(value, reasons=tuple(reason for reason in value.reasons if reason not in dropped))
+            for value in checked]
 
 
 def flagged_at(value, tau_pct):

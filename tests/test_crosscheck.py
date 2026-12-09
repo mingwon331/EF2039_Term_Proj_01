@@ -143,3 +143,26 @@ def test_charts_with_many_series_are_aligned_in_time():
     assert all(not value.reasons for value in result["checked"])
     assert {value.series: value.cv_series for value in result["checked"]} == {
         f"Sales {index}": f"Series {9 - index}" for index in range(9)}
+
+
+class OneTokenPerWord:
+    """Stands in for DePlot's tokenizer: one token per word (the outputs here are far from the limit)."""
+
+    def __call__(self, text, add_special_tokens=False):
+        return {"input_ids": text.split()}
+
+
+def test_the_records_get_the_duplicate_label_reason_as_the_app_does():
+    from chart_digitizer.crosscheck.compare import REASONS
+    from scripts.crosscheck import check_chart
+
+    # DePlot wrote "A" twice; the second one is aligned with the tick the OCR read as "B".
+    raw_output = "TITLE |  <0x0A> X | Plan <0x0A> A | 10 <0x0A> A | 10 <0x0A> C | 10"
+    reading = cv_reading({"Series 1": [10.0, 10.0, 10.0]}, ["A", "B", "C"])
+    reading["x_labels"] = [{"text": "A"}, {"text": "B"}, {"text": "C"}]
+    checked, deplot_table, parsed, truncated = check_chart(raw_output, reading, OneTokenPerWord())
+    assert parsed and not truncated and list(deplot_table["Plan"]) == ["A", "A #2", "C"]
+    assert [(value.x_label, value.cv_x_label, value.reasons) for value in checked] == [
+        ("A", "A", ()), ("A #2", "B", ("duplicate_label_mismatch",)), ("C", "C", ())]
+    # Every reason the cross-check gives has its column in the records.
+    assert set(REASONS) >= {reason for value in checked for reason in value.reasons}

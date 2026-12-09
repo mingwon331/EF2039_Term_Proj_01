@@ -100,3 +100,13 @@ def test_tau_is_chosen_by_f1_and_the_larger_tau_wins_a_tie():
 def test_with_nothing_flagged_precision_is_undefined_and_f1_is_zero():
     (row,) = sweep([checked_value(1.0), checked_value(2.0)], [False, True], [5.0])
     assert row.flagged == 0 and math.isnan(row.precision) and row.recall == 0.0 and row.f1 == 0.0
+
+
+def test_a_reason_can_be_taken_out_to_measure_what_it_adds():
+    from chart_digitizer.eval.flags import without_reasons
+
+    both = CheckedValue("Sales", "Series 1", "A", 10.0, 10.0, 0.0, ("duplicate_label_mismatch", "one_path"))
+    alone = CheckedValue("Sales", "Series 1", "B", 10.0, 10.0, 0.0, ("duplicate_label_mismatch",))
+    kept, unflagged = without_reasons([both, alone], ("duplicate_label_mismatch",))
+    assert kept.reasons == ("one_path",) and kept.x_label == "A"
+    assert not flagged_at(unflagged, 2.0)
