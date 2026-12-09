@@ -1,12 +1,21 @@
 {
-  "final_rule": "decision tree",
+  "final_rule": "decision tree + duplicate",
   "tau_pct": 2.0,
   "wrong_pct": 2.0,
   "model": "tree",
   "threshold": 0.9733262079301096,
+  "hard_reasons": [
+    "duplicate_label_mismatch"
+  ],
+  "thresholds": {
+    "logistic regression": 0.9733167370155124,
+    "logistic regression + duplicate": 0.9733167370155124,
+    "decision tree": 0.9733262079301096,
+    "decision tree + duplicate": 0.9733262079301096
+  },
   "chosen_on": "val",
   "fitted_on": "train",
-  "fitted_at_commit": "e88b874",
+  "fitted_at_commit": "4c4772e",
   "features": [
     "disagreement_pct",
     "r_squared",
@@ -72,6 +81,20 @@
       "precision_at_tau_recall": 0.13435237329042637,
       "threshold": 0.9733167370155124
     },
+    "logistic regression + duplicate": {
+      "TP": 109,
+      "FP": 51,
+      "FN": 84,
+      "TN": 2058,
+      "precision": 0.68125,
+      "recall": 0.5647668393782384,
+      "f1": 0.6175637393767706,
+      "share_flagged": 0.06950477845351868,
+      "wrong_rate_unflagged": 0.0392156862745098,
+      "wrong_rate_all": 0.0838401390095569,
+      "precision_at_tau_recall": 0.13435237329042637,
+      "threshold": 0.9733167370155124
+    },
     "decision tree": {
       "TP": 148,
       "FP": 92,
@@ -84,6 +107,20 @@
       "wrong_rate_unflagged": 0.021823472356935016,
       "wrong_rate_all": 0.0838401390095569,
       "precision_at_tau_recall": 0.45879120879120877,
+      "threshold": 0.9733262079301096
+    },
+    "decision tree + duplicate": {
+      "TP": 158,
+      "FP": 100,
+      "FN": 35,
+      "TN": 2009,
+      "precision": 0.6124031007751938,
+      "recall": 0.8186528497409327,
+      "f1": 0.7006651884700665,
+      "share_flagged": 0.11207645525629888,
+      "wrong_rate_unflagged": 0.017123287671232876,
+      "wrong_rate_all": 0.0838401390095569,
+      "precision_at_tau_recall": 0.46335078534031415,
       "threshold": 0.9733262079301096
     }
   }
