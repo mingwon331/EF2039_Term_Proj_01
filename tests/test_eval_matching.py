@@ -149,3 +149,16 @@ def test_a_tie_keeps_the_pairing_in_order():
     assert best_assignment(["a", "b"], ["x", "y"], lambda row, column: costs[row, column], lambda row: 20.0) == ["x", "y"]
     for rows, columns in ((["a", "b", "c"], ["x", "y", "z"]), (["a"], ["x", "y"])):
         assert best_assignment(rows, columns, lambda row, column: 1.0, lambda row: 5.0) == columns[:len(rows)]
+
+
+def test_numeric_labels_pair_only_when_they_are_the_same_number():
+    # DePlot's 2001 must not pair with the CV path's 2004, neither as similar labels nor by order.
+    matches = match_points({"2001": 1.0, "2002": 2.0, "2003": 3.0}, {"2002": 2.0, "2003": 3.0, "2004": 4.0})
+    assert [(match.gt_label, match.pred_label, match.method) for match in matches] == [
+        ("2001", None, "missing"), ("2002", "2002", "label"), ("2003", "2003", "label")]
+    assert match_points({"2001": 1.0}, {"2004": 1.0})[0].method == "missing"
+    # The same number spelled differently still pairs; text labels still pair by similarity or order.
+    assert match_points({"1997": 1.0}, {"1997.0": 1.0})[0].method == "label"
+    assert match_points({"Wed": 1.0}, {"Wad": 1.0})[0].method == "fuzzy"
+    assert match_points({"2001": 1.0}, {"20O1": 1.0})[0].method == "fuzzy"
+    assert match_points({"North": 1.0}, {"Category 1": 1.0})[0].method == "order"

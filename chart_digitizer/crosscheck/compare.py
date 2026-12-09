@@ -3,8 +3,8 @@
 The two tables are aligned first. Series: the one-to-one pairing of DePlot series with CV
 series with the lowest total disagreement (eval.matching.best_assignment; series names are
 not compared: the CV path only knows "Series 1", "Series 2", ...). Points: by x label (equal,
-then similar), then by order when as many are left on both sides
-(eval.matching.match_points). The CV table keeps its unread categories (value None) during
+then similar), then by order when as many are left on both sides; two different numbers
+never pair (eval.matching.match_points). The CV table keeps its unread categories (value None) during
 the alignment, so that a point the CV path could not read does not shift the pairing by
 order.
 
