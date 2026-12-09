@@ -17,6 +17,14 @@ with its point ("1.00") is enough to put the points back on the others.
 
 At least MIN_TICKS ticks must agree; otherwise there is no calibration. Values must grow
 upwards (a negative slope), as on every chart in this project.
+
+The same rule can also go wrong: one label that lost a zero ("200" read as "20") lets
+the other labels' alternatives (500 as 50.0, 400 as 40.0, ...) agree on a line ten times
+too flat, which then fits more ticks than the labels as read. scale_conflict spots this
+(the winner overrides several confident labels and changes the scale by a factor of
+ten), the caller reads the conflicting labels again, and resolve_scale_conflict accepts
+a new reading only if it recovers a digit (more digits than the first reading) and lies
+on the line of the labels as OCR read them.
 """
 
 from __future__ import annotations
@@ -29,6 +37,13 @@ import numpy as np
 
 TOLERANCE_PX = 1.5   # a tick agrees with a line if its row is at most this far from it
 MIN_TICKS = 2
+# A scale conflict: the winning line is SCALE_FACTOR times steeper or flatter than the line of
+# the literal labels (within SCALE_TOLERANCE) and overrides at least CONFLICT_OVERRIDES labels
+# that OCR read with a confidence of at least CONFLICT_CONFIDENCE.
+SCALE_FACTOR = 10.0
+SCALE_TOLERANCE = 0.05
+CONFLICT_OVERRIDES = 2
+CONFLICT_CONFIDENCE = 0.5
 
 
 @dataclass(frozen=True)
@@ -125,3 +140,69 @@ def fit_calibration(ticks, tolerance_px=TOLERANCE_PX):
         ticks_rejected=tuple(tick for index, tick in enumerate(ticks) if index not in choice),
         residuals=tuple(float(residual) for residual in residuals),
     )
+
+
+def literal_calibration(ticks):
+    """The calibration from the labels as OCR read them (no decimal point put back), or None."""
+    return fit_calibration([replace(tick, alternatives=()) for tick in ticks])
+
+
+def scale_conflict(ticks, calibration):
+    """Indices of the ticks to read again when the winning line may rest on a dropped digit; () if none.
+
+    A conflict: the winning calibration is SCALE_FACTOR times steeper or flatter than the line
+    of the literal labels, and takes at least CONFLICT_OVERRIDES confident labels as other
+    values than OCR read. The ticks to read again are those off the literal line.
+    """
+    literal = literal_calibration(ticks) if calibration is not None else None
+    if literal is None:
+        return ()
+    ratio = calibration.slope / literal.slope
+    if not any(abs(ratio / factor - 1.0) <= SCALE_TOLERANCE for factor in (SCALE_FACTOR, 1.0 / SCALE_FACTOR)):
+        return ()
+    used_values = {tick.pixel: tick.value for tick in calibration.ticks_used}
+    overridden = [tick for tick in ticks
+                  if tick.pixel in used_values and tick.value is not None and used_values[tick.pixel] != tick.value
+                  and tick.confidence >= CONFLICT_CONFIDENCE]
+    if len(overridden) < CONFLICT_OVERRIDES:
+        return ()
+    on_literal_line = {tick.pixel for tick in literal.ticks_used}
+    return tuple(index for index, tick in enumerate(ticks) if tick.pixel not in on_literal_line)
+
+
+def digit_count(text):
+    """The number of digits in a label."""
+    return sum(character.isdigit() for character in str(text))
+
+
+def resolve_scale_conflict(ticks, calibration, rereads, tolerance_px=TOLERANCE_PX):
+    """(ticks, calibration) after the conflicting labels were read again.
+
+    rereads is {tick index: [(text, confidence), ...]}, the readings in the order to try. The
+    first that recovers a digit (more digits than the first reading: a dropped digit is the
+    failure this repairs; fewer could undo decimal points rightly put back) and whose value
+    lies on the line of the literal labels replaces the old reading, and the calibration is
+    fitted again. Otherwise both are returned unchanged.
+    """
+    from chart_digitizer.cv_path.axis_text import axis_decimals, clean_label, decimal_alternatives, tick_label_values
+
+    literal = literal_calibration(ticks)
+    new_ticks = list(ticks)
+    for index, candidates in rereads.items():
+        for text, confidence in candidates:
+            value = tick_label_values([text])[0] if text else None
+            if (value is None or literal is None or digit_count(text) <= digit_count(ticks[index].text)
+                    or abs(literal.pixel_of(value) - ticks[index].pixel) > tolerance_px):
+                continue
+            new_ticks[index] = replace(ticks[index], value=value, text=text, confidence=confidence)
+            break
+    if new_ticks == list(ticks):
+        return ticks, calibration
+
+    # The decimal-point alternatives of the new labels, as the label reader would give them.
+    labels = [clean_label(tick.text) for tick in new_ticks]
+    decimals = axis_decimals(labels)
+    new_ticks = [replace(tick, alternatives=decimal_alternatives(label, decimals)) if tick is not ticks[index] else tick
+                 for index, (tick, label) in enumerate(zip(new_ticks, labels))]
+    refit = fit_calibration(new_ticks, tolerance_px)
+    return (new_ticks, refit) if refit is not None else (ticks, calibration)

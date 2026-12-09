@@ -51,6 +51,9 @@ VERTICAL_BOX_RATIO = 1.5    # a box at least this many times taller than wide ho
 PLOT_TEXT_MIN_CONFIDENCE = 0.4   # words inside the plot area (legend labels) are read at least this surely ...
 PLOT_TEXT_MIN_LETTERS = 2        # ... and have this many letters (lines and markers give single symbols)
 TICK_LENGTH_POINTS = 3.5    # matplotlib's default major tick length, used to estimate the font scale
+# A y label read again is enlarged this many times more than the label strip, at each zoom in
+# turn (chosen on train: of 8 labels that lost a digit, x1.5 and x2 each read 3 right, 4 together).
+REREAD_ZOOMS = (1.5, 2.0)
 
 PERIOD_GROUPS = re.compile(r"-?[1-9]\d{0,2}(\.\d{3})+")      # 8.000 or 1.500.000
 ZERO_PERIOD_GROUPS = re.compile(r"-?[1-9]\d{0,2}(\.000)+")   # 8.000
@@ -370,6 +373,33 @@ class AxisTextReader:
                                                   (right, reading.pixel + half_height), (left, reading.pixel + half_height))))
             readings = assign_y_tick_labels(boxes, tick_rows)
         return readings
+
+    def reread_y_tick_labels(self, rgb, plot_area, tick_rows):
+        """Per tick row, the label read again on its own: one (text, confidence) per zoom.
+
+        For a calibration in doubt (calibration.scale_conflict: a digit may have been dropped).
+        Each label is read from a band around its tick across the whole label strip, enlarged
+        by each of REREAD_ZOOMS more than the strip, so that a box the detector cut short or
+        read too small is read again in full; of the boxes beside the tick, the one nearest
+        the axis is the label ("", 0.0 if there is none).
+        """
+        if not tick_rows:
+            return []
+        length = tick_length(rgb, plot_area, tick_rows)
+        margin = max(4.0, 1.7 * length)   # about half the height of the largest label, as above
+        right = plot_area.left_axis_column - length - 1
+        rereads = []
+        for row in tick_rows:
+            candidates = []
+            for zoom in REREAD_ZOOMS:
+                boxes = self.read_region(rgb, 0, row - margin, right, row + margin,
+                                         self.settings.y_scale * zoom, allowlist=Y_TICK_ALLOWLIST)
+                beside = [box for box in boxes
+                          if box.text.strip() and abs(box.center_y - row) <= CENTER_MATCH_SHARE * box.height]
+                label = max(beside, key=lambda box: box.right, default=None)
+                candidates.append((label.text, label.confidence) if label else ("", 0.0))
+            rereads.append(candidates)
+        return rereads
 
     def read_plot_text(self, rgb, plot_area):
         """Words inside the plot area (legend labels), as TextBoxes in image coordinates."""
