@@ -60,6 +60,16 @@ def analyze(digitizer, image):
     return overlay, pd.DataFrame(rows, columns=list(TABLE_COLUMNS)), str(csv_path), summary
 
 
+def review_rows(full_table):
+    """Select rows for review from a completed analysis, keeping the original row order."""
+    flagged = full_table.loc[full_table["flagged"].eq(True)]
+    if full_table.empty:
+        return flagged, "No values were extracted."
+    if flagged.empty:
+        return flagged, "No values were flagged for review."
+    return flagged, f"Showing {len(flagged)} of {len(full_table)} values."
+
+
 def build_app(digitizer):
     """The Gradio Blocks page around one ChartDigitizer."""
     import gradio as gr
@@ -67,7 +77,11 @@ def build_app(digitizer):
     def read_chart(image_path):
         if image_path is None:
             raise gr.Error("Upload a chart image or pick an example first.")
-        return analyze(digitizer, image_path)
+        overlay, full_table, csv_path, summary = analyze(digitizer, image_path)
+        return overlay, full_table, csv_path, summary, review_rows(full_table)
+
+    def switch_view(flagged_only):
+        return gr.Column(visible=not flagged_only), gr.Column(visible=flagged_only)
 
     # analytics_enabled=False: Gradio would otherwise report usage and check its version online.
     with gr.Blocks(title="Chart digitizer", analytics_enabled=False) as page:
@@ -79,11 +93,24 @@ def build_app(digitizer):
             overlay = gr.Image(label="Overlay (flagged values in red)", interactive=False)
         button = gr.Button("Read chart", variant="primary")
         summary = gr.Markdown()
-        table = gr.Dataframe(headers=list(TABLE_COLUMNS), label="Values", interactive=False, wrap=True)
-        csv_file = gr.File(label="Table as CSV", interactive=False)
+        flagged_only = gr.Checkbox(label="Show flagged values only", value=False)
+        with gr.Column() as full_view:
+            table = gr.Dataframe(headers=list(TABLE_COLUMNS), label="Values", interactive=False, wrap=True)
+        with gr.Column(visible=False) as review_view:
+            review_note = gr.Markdown()
+            flagged_table = gr.Dataframe(headers=list(TABLE_COLUMNS), label="Flagged values", interactive=False, wrap=True)
+        csv_file = gr.File(label="Download full table (CSV)", interactive=False)
         gr.Examples(examples=[[str(path)] for path in example_paths()], inputs=[image],
                     label=f"Examples from data/samples ({DEMO_CHART} first)")
-        button.click(read_chart, inputs=[image], outputs=[overlay, table, csv_file, summary], api_name="analyze")
+        # State is per session. The public analyze endpoint still returns its four original outputs.
+        review_result = gr.State()
+        read = button.click(read_chart, inputs=[image], outputs=[overlay, table, csv_file, summary, review_result],
+                            api_name="analyze")
+        read.success(lambda result: result, inputs=review_result, outputs=[flagged_table, review_note],
+                     api_visibility="private", show_progress="hidden")
+        # Switching views only changes visibility. Both tables come from the same model run.
+        flagged_only.change(switch_view, inputs=flagged_only, outputs=[full_view, review_view],
+                            api_visibility="private", queue=False, show_progress="hidden")
     return page
 
 

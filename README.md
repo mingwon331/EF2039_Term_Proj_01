@@ -1,9 +1,11 @@
 # EF2039 Term Project 01 — Chart Digitizer
 
-**A chart digitizer that tells you which values not to trust.**
+**Extract a table from a chart image and flag values that need a second look.**
 
-Input: a chart image without value labels. Output: the data table behind the chart, with
-every value marked *flagged* (do not trust) or *not flagged*.
+Select **Read chart** to run DePlot and an independent computer-vision reading.
+The app automatically marks suspect values on the chart and explains each flag in the table.
+
+![Automatic chart digitization from image upload to nine flagged readings, with a close-up of a misplaced decimal point](results/flagged-review.gif)
 
 ## Pipeline
 
@@ -119,6 +121,16 @@ first) and shows:
 - the **table**: series, x label, DePlot value, CV value, difference (% of the calibrated
   y range), flagged, reasons;
 - the table as a **CSV download**.
+
+Select **Show flagged values only** to inspect the rows that need a second look.
+Compare the DePlot and CV readings against the original chart and check the reason
+in each row. Clear the checkbox to see all values again. Both views use the same
+analysis, and **Download full table (CSV)** includes every extracted row.
+
+On the sample `val_0092`, DePlot reports 150 for Online in 1997. The bar height and
+axis ticks give approximately 1.51 on a 0–2 axis. The cross-check flags this row for
+disagreement and for a value outside the axis range. Nine of the eighteen rows receive
+flags before the review filter is switched on.
 
 The command line writes the same table as CSV and prints the flagged values. Both say what
 went wrong, if anything (DePlot's output not readable or cut at its token limit, what the
@@ -340,12 +352,10 @@ python scripts/crosscheck.py             # tau sweep on val; per-value records o
 
 ## Contributions
 
-To be filled in as the project progresses.
-
 | Member | Contributions |
 |---|---|
-| cksgus | |
-| mingwon331 | |
+| cksgus | Synthetic chart generation, model comparison, CV extraction, cross-check rules, and the initial Gradio app and CLI. |
+| mingwon331 | Flagged-value review workflow, regression tests, and demo, with Codex assistance. |
 
 ## Team
 
