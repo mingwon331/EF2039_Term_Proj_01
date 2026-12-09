@@ -278,9 +278,9 @@ not read counts as 100% off):
 
 | Values within 2% of the y range | Charts (values) | Result | Target |
 |---|---|---|---|
-| Bars, single series | 60 (481) | **94.4%** | >= 90% **PASS** |
+| Bars, single series | 60 (481) | **95.4%** | >= 90% **PASS** |
 | Bars, grouped | 120 (2231) | **99.7%** | >= 80% **PASS** |
-| Lines | 180 (3400) | **96.5%** | >= 80% **PASS** |
+| Lines | 180 (3400) | **97.6%** | >= 80% **PASS** |
 
 ```bash
 python scripts/evaluate_cv.py --chart-type bar --split train    # -> results/cv_path/bars_train_eval.md
@@ -291,8 +291,11 @@ Full stage tables, failure types and review grids:
 [bars](results/cv_path/bars_train_eval.md) ([grid](results/cv_path/review_bars.png)),
 [lines](results/cv_path/lines_train_eval.md) ([grid](results/cv_path/review_lines.png)).
 Main failures: tick labels misread by OCR (often small serif digits that lose a digit) give a
-wrong calibration whose misreadings still lie on one line (3 train bar and 5 line charts),
-and a legend that covers a mark hides it.
+wrong calibration whose misreadings still lie on one line (2 train bar and 3 line charts),
+and a legend that covers a mark hides it. When one label that lost a digit lets the decimal
+points put back on the others win with a scale ten times too small, the conflicting labels
+are read again on their own (`calibration.scale_conflict`); this fixed 3 of 5 such train
+charts and changed no val chart.
 
 ## Cross-check
 
