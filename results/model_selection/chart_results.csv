@@ -62,7 +62,7 @@ deplot,val_0059,line,3,8,True,True,24,24,14.671,CPU,False
 deplot,val_0060,bar,1,11,True,True,11,11,10.401,CPU,False
 deplot,val_0061,line,1,11,True,True,11,11,12.934,CPU,False
 deplot,val_0062,bar,2,12,True,True,24,24,15.26,CPU,False
-deplot,val_0063,line,2,13,True,True,26,26,17.961,CPU,False
+deplot,val_0063,line,2,13,True,True,26,24,17.961,CPU,False
 deplot,val_0064,bar,3,4,True,True,12,12,11.378,CPU,False
 deplot,val_0065,line,3,13,True,True,39,39,23.487,CPU,False
 deplot,val_0066,bar,1,7,True,False,7,7,8.378,CPU,False
@@ -126,7 +126,7 @@ unichart,val_0003,line,2,8,True,True,16,16,11.668,CPU,False
 unichart,val_0004,bar,3,9,True,True,27,27,19.852,CPU,False
 unichart,val_0005,line,3,12,True,True,36,36,21.221,CPU,False
 unichart,val_0006,bar,1,8,True,True,8,8,9.754,CPU,False
-unichart,val_0007,line,1,10,True,False,10,8,9.814,CPU,False
+unichart,val_0007,line,1,10,True,False,10,0,9.814,CPU,False
 unichart,val_0008,bar,2,12,True,True,24,24,17.915,CPU,False
 unichart,val_0009,line,2,8,True,True,16,16,14.298,CPU,False
 unichart,val_0010,bar,3,6,True,True,18,18,11.789,CPU,False
@@ -182,7 +182,7 @@ unichart,val_0059,line,3,8,True,True,24,24,16.241,CPU,False
 unichart,val_0060,bar,1,11,True,True,11,11,11.861,CPU,False
 unichart,val_0061,line,1,11,True,True,11,11,14.412,CPU,False
 unichart,val_0062,bar,2,12,True,True,24,24,15.9,CPU,False
-unichart,val_0063,line,2,13,True,False,26,22,21.202,CPU,False
+unichart,val_0063,line,2,13,True,False,26,6,21.202,CPU,False
 unichart,val_0064,bar,3,4,True,True,12,12,14.257,CPU,False
 unichart,val_0065,line,3,13,True,True,39,39,30.658,CPU,False
 unichart,val_0066,bar,1,7,True,True,7,7,10.289,CPU,False

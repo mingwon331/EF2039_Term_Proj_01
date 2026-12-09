@@ -232,8 +232,8 @@ tables, per-value errors and the chart:
 
 | Model | Parse success | Coverage | Capped mean | Mean error | Median error | Within 2% | Within 5% | Seconds per chart |
 |---|---|---|---|---|---|---|---|---|
-| DePlot | 100.0% | 97.7% | 4.44% | 32.82% | 0.17% | 93.1% | 93.8% | 13.5 |
-| UniChart | 99.2% | 95.8% | 10.43% | 24.48% | 0.25% | 73.3% | 79.7% | 17.3 |
+| DePlot | 100.0% | 97.6% | 4.53% | 32.86% | 0.17% | 93.0% | 93.7% | 13.5 |
+| UniChart | 99.2% | 94.7% | 11.48% | 24.72% | 0.25% | 72.4% | 78.7% | 17.3 |
 
 **Decision: DePlot is the AI path.** The selection rule ranks by the capped mean error
 (each error capped at 100% of the y range, a missing value counted as 100%) among the

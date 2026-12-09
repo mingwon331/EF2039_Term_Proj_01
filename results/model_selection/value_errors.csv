@@ -1124,7 +1124,7 @@ deplot,val_0062,bar,2,Cost,Cost,Nov,Nov,label,3.4,3.41,0.01,0.083333,12.0
 deplot,val_0062,bar,2,Cost,Cost,Dec,Dec,label,1.7,1.73,0.03,0.25,12.0
 deplot,val_0063,line,2,Model X,Model X,1992,1992,label,641.0,643.8,2.8,0.155556,1800.0
 deplot,val_0063,line,2,Model X,Model X,1993,1993,label,509.0,510.0,1.0,0.055556,1800.0
-deplot,val_0063,line,2,Model X,Model X,1994,1991,fuzzy,590.0,594.0,4.0,0.222222,1800.0
+deplot,val_0063,line,2,Model X,Model X,1994,,missing,590.0,,,,1800.0
 deplot,val_0063,line,2,Model X,Model X,1995,1995,label,527.0,531.0,4.0,0.222222,1800.0
 deplot,val_0063,line,2,Model X,Model X,1996,1996,label,852.0,845.0,7.0,0.388889,1800.0
 deplot,val_0063,line,2,Model X,Model X,1997,1997,label,401.0,408.0,7.0,0.388889,1800.0
@@ -1137,7 +1137,7 @@ deplot,val_0063,line,2,Model X,Model X,2003,2003,label,1348.0,1352.0,4.0,0.22222
 deplot,val_0063,line,2,Model X,Model X,2004,2004,label,1489.0,1498.0,9.0,0.5,1800.0
 deplot,val_0063,line,2,Model Y,Model Y,1992,1992,label,842.0,840.4,1.6,0.088889,1800.0
 deplot,val_0063,line,2,Model Y,Model Y,1993,1993,label,814.0,813.2,0.8,0.044444,1800.0
-deplot,val_0063,line,2,Model Y,Model Y,1994,1991,fuzzy,699.0,700.0,1.0,0.055556,1800.0
+deplot,val_0063,line,2,Model Y,Model Y,1994,,missing,699.0,,,,1800.0
 deplot,val_0063,line,2,Model Y,Model Y,1995,1995,label,966.0,969.0,3.0,0.166667,1800.0
 deplot,val_0063,line,2,Model Y,Model Y,1996,1996,label,700.0,706.0,6.0,0.333333,1800.0
 deplot,val_0063,line,2,Model Y,Model Y,1997,1997,label,720.0,720.0,0.0,0.0,1800.0
@@ -2315,14 +2315,14 @@ unichart,val_0006,bar,1,Users,Value,Dublin,Dublin,label,243.0,244.0,1.0,0.166667
 unichart,val_0006,bar,1,Users,Value,Rome,Ronne,fuzzy,498.0,500.0,2.0,0.333333,600.0
 unichart,val_0006,bar,1,Users,Value,London,London,label,328.0,328.0,0.0,0.0,600.0
 unichart,val_0006,bar,1,Users,Value,Paris,Paris,label,62.0,62.0,0.0,0.0,600.0
-unichart,val_0007,line,1,Visitors,Value,1995,1995.82,fuzzy,1.77,1.77,0.0,0.0,0.25
-unichart,val_0007,line,1,Visitors,Value,1996,1996.82,fuzzy,1.7,1.7,0.0,0.0,0.25
-unichart,val_0007,line,1,Visitors,Value,1997,1997.82,fuzzy,1.78,1.78,0.0,0.0,0.25
-unichart,val_0007,line,1,Visitors,Value,1998,1998.82,fuzzy,1.78,1.75,0.03,12.0,0.25
-unichart,val_0007,line,1,Visitors,Value,1999,1999.82,fuzzy,1.75,1.75,0.0,0.0,0.25
-unichart,val_0007,line,1,Visitors,Value,2000,2000.82,fuzzy,1.75,1.64,0.11,44.0,0.25
-unichart,val_0007,line,1,Visitors,Value,2001,2001.82,fuzzy,1.74,1.63,0.11,44.0,0.25
-unichart,val_0007,line,1,Visitors,Value,2002,2002.82,fuzzy,1.64,1.63,0.01,4.0,0.25
+unichart,val_0007,line,1,Visitors,Value,1995,,missing,1.77,,,,0.25
+unichart,val_0007,line,1,Visitors,Value,1996,,missing,1.7,,,,0.25
+unichart,val_0007,line,1,Visitors,Value,1997,,missing,1.78,,,,0.25
+unichart,val_0007,line,1,Visitors,Value,1998,,missing,1.78,,,,0.25
+unichart,val_0007,line,1,Visitors,Value,1999,,missing,1.75,,,,0.25
+unichart,val_0007,line,1,Visitors,Value,2000,,missing,1.75,,,,0.25
+unichart,val_0007,line,1,Visitors,Value,2001,,missing,1.74,,,,0.25
+unichart,val_0007,line,1,Visitors,Value,2002,,missing,1.64,,,,0.25
 unichart,val_0007,line,1,Visitors,Value,2003,,missing,1.56,,,,0.25
 unichart,val_0007,line,1,Visitors,Value,2004,,missing,1.63,,,,0.25
 unichart,val_0008,bar,2,Online,OnLive,Operations,Operations,label,289.0,290.0,1.0,0.05,2000.0
@@ -3312,27 +3312,27 @@ unichart,val_0062,bar,2,Cost,Cost,Sep,Sep,label,3.0,3.0,0.0,0.0,12.0
 unichart,val_0062,bar,2,Cost,Cost,Oct,Oct,label,9.9,9.9,0.0,0.0,12.0
 unichart,val_0062,bar,2,Cost,Cost,Nov,Nov,label,3.4,3.4,0.0,0.0,12.0
 unichart,val_0062,bar,2,Cost,Cost,Dec,Dec,label,1.7,1.7,0.0,0.0,12.0
-unichart,val_0063,line,2,Model X,Model X,1992,1962.0,fuzzy,641.0,644.0,3.0,0.166667,1800.0
-unichart,val_0063,line,2,Model X,Model X,1993,1963.0,fuzzy,509.0,511.0,2.0,0.111111,1800.0
-unichart,val_0063,line,2,Model X,Model X,1994,1964.0,fuzzy,590.0,593.0,3.0,0.166667,1800.0
-unichart,val_0063,line,2,Model X,Model X,1995,1965.0,fuzzy,527.0,531.0,4.0,0.222222,1800.0
-unichart,val_0063,line,2,Model X,Model X,1996,1966.0,fuzzy,852.0,851.0,1.0,0.055556,1800.0
-unichart,val_0063,line,2,Model X,Model X,1997,1967.0,fuzzy,401.0,401.0,0.0,0.0,1800.0
-unichart,val_0063,line,2,Model X,Model X,1998,1968.0,fuzzy,509.0,511.0,2.0,0.111111,1800.0
-unichart,val_0063,line,2,Model X,Model X,1999,1969.0,fuzzy,977.0,974.0,3.0,0.166667,1800.0
+unichart,val_0063,line,2,Model X,Model X,1992,,missing,641.0,,,,1800.0
+unichart,val_0063,line,2,Model X,Model X,1993,,missing,509.0,,,,1800.0
+unichart,val_0063,line,2,Model X,Model X,1994,,missing,590.0,,,,1800.0
+unichart,val_0063,line,2,Model X,Model X,1995,,missing,527.0,,,,1800.0
+unichart,val_0063,line,2,Model X,Model X,1996,,missing,852.0,,,,1800.0
+unichart,val_0063,line,2,Model X,Model X,1997,,missing,401.0,,,,1800.0
+unichart,val_0063,line,2,Model X,Model X,1998,,missing,509.0,,,,1800.0
+unichart,val_0063,line,2,Model X,Model X,1999,,missing,977.0,,,,1800.0
 unichart,val_0063,line,2,Model X,Model X,2000,,missing,889.0,,,,1800.0
 unichart,val_0063,line,2,Model X,Model X,2001,,missing,960.0,,,,1800.0
 unichart,val_0063,line,2,Model X,Model X,2002,2002.0,label,1315.0,890.0,425.0,23.611111,1800.0
 unichart,val_0063,line,2,Model X,Model X,2003,2003.0,label,1348.0,1344.0,4.0,0.222222,1800.0
 unichart,val_0063,line,2,Model X,Model X,2004,2004.0,label,1489.0,1490.0,1.0,0.055556,1800.0
-unichart,val_0063,line,2,Model Y,Model Y,1992,1962.0,fuzzy,842.0,844.0,2.0,0.111111,1800.0
-unichart,val_0063,line,2,Model Y,Model Y,1993,1963.0,fuzzy,814.0,813.0,1.0,0.055556,1800.0
-unichart,val_0063,line,2,Model Y,Model Y,1994,1964.0,fuzzy,699.0,701.0,2.0,0.111111,1800.0
-unichart,val_0063,line,2,Model Y,Model Y,1995,1965.0,fuzzy,966.0,966.0,0.0,0.0,1800.0
-unichart,val_0063,line,2,Model Y,Model Y,1996,1966.0,fuzzy,700.0,701.0,1.0,0.055556,1800.0
-unichart,val_0063,line,2,Model Y,Model Y,1997,1967.0,fuzzy,720.0,721.0,1.0,0.055556,1800.0
-unichart,val_0063,line,2,Model Y,Model Y,1998,1968.0,fuzzy,575.0,576.0,1.0,0.055556,1800.0
-unichart,val_0063,line,2,Model Y,Model Y,1999,1969.0,fuzzy,535.0,537.0,2.0,0.111111,1800.0
+unichart,val_0063,line,2,Model Y,Model Y,1992,,missing,842.0,,,,1800.0
+unichart,val_0063,line,2,Model Y,Model Y,1993,,missing,814.0,,,,1800.0
+unichart,val_0063,line,2,Model Y,Model Y,1994,,missing,699.0,,,,1800.0
+unichart,val_0063,line,2,Model Y,Model Y,1995,,missing,966.0,,,,1800.0
+unichart,val_0063,line,2,Model Y,Model Y,1996,,missing,700.0,,,,1800.0
+unichart,val_0063,line,2,Model Y,Model Y,1997,,missing,720.0,,,,1800.0
+unichart,val_0063,line,2,Model Y,Model Y,1998,,missing,575.0,,,,1800.0
+unichart,val_0063,line,2,Model Y,Model Y,1999,,missing,535.0,,,,1800.0
 unichart,val_0063,line,2,Model Y,Model Y,2000,,missing,628.0,,,,1800.0
 unichart,val_0063,line,2,Model Y,Model Y,2001,,missing,479.0,,,,1800.0
 unichart,val_0063,line,2,Model Y,Model Y,2002,2002.0,label,351.0,631.0,280.0,15.555556,1800.0
