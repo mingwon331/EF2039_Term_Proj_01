@@ -8,7 +8,8 @@ The app automatically marks suspect values on the chart and explains each flag i
 ![Automatic chart digitization from image upload to nine flagged readings, with a close-up of a misplaced decimal point](results/flagged-review.gif)
 
 *Recorded with the tau rule, before v0.5. With the final rule the app flags 7 of the 24
-values of this chart ([Distribution](#6-distribution)).*
+values of this chart ([Distribution](#6-distribution)) and leaves two of DePlot's ×100
+errors unflagged: Retail 2002 and 2003 ([Limitations](#8-limitations)).*
 
 **Contents:** [Idea](#1-idea) · [Model selection](#2-model-selection) ·
 [Environment](#3-environment) · [Model analysis](#4-model-analysis) ·
@@ -400,7 +401,7 @@ python scripts/crosscheck.py                               # results/crosscheck/
 python scripts/train_flag_classifier.py                    # models/flag_classifier/, results/flag_classifier/
 python scripts/evaluate_test_flags.py                      # the first held-out evaluation -> outputs/test_flags/
 python scripts/rerun_test_flags.py --teammate-run <dir>    # results/final_eval/test_rerun.md (see its docstring)
-python scripts/evaluate_final.py --readings-commit b409d0a # results/final_eval/ (the one fresh run)
+python scripts/evaluate_final.py --readings-commit <commit> # results/final_eval/ (the one fresh run; below)
 python scripts/make_altair_charts.py                       # 40 Vega-Altair charts, in their own environment (see the script)
 python scripts/run_chart_model.py --model deplot --split altair --data data/generated/altair
 python scripts/run_cv.py --split altair --data data/generated/altair
@@ -409,6 +410,12 @@ python scripts/make_comparison_kits.py                     # comparisons/
 python scripts/count_parameters.py                         # parameter counts of docs/model_analysis.md
 python scripts/make_pipeline_gif.py                        # docs/assets/pipeline_val_0092.gif
 ```
+
+`evaluate_final.py` scores the CV readings only if the CV code, `scripts/run_cv.py`
+included, has not changed since the commit they were made at: give `--readings-commit` the
+commit you ran `run_cv.py --split fresh` at. The committed run used readings made at
+`b409d0a`. v1.0 added the `--data` option to `run_cv.py`, so readings made before it are
+scored again only from a checkout of `v0.5`.
 
 `--limit N` reads only the first N charts of a split (the first 2k are k bar and k line
 charts). Every chart-to-table runner returns the raw model text, the parsed table
@@ -615,6 +622,10 @@ with `python comparisons/webplotdigitizer/score.py` and `python comparisons/gene
   values of the two such charts scored 0.988 and were flagged. The tree never learned this
   case, though: such a chart can as well land in a leaf below the threshold (0.741), and
   then none of its values is flagged.
+- **A DePlot output cut at its token limit is not flagged as such.** No output of train,
+  val, test, fresh or the Altair charts was cut, so the decision tree never saw reason d)
+  vary. The app notes the cut and every value carries `deplot_unparsed`, but the final rule
+  flags them only by their scores (the tau rules flag them all).
 - **Number labels.** "1,000", "10%" or "FY2001" are not read as numbers, so they pair as
   text.
 - **The fused value is not a column of the app's table.** It is the CV value of a flagged
@@ -634,7 +645,7 @@ with `python comparisons/webplotdigitizer/score.py` and `python comparisons/gene
 | Linear regression, least squares, robust fitting (RANSAC) | axis calibration and line fits in the CV path |
 | K-means clustering | mark colors in the CV path |
 | Logistic regression, decision tree | the learned flag rule |
-| Train / validation / test splits, model selection | DePlot chosen on val; rules chosen on train and val; test and the fresh split scored once each |
+| Train / validation / test splits, model selection | DePlot chosen on val; rules chosen on train and val; nothing chosen on test (scored for the first held-out evaluation, then re-run only to check that it reproduces) or on fresh (scored once) |
 | Precision, recall, F1, confusion matrix | the flag rules ([results/flag_classifier](results/flag_classifier/README.md), [results/final_eval](results/final_eval/README.md)) |
 | Data leakage | the feature allowlist that refuses ground-truth columns; the fresh split drawn after the rules were frozen |
 | Version control | branches, pull requests and tags ([Git history](#git-history)) |
