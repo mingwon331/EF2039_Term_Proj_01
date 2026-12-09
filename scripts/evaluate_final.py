@@ -39,8 +39,9 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO_ROOT))
 
 from chart_digitizer.crosscheck.classifier import (  # noqa: E402
-    MODELS_DIR, FlagClassifier, fused_values, load_final_rule, record_features)
-from chart_digitizer.crosscheck.compare import REASONS, TAU_PCT  # noqa: E402
+    MODELS_DIR, RULE_MODELS, RULE_REASONS, RULES, FlagClassifier, fused_values, load_final_rule, record_features,
+    record_reason_flags, record_rule_flags)
+from chart_digitizer.crosscheck.compare import TAU_PCT  # noqa: E402
 from chart_digitizer.eval.flags import WRONG_PCT, scored_once, without_reasons  # noqa: E402
 from chart_digitizer.synth.dataset import FRESH_SIZE, SPLIT_SIZES, chart_id_for  # noqa: E402
 
@@ -53,9 +54,6 @@ CV_DIR = REPO_ROOT / "outputs" / "cv"
 CV_CODE = ("chart_digitizer/cv_path", "chart_digitizer/ai_path/table_parsing.py", "scripts/run_cv.py")
 ERROR_CAP_PCT = 100.0
 TOLERANCES = (2.0, 5.0)
-RULES = ("tau", "tau + duplicate", "logistic regression", "decision tree")
-MODEL_FILES = {"logistic regression": "logistic", "decision tree": "tree"}
-TAU_REASONS = tuple(reason for reason in REASONS if reason != "duplicate_label_mismatch")
 KINDS = ("All", "bar", "line")
 # Categorical slots 1-3 of the dataviz reference palette (checked with its validator).
 SERIES_COLORS = {"DePlot": "#257de0", "CV path": "#f47230", "fused": "#00b894"}
@@ -167,18 +165,19 @@ def split_records(split, rows, out_dir, name):
 
 
 def rule_flags(records, features, final_name):
-    """{rule: flags} of every rule and {rule: scores} of the two classifiers, on the records."""
-    flags = {"tau": records[[f"reason_{reason}" for reason in TAU_REASONS]].astype(bool).any(axis=1).to_numpy(),
-             "tau + duplicate": records[[f"reason_{reason}" for reason in REASONS]].astype(bool).any(axis=1)
-             .to_numpy()}
-    scores, thresholds = {}, {}
-    for rule, file_name in MODEL_FILES.items():
-        classifier = FlagClassifier.load(MODELS_DIR / file_name)
-        scores[rule], thresholds[rule] = classifier.scores(features), classifier.threshold
-        flags[rule] = scores[rule] >= classifier.threshold
+    """({rule: flags}, {learned rule: scores}, {rule: hard-reason flags}, {learned rule: threshold}) on the records.
+
+    The thresholds are the ones chosen on val, as models/flag_classifier/flag_classifier.json keeps them.
+    """
+    saved = json.loads((MODELS_DIR / "flag_classifier.json").read_text(encoding="utf-8"))
+    thresholds = saved["thresholds"]
+    model_scores = {kind: FlagClassifier.load(MODELS_DIR / kind).scores(features) for kind in set(RULE_MODELS.values())}
+    scores = {rule: model_scores[kind] for rule, kind in RULE_MODELS.items()}
+    hard = {rule: record_reason_flags(records, RULE_REASONS[rule]) for rule in RULES}
+    flags = {rule: record_rule_flags(records, rule, scores.get(rule), thresholds.get(rule)) for rule in RULES}
     if final_name not in flags:
         sys.exit(f"Unknown final rule {final_name!r}")
-    return flags, scores, thresholds
+    return flags, scores, hard, thresholds
 
 
 def value_errors(records, final_flags, uncovered, cv_errors):
@@ -258,15 +257,19 @@ def plot_confusion(metrics, rule, split, path):
     plt.close(figure)
 
 
-def plot_precision_recall(scores, wrong, thresholds, split, path):
-    """Precision and recall against the threshold, one panel per classifier, its val threshold marked."""
+def plot_precision_recall(curves, wrong, thresholds, split, path):
+    """Precision and recall against the threshold, one panel per learned rule, its val threshold marked.
+
+    curves: {rule: (scores, hard)}; a value is flagged when its score reaches the threshold
+    or hard marks it (the rule's hard reasons).
+    """
     import matplotlib.pyplot as plt
 
-    figure, panels = plt.subplots(1, len(scores), figsize=(9.5, 3.8), dpi=130, sharey=True)
-    for axes, (rule, rule_scores) in zip(panels, scores.items()):
-        levels = np.unique(rule_scores)
-        precision = [rule_metrics(rule_scores >= level, wrong)["precision"] for level in levels]
-        recall = [rule_metrics(rule_scores >= level, wrong)["recall"] for level in levels]
+    figure, panels = plt.subplots(1, len(curves), figsize=(9.5, 3.8), dpi=130, sharey=True)
+    for axes, (rule, (rule_scores, hard)) in zip(panels, curves.items()):
+        levels = np.unique(np.append(rule_scores, 1.0))
+        precision = [rule_metrics((rule_scores >= level) | hard, wrong)["precision"] for level in levels]
+        recall = [rule_metrics((rule_scores >= level) | hard, wrong)["recall"] for level in levels]
         axes.step(levels, precision, where="post", color=SERIES_COLORS["DePlot"], linewidth=2, label="precision")
         axes.step(levels, recall, where="post", color=SERIES_COLORS["CV path"], linewidth=2, label="recall")
         chosen = thresholds[rule]
@@ -404,7 +407,7 @@ def main():
     verify_charts(charts, split)
     records = split_records(split, rows, out_dir, f"{split}_values")
     final_rule = load_final_rule().name
-    flags, scores, thresholds = rule_flags(records, record_features(records), final_rule)
+    flags, scores, hard, thresholds = rule_flags(records, record_features(records), final_rule)
     wrong = records["wrong"].to_numpy(dtype=bool)
     metrics = {rule: rule_metrics(flags[rule], wrong) for rule in RULES}
     by_kind = {kind: rule_metrics(flags[final_rule][(records["true_chart_type"] == kind).to_numpy()],
@@ -417,7 +420,11 @@ def main():
     deplot_seconds, cv_seconds = timings(split)
 
     plot_confusion(metrics[final_rule], final_rule, split, out_dir / "confusion_matrix.png")
-    plot_precision_recall(scores, wrong, thresholds, split, out_dir / "precision_recall.png")
+    # The two classifiers in the variant of the final rule (alone, or with the hard reason).
+    variant = " + duplicate" if final_rule.endswith(" + duplicate") and final_rule in RULE_MODELS else ""
+    plotted = (f"logistic regression{variant}", f"decision tree{variant}")
+    plot_precision_recall({rule: (scores[rule], hard[rule]) for rule in plotted}, wrong, thresholds, split,
+                          out_dir / "precision_recall.png")
     plot_value_errors(errors, split, out_dir / "value_errors.png")
     rerun = None if arguments.dry_run else test_rerun(tokenizer, out_dir)
 
@@ -458,7 +465,8 @@ def main():
         "",
         "## Flag rules",
         "",
-        f"All four rules on the {len(records)} values of the {split} split (thresholds as chosen on val):",
+        f"Every rule on the {len(records)} values of the {split} split (thresholds as chosen on val; "
+        "\"+ duplicate\": the classifier with `duplicate_label_mismatch` as a hard reason):",
         "",
         *rule_table(metrics, final_rule, thresholds),
         "",

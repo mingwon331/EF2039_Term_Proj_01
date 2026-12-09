@@ -150,3 +150,55 @@ def test_the_cv_path_is_scored_against_the_truth_on_its_own():
     errors = cv_path_errors(truth, table)
     assert len(errors) == sum(len(truth.values[name]) for name in truth.series_names)
     assert int(np.isnan(errors).sum()) == 1 and math.isclose(np.nanmax(errors), 10.0)
+
+
+def test_a_hard_reason_is_flagged_at_every_threshold_when_the_threshold_is_chosen():
+    from chart_digitizer.crosscheck.classifier import choose_threshold
+
+    scores, wrong = np.array([0.9, 0.8, 0.3, 0.2]), np.array([1, 0, 1, 0])
+    assert choose_threshold(scores, wrong) == 0.3
+    # The third value is always flagged: 0.9 now finds both wrong values without a false alarm.
+    assert choose_threshold(scores, wrong, always=np.array([False, False, True, False])) == 0.9
+
+
+def test_a_learned_rule_with_the_duplicate_reason_flags_those_values_whatever_their_score():
+    from chart_digitizer.crosscheck.classifier import FinalFlagRule
+
+    values = [CheckedValue("S", "Series 1", "A", 1.0, 1.0, 0.0, ("duplicate_label_mismatch",)),
+              CheckedValue("S", "Series 1", "B", 9.0, 1.0, 40.0, ("disagreement",))]
+    flagged = FinalFlagRule("decision tree + duplicate", SameScore(0.2)).apply(values, CHART_FEATURES)
+    assert [(value.flagged, value.score) for value in flagged] == [(True, 0.2), (False, 0.2)]
+    alone = FinalFlagRule("decision tree", SameScore(0.2)).apply(values, CHART_FEATURES)
+    assert [value.flagged for value in alone] == [False, False]
+
+
+def test_every_rule_flags_the_records_by_its_score_or_its_reasons():
+    from chart_digitizer.crosscheck.classifier import RULES, record_rule_flags
+    from chart_digitizer.crosscheck.compare import REASONS
+
+    records = pd.DataFrame({f"reason_{reason}": [0, 0, 0] for reason in REASONS})
+    records.loc[0, "reason_disagreement"] = 1
+    records.loc[1, "reason_duplicate_label_mismatch"] = 1
+    scores = np.array([0.1, 0.1, 0.9])
+    expected = {"tau": [True, False, False], "tau + duplicate": [True, True, False],
+                "logistic regression": [False, False, True], "logistic regression + duplicate": [False, True, True],
+                "decision tree": [False, False, True], "decision tree + duplicate": [False, True, True]}
+    assert tuple(expected) == RULES
+    for rule, flags in expected.items():
+        assert list(record_rule_flags(records, rule, scores, 0.5)) == flags, rule
+
+
+def test_the_final_rule_is_loaded_with_its_own_threshold(tmp_path):
+    import json
+
+    from chart_digitizer.crosscheck.classifier import FEATURE_NAMES, fit_classifier, load_final_rule
+
+    generator = np.random.default_rng(1)
+    features = generator.normal(size=(60, len(FEATURE_NAMES)))
+    classifier = fit_classifier("tree", features, (features[:, 0] > 0).astype(int))
+    classifier.threshold = 0.5
+    classifier.save(tmp_path / "tree")
+    (tmp_path / "flag_classifier.json").write_text(json.dumps(
+        {"final_rule": "decision tree + duplicate", "model": "tree", "threshold": 0.8}), encoding="utf-8")
+    rule = load_final_rule(tmp_path)
+    assert rule.name == "decision tree + duplicate" and rule.classifier.threshold == 0.8

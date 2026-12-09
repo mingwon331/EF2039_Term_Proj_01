@@ -2,14 +2,16 @@
 
 Reads the per-value records of scripts/crosscheck.py (results/crosscheck/train_values.csv
 and val_values.csv) and, for the fused-value errors only, the true y range of every chart
-(data/generated/index.csv). Four rules are compared on val:
+(data/generated/index.csv). Six rules are compared on val (classifier.RULES):
     tau                  the reasons a-e at tau = 2% (the rule the test split was scored with)
     tau + duplicate      the same and duplicate_label_mismatch (the app's rule since A3)
     logistic regression  features of chart_digitizer/crosscheck/classifier.py, fitted on train
     decision tree        the same features, depth at most 4, fitted on train
-Each model's threshold is the one with the highest val F1 (ties: the higher threshold).
-The final rule is the one with the highest val F1; a learned rule must beat the tau rules
-to replace them. Writes:
+and each classifier with duplicate_label_mismatch as a hard reason ("... + duplicate"): a
+value with it is flagged whatever its score, as under the tau rule. Each learned rule's
+threshold is the one with the highest val F1 (ties: the higher threshold), its hard reasons
+flagged at every threshold. The final rule is the one with the highest val F1; a rule must
+beat every rule before it in that order to be chosen. Writes:
     models/flag_classifier/logistic.joblib|.json, tree.joblib|.json   the fitted models
     models/flag_classifier/flag_classifier.json                       the final rule
     results/flag_classifier/README.md, val_comparison.csv, coefficients.png
@@ -34,16 +36,15 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO_ROOT))
 
 from chart_digitizer.crosscheck.classifier import (  # noqa: E402
-    FEATURES, GROUND_TRUTH_COLUMNS, TREE_MAX_DEPTH, choose_threshold, fit_classifier, fused_values, record_features)
-from chart_digitizer.crosscheck.compare import REASONS, TAU_PCT  # noqa: E402
+    FEATURES, GROUND_TRUTH_COLUMNS, RULE_MODELS, RULE_REASONS, RULES, TREE_MAX_DEPTH, choose_threshold,
+    fit_classifier, fused_values, record_features, record_reason_flags, record_rule_flags)
+from chart_digitizer.crosscheck.compare import TAU_PCT  # noqa: E402
 from chart_digitizer.eval.flags import WRONG_PCT, scored_once  # noqa: E402
 
 RECORDS_DIR = REPO_ROOT / "results" / "crosscheck"
 MODELS_DIR = REPO_ROOT / "models" / "flag_classifier"
 RESULTS_DIR = REPO_ROOT / "results" / "flag_classifier"
 INDEX_PATH = REPO_ROOT / "data" / "generated" / "index.csv"
-TAU_REASONS = tuple(reason for reason in REASONS if reason != "duplicate_label_mismatch")
-RULES = ("tau", "tau + duplicate", "logistic regression", "decision tree")
 ERROR_CAP_PCT = 100.0
 
 
@@ -55,11 +56,6 @@ def load_records(split):
     index = pd.read_csv(INDEX_PATH)
     y_ranges = dict(zip(index["chart_id"], index["y_max"] - index["y_min"]))
     return records.assign(true_y_range=records["chart_id"].map(y_ranges))
-
-
-def rule_flags(records, reasons):
-    """Flags of a reason rule: any of the given reasons (the disagreement judged at TAU_PCT)."""
-    return records[[f"reason_{reason}" for reason in reasons]].astype(bool).any(axis=1).to_numpy()
 
 
 def confusion(flags, wrong):
@@ -167,24 +163,24 @@ def main():
     train_features, val_features = record_features(train), record_features(val)
     train_wrong, val_wrong = train["wrong"].to_numpy(dtype=int), val["wrong"].to_numpy(dtype=int)
 
-    # Models fitted on train; thresholds on val.
-    models = {}
-    for rule, kind in (("logistic regression", "logistic"), ("decision tree", "tree")):
-        classifier = fit_classifier(kind, train_features, train_wrong)
-        classifier.threshold = choose_threshold(classifier.scores(val_features), val_wrong)
-        models[rule] = classifier
+    # Models fitted on train; each learned rule's threshold chosen on val, its hard reasons
+    # flagged at every threshold. The model files keep the threshold of the model alone.
+    models = {kind: fit_classifier(kind, train_features, train_wrong) for kind in ("logistic", "tree")}
+    hard = {rule: record_reason_flags(val, RULE_REASONS[rule]) for rule in RULES}
+    scores = {rule: models[kind].scores(val_features) for rule, kind in RULE_MODELS.items()}
+    thresholds = {rule: choose_threshold(scores[rule], val_wrong, always=hard[rule]) for rule in RULE_MODELS}
+    models["logistic"].threshold = thresholds["logistic regression"]
+    models["tree"].threshold = thresholds["decision tree"]
 
     # Every rule on val.
-    flags = {"tau": rule_flags(val, TAU_REASONS), "tau + duplicate": rule_flags(val, REASONS)}
-    scores = {rule: model.scores(val_features) for rule, model in models.items()}
-    flags.update({rule: model.flags(val_features) for rule, model in models.items()})
+    flags = {rule: record_rule_flags(val, rule, scores.get(rule), thresholds.get(rule)) for rule in RULES}
     metrics = {rule: rule_metrics(flags[rule], val_wrong) for rule in RULES}
     tau_recall = metrics["tau"]["recall"]
     for rule in RULES:
-        metrics[rule]["precision_at_tau_recall"] = (precision_at_recall(scores[rule], val_wrong, tau_recall)
-                                                    if rule in scores else metrics[rule]["precision"]
-                                                    if rule == "tau" else math.nan)
-        metrics[rule]["threshold"] = models[rule].threshold if rule in models else math.nan
+        metrics[rule]["precision_at_tau_recall"] = (
+            precision_at_recall(np.where(hard[rule], np.inf, scores[rule]), val_wrong, tau_recall)
+            if rule in scores else metrics[rule]["precision"] if rule == "tau" else math.nan)
+        metrics[rule]["threshold"] = thresholds.get(rule, math.nan)
         metrics[rule]["fused"] = fused_errors(val, flags[rule])
 
     # The final rule: the highest val F1; a later rule in RULES must beat the earlier ones.
@@ -196,11 +192,11 @@ def main():
 
     # Models, the final rule and the report.
     commit = git_commit()
-    for rule, kind in (("logistic regression", "logistic"), ("decision tree", "tree")):
-        models[rule].save(MODELS_DIR / kind)
+    for kind, model in models.items():
+        model.save(MODELS_DIR / kind)
     final = {"final_rule": final_rule, "tau_pct": TAU_PCT, "wrong_pct": WRONG_PCT,
-             "model": {"logistic regression": "logistic", "decision tree": "tree"}.get(final_rule),
-             "threshold": models[final_rule].threshold if final_rule in models else None,
+             "model": RULE_MODELS.get(final_rule), "threshold": thresholds.get(final_rule),
+             "hard_reasons": list(RULE_REASONS[final_rule]), "thresholds": thresholds,
              "chosen_on": "val", "fitted_on": "train", "fitted_at_commit": commit,
              "features": [name for name, _, _ in FEATURES], "forbidden_columns": list(GROUND_TRUTH_COLUMNS),
              "val": {rule: {key: value for key, value in metrics[rule].items() if key != "fused"} for rule in RULES}}
@@ -209,7 +205,7 @@ def main():
     RESULTS_DIR.mkdir(parents=True, exist_ok=True)
     pd.DataFrame([{"rule": rule, **{key: value for key, value in metrics[rule].items() if key != "fused"}}
                   for rule in RULES]).to_csv(RESULTS_DIR / "val_comparison.csv", index=False)
-    coefficients = models["logistic regression"].describe()["coefficients"]
+    coefficients = models["logistic"].describe()["coefficients"]
     plot_coefficients(coefficients, RESULTS_DIR / "coefficients.png")
     write_report(train, val, metrics, final_rule, models, coefficients, commit)
     print(f"wrote {MODELS_DIR} and {RESULTS_DIR}")
@@ -242,9 +238,12 @@ def write_report(train, val, metrics, final_rule, models, coefficients, commit):
         "",
         "Logistic regression: missing values imputed with the train median, standardized, "
         "`class_weight=\"balanced\"`. Decision tree: the same imputation, depth at most "
-        f"{TREE_MAX_DEPTH}, `class_weight=\"balanced\"`. Each threshold has the highest val F1 (ties: the higher).",
+        f"{TREE_MAX_DEPTH}, `class_weight=\"balanced\"`. Each classifier is tried alone and with "
+        "`duplicate_label_mismatch` as a hard reason (\"+ duplicate\": a value with it is flagged whatever its "
+        "score, as under the tau rule). Each threshold has the highest val F1 (ties: the higher), the hard "
+        "reasons flagged at every threshold.",
         "",
-        "## The four rules on val",
+        "## The rules on val",
         "",
         "| rule | threshold | flagged | TP | FP | FN | TN | precision | recall | F1 | share flagged "
         "| wrong among unflagged | precision at the tau rule's recall |",
@@ -264,7 +263,7 @@ def write_report(train, val, metrics, final_rule, models, coefficients, commit):
         f"({ratio(metrics['tau']['recall'])}) is that of the highest threshold that catches at least as many wrong "
         "values as the tau rule (a reason rule has no threshold to move: -).",
         "",
-        f"**Final rule: {final_rule}** (the highest val F1; a learned rule had to beat the tau rules).",
+        f"**Final rule: {final_rule}** (the highest val F1; a rule had to beat every rule above it).",
         "",
         "## Fused values on val",
         "",
@@ -296,16 +295,17 @@ def write_report(train, val, metrics, final_rule, models, coefficients, commit):
           for name, value in sorted(coefficients.items(), key=lambda item: -abs(item[1]))],
         "",
         "Decision tree (depth "
-        f"{models['decision tree'].pipeline.named_steps['model'].get_depth()}), rules with the class weights of "
+        f"{models['tree'].pipeline.named_steps['model'].get_depth()}), rules with the class weights of "
         "each leaf:",
         "",
         "```text",
-        models["decision tree"].describe()["rules"].rstrip(),
+        models["tree"].describe()["rules"].rstrip(),
         "```",
         "",
         "The models are saved in `models/flag_classifier/` (`logistic.joblib`, `tree.joblib`, each with a JSON "
-        "description: features, imputed medians, coefficients or rules, threshold); "
-        "`flag_classifier.json` names the final rule and keeps the val numbers above.",
+        "description: features, imputed medians, coefficients or rules, the threshold of the model alone); "
+        "`flag_classifier.json` names the final rule and keeps every learned rule's threshold and the val "
+        "numbers above.",
     ]
     (RESULTS_DIR / "README.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
