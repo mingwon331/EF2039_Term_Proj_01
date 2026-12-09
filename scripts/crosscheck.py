@@ -88,13 +88,14 @@ def check_chart(raw_output, reading, tokenizer):
     return checked, deplot_table, parsed, truncated
 
 
-def check_split(split, tokenizer):
+def check_split(split, tokenizer, data_dir=DATA_DIR):
     """Cross-check every chart of a split; return (rows, checked values, chart summaries).
 
     A row holds the CheckedValue, its TruthLabel, the chart's features and the true chart type.
-    A chart summary also holds the CV path's error per true value (cv_path_errors).
+    A chart summary also holds the CV path's error per true value (cv_path_errors). data_dir
+    is the folder of the split's index.csv (another one for the Altair charts).
     """
-    index_rows = [row for row in read_index(DATA_DIR / "index.csv") if row["split"] == split]
+    index_rows = [row for row in read_index(data_dir / "index.csv") if row["split"] == split]
     records = load_model_records(RAW_DIR, ["deplot"], split).get("deplot", {})
     readings = load_readings(split)
     missing = [row["chart_id"] for row in index_rows if row["chart_id"] not in records or row["chart_id"] not in readings]
@@ -105,7 +106,7 @@ def check_split(split, tokenizer):
     for index_row in index_rows:
         chart_id = index_row["chart_id"]
         record, reading = records[chart_id], readings[chart_id]
-        ground_truth = ChartGroundTruth.load_json(DATA_DIR / index_row["json_file"])
+        ground_truth = ChartGroundTruth.load_json(data_dir / index_row["json_file"])
 
         # Cross-check as the app would (inference only), then the truth for scoring.
         checked, deplot_table, parsed, truncated = check_chart(record["raw_output"], reading, tokenizer)

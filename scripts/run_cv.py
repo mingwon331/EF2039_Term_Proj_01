@@ -9,6 +9,7 @@ too. Use the test split only for the final evaluation of the frozen rule.
 
 Usage (from the repository root):
     python scripts/run_cv.py --split val
+    python scripts/run_cv.py --split altair --data data/generated/altair   # another chart folder
 """
 
 import argparse
@@ -28,14 +29,17 @@ CV_DIR = REPO_ROOT / "outputs" / "cv"
 SAVE_EVERY = 20
 
 
-def parse_arguments():
-    """Read the command-line options."""
+def parse_arguments(argv=None):
+    """Read the command-line options (argv: a list for tests, else the command line)."""
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--split", choices=("train", "val", "test", "fresh"), required=True,
-                        help="split to read (test and fresh are reserved for the final evaluations)")
+    parser.add_argument("--split", choices=("train", "val", "test", "fresh", "altair"), required=True,
+                        help="split to read (test and fresh are reserved for the final evaluations; "
+                             "altair: the charts of scripts/make_altair_charts.py)")
+    parser.add_argument("--data", type=Path, default=DATA_DIR,
+                        help="folder holding the split's index.csv (default: data/generated)")
     parser.add_argument("--threads", type=int, default=None, help="CPU threads (default: half the cores)")
     parser.add_argument("--limit", type=int, default=None, help="only the first N charts (for a quick look)")
-    return parser.parse_args()
+    return parser.parse_args(argv)
 
 
 def main():
@@ -47,7 +51,7 @@ def main():
     from chart_digitizer.cv_path.pipeline import load_rgb, read_chart
     from chart_digitizer.synth.dataset import read_index
 
-    index_rows = [row for row in read_index(DATA_DIR / "index.csv") if row["split"] == arguments.split]
+    index_rows = [row for row in read_index(arguments.data / "index.csv") if row["split"] == arguments.split]
     index_rows = index_rows[:arguments.limit] if arguments.limit else index_rows
     text_reader = CachedTextReader(CV_DIR / f"ocr_cache_{arguments.split}.json",
                                    extra_cache_paths=sorted(CV_DIR.glob("ocr_cache_*.json")))
@@ -58,7 +62,7 @@ def main():
     CV_DIR.mkdir(parents=True, exist_ok=True)
     with open(readings_path, "w", encoding="utf-8") as readings_file:
         for number, index_row in enumerate(index_rows, start=1):
-            reading = read_chart(load_rgb(DATA_DIR / index_row["image_file"]), text_reader)
+            reading = read_chart(load_rgb(arguments.data / index_row["image_file"]), text_reader)
             readings_file.write(json.dumps({"chart_id": index_row["chart_id"], **reading.to_dict()},
                                            default=plain_json) + "\n")
             detected_right += reading.chart_type == index_row["chart_type"]
