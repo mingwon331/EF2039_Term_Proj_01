@@ -71,8 +71,12 @@ def table_rows(checked):
 
 
 def write_table_csv(rows, path):
-    """Write table rows as CSV with the TABLE_COLUMNS (empty cells for missing values)."""
-    with open(path, "w", encoding="utf-8", newline="") as csv_file:
+    """Write table rows as CSV with the TABLE_COLUMNS (empty cells for missing values).
+
+    UTF-8 with a byte order mark: without it, Excel on Korean Windows reads the file as cp949
+    and garbles every label outside ASCII.
+    """
+    with open(path, "w", encoding="utf-8-sig", newline="") as csv_file:
         writer = csv.DictWriter(csv_file, fieldnames=list(TABLE_COLUMNS))
         writer.writeheader()
         writer.writerows(rows)

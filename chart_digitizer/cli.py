@@ -26,9 +26,20 @@ def parse_arguments(argv=None):
     return parser.parse_args(argv)
 
 
+def printable_stdout():
+    """Print characters the output's encoding lacks as '?' instead of failing.
+
+    Redirected output on Korean Windows is encoded as cp949, which has no emoji and few
+    symbols; a chart label with one of them would otherwise stop the program after the work.
+    """
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(errors="replace")
+
+
 def main(argv=None, digitizer=None):
     """Read the chart, write the table (and the overlay) and print a short summary."""
     arguments = parse_arguments(argv)
+    printable_stdout()
     if digitizer is None:
         from chart_digitizer.runtime import limit_cpu_usage
 

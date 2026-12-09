@@ -142,7 +142,7 @@ def test_the_command_line_writes_the_cross_checked_table_as_csv(tmp_path, capsys
     Image.fromarray(IMAGE).save(image_path)
     digitizer = ChartDigitizer(deplot_runner=FakeDeplot(OUTPUT), read_cv=lambda rgb: FakeCvReading(reading))
     cli.main([str(image_path), "--out", str(tmp_path / "table.csv")], digitizer=digitizer)
-    with open(tmp_path / "table.csv", encoding="utf-8", newline="") as csv_file:
+    with open(tmp_path / "table.csv", encoding="utf-8-sig", newline="") as csv_file:   # UTF-8 with a BOM
         rows = list(csv.DictReader(csv_file))
     assert list(rows[0]) == list(TABLE_COLUMNS)
     assert [(row["x_label"], row["deplot_value"], row["flagged"]) for row in rows] == [
@@ -192,3 +192,32 @@ def test_the_digitizer_asks_the_runner_whether_the_output_was_cut():
     result = ChartDigitizer(deplot_runner=CountedAsCut(OUTPUT, stopped_at_limit=False),
                             read_cv=lambda rgb: FakeCvReading(reading)).digitize(IMAGE)
     assert result.truncated
+
+
+def test_the_csv_has_a_byte_order_mark_so_that_excel_reads_its_labels(tmp_path):
+    from chart_digitizer.digitize import write_table_csv
+
+    # Excel on Korean Windows reads a CSV without the mark as cp949 and garbles UTF-8 labels.
+    path = tmp_path / "table.csv"
+    write_table_csv(table_rows([checked("서울", 1.5, 1.5, disagreement=0.0)]), path)
+    assert path.read_bytes().startswith(b"\xef\xbb\xbf")
+    assert "서울" in path.read_text(encoding="utf-8-sig")
+
+
+def test_the_command_line_prints_through_a_cp949_pipe(tmp_path, monkeypatch):
+    import io
+    import sys
+
+    from chart_digitizer import cli
+
+    # Korean Windows encodes redirected output as cp949, which has no emoji: printing one must not fail.
+    stdout = io.TextIOWrapper(io.BytesIO(), encoding="cp949")
+    monkeypatch.setattr(sys, "stdout", stdout)
+    image_path = tmp_path / "chart.png"
+    Image.fromarray(IMAGE).save(image_path)
+    reading = reading_dict(series_names=["Series 1"], categories=["A", "B"], values={"Series 1": [1.5, 2.0]})
+    digitizer = ChartDigitizer(deplot_runner=FakeDeplot(OUTPUT.replace("Sales", "Sales \U0001F4C8")),
+                               read_cv=lambda rgb: FakeCvReading(reading))
+    assert cli.main([str(image_path), "--out", str(tmp_path / "table.csv")], digitizer=digitizer) == 0
+    stdout.flush()
+    assert "flagged: Sales ? / B" in stdout.buffer.getvalue().decode("cp949")
