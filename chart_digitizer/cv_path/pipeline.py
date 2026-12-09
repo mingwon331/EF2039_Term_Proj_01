@@ -105,17 +105,54 @@ class CvReading:
         }
 
 
+# PIL modes with more than 8 bits per pixel: 32-bit integers (16-bit PNGs open as "I" or
+# "I;16"), 16-bit integers in either byte order, and 32-bit floats.
+HIGH_DEPTH_MODES = ("I", "I;16", "I;16L", "I;16B", "I;16N", "F")
+
+
 def load_rgb(image):
-    """An RGB uint8 array from a path, a PIL image or an array; transparent parts become white."""
+    """An RGB uint8 array from a path, a PIL image or an array; transparent parts become white.
+
+    16-bit and float images keep their gray levels (rescaled to 0-255 instead of clipped,
+    which made a 16-bit chart all white), and one-channel arrays become gray RGB.
+    """
     if isinstance(image, (str, Path)):
         with Image.open(image) as opened:
-            return np.asarray(opaque_rgb(opened))
+            return np.asarray(opaque_rgb(eight_bit_image(opened)))
     if isinstance(image, Image.Image):
-        return np.asarray(opaque_rgb(image))
-    array = np.asarray(image)
-    if array.ndim == 3 and array.shape[2] == 4 and array.dtype == np.uint8:
+        return np.asarray(opaque_rgb(eight_bit_image(image)))
+    array = eight_bit_levels(np.asarray(image))
+    if array.ndim == 3 and array.shape[2] == 1:     # one channel: (height, width, 1)
+        array = array[..., 0]
+    if array.ndim == 3 and array.shape[2] == 4:
         return np.asarray(opaque_rgb(Image.fromarray(array, "RGBA")))
     return array[..., :3] if array.ndim == 3 else np.stack([array] * 3, axis=-1)
+
+
+def eight_bit_levels(array):
+    """An array's levels on the 0-255 scale as uint8.
+
+    Floats are fractions of white when none exceeds 1, else levels already on 0-255;
+    16-bit integers (or any integers above 255) are divided by 257, so 65535 becomes 255.
+    """
+    if array.dtype == np.uint8:
+        return array
+    if array.dtype == np.bool_:
+        return array.astype(np.uint8) * 255
+    if np.issubdtype(array.dtype, np.floating):
+        array = np.nan_to_num(array.astype(np.float64))
+        scale = 255.0 if array.size and array.max() <= 1.0 else 1.0
+    else:
+        sixteen_bit = array.dtype.itemsize == 2 or (array.size and array.max() > 255)
+        scale = 1 / 257 if sixteen_bit else 1.0
+    return np.clip(np.rint(array * scale), 0, 255).astype(np.uint8)
+
+
+def eight_bit_image(image):
+    """A PIL image with 8-bit levels: a 16-bit, 32-bit or float gray image becomes mode L."""
+    if image.mode in HIGH_DEPTH_MODES:
+        return Image.fromarray(eight_bit_levels(np.asarray(image)))
+    return image
 
 
 def opaque_rgb(image):

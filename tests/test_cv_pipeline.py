@@ -196,3 +196,16 @@ def test_a_transparent_background_is_read_as_white(tmp_path, mode):
         rgb = load_rgb(source)
         assert rgb.shape == (20, 20, 3)
         assert tuple(rgb[0, 0]) == (255, 255, 255) and tuple(rgb[10, 10]) == (30, 30, 30)
+
+
+def test_16_bit_one_channel_and_float_images_keep_their_gray_levels(tmp_path):
+    from chart_digitizer.cv_path.pipeline import load_rgb
+
+    # A 16-bit grayscale PNG used to load as all white; one-channel and float arrays passed through.
+    Image.fromarray(np.array([[0, 32768, 65535]], dtype=np.uint16)).save(tmp_path / "gray16.png")
+    assert load_rgb(tmp_path / "gray16.png").tolist() == [[[0, 0, 0], [128, 128, 128], [255, 255, 255]]]
+    assert load_rgb(np.array([[0, 32768, 65535]], dtype=np.uint16))[0, :, 0].tolist() == [0, 128, 255]
+    one_channel = load_rgb(np.array([[[0], [255]]], dtype=np.uint8))
+    assert one_channel.shape == (1, 2, 3) and one_channel.dtype == np.uint8
+    gray_floats = load_rgb(np.array([[0.0, 0.5, 1.0]], dtype=np.float32))
+    assert gray_floats.dtype == np.uint8 and gray_floats[0, :, 0].tolist() == [0, 128, 255]
