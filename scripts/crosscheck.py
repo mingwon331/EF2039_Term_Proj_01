@@ -114,7 +114,7 @@ def number(value, digits=4):
 
 def write_values(path, rows, tau_pct):
     """The per-value records of a split at threshold tau (features and labels included)."""
-    fieldnames = (["chart_id", "chart_type", "true_chart_type", "series", "cv_series", "x_label",
+    fieldnames = (["chart_id", "chart_type", "true_chart_type", "series", "cv_series", "x_label", "cv_x_label",
                    "deplot_value", "cv_value", "disagreement_pct", "flagged", "reasons"]
                   + [f"reason_{reason}" for reason in REASONS]
                   + ["r_squared", "ticks_used", "min_ocr_confidence", "count_mismatch", "truncated", "deplot_parsed",
@@ -129,7 +129,8 @@ def write_values(path, rows, tau_pct):
             writer.writerow({
                 "chart_id": row["chart_id"], "chart_type": features["chart_type"] or "",
                 "true_chart_type": row["true_chart_type"], "series": value.series, "cv_series": value.cv_series or "",
-                "x_label": value.x_label, "deplot_value": number(value.deplot_value),
+                "x_label": value.x_label, "cv_x_label": value.cv_x_label or "",
+                "deplot_value": number(value.deplot_value),
                 "cv_value": number(value.cv_value), "disagreement_pct": number(value.disagreement_pct, 3),
                 "flagged": int(bool(reasons)), "reasons": ";".join(reasons),
                 **{f"reason_{reason}": int(reason in reasons) for reason in REASONS},

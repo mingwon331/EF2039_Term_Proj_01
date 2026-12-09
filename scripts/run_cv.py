@@ -5,7 +5,7 @@ plus the chart id. The chart type is not given: a chart is read as bars if bars 
 baseline, else as lines (pipeline.read_chart). The index gives the chart list and, after
 reading, the true type to count how often the detected type is right. EasyOCR results are
 cached in outputs/cv/ocr_cache_<split>.json; the caches of scripts/evaluate_cv.py are read
-too. The test split is refused: it is kept for the final evaluation.
+too. Use the test split only for the final evaluation of the frozen rule.
 
 Usage (from the repository root):
     python scripts/run_cv.py --split val
@@ -31,8 +31,8 @@ SAVE_EVERY = 20
 def parse_arguments():
     """Read the command-line options."""
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--split", choices=("train", "val"), required=True,
-                        help="train or val; test is never read here")
+    parser.add_argument("--split", choices=("train", "val", "test"), required=True,
+                        help="split to read (test is reserved for the final evaluation)")
     parser.add_argument("--threads", type=int, default=None, help="CPU threads (default: half the cores)")
     parser.add_argument("--limit", type=int, default=None, help="only the first N charts (for a quick look)")
     return parser.parse_args()
@@ -55,6 +55,7 @@ def main():
 
     readings_path = CV_DIR / f"{arguments.split}_readings.jsonl"
     detected_right, start_time = 0, time.perf_counter()
+    CV_DIR.mkdir(parents=True, exist_ok=True)
     with open(readings_path, "w", encoding="utf-8") as readings_file:
         for number, index_row in enumerate(index_rows, start=1):
             reading = read_chart(load_rgb(DATA_DIR / index_row["image_file"]), text_reader)

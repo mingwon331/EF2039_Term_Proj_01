@@ -235,9 +235,9 @@ within-2% / 5% shares are reported as other criteria.
 **Rule change:** the rule first ranked by the plain mean, which chose UniChart. It was
 changed after the validation results had been seen: on `val_0092` (a 0–2 axis) DePlot
 dropped decimal points (1.5 read as 150, 1.07 as 107), and that one chart held about 90%
-of DePlot's summed error. The test split has not been used, so the final evaluation stays
-clean. `val_0092` is kept in `data/samples/` as the demo chart. OneChart is added, and the
-decision re-made, once its Colab results are imported.
+of DePlot's summed error. Model selection used validation data. The later held-out evaluation used the
+frozen DePlot and cross-check settings. `val_0092` is kept in `data/samples/` as the demo chart. Any later OneChart comparison should use validation data; the test results below
+belong to this frozen DePlot configuration.
 
 ## CV path
 
@@ -330,6 +330,32 @@ python scripts/run_cv.py --split train
 python scripts/crosscheck.py             # tau sweep on val; per-value records of val and train
 ```
 
+## Held-out evaluation
+
+[Final test results](results/crosscheck/test_flags.md) report caught errors, false alarms
+and missed errors for bar and line charts. [Two failure cases](results/crosscheck/test_cases/README.md)
+compare the original images with ground truth and both readings. The fraction of errors caught
+is reported both for visible table rows and for all errors including omissions without a row.
+
+To reproduce from the repository root with the project environment, run:
+
+```bash
+python scripts/generate_charts.py --seed 2039 --splits test
+python scripts/run_chart_model.py --model deplot --split test --threads 2
+python scripts/run_cv.py --split test --threads 1
+python scripts/evaluate_test_flags.py
+```
+
+Use a clean checkout when regenerating images with a different rendering environment because
+the model runner resumes by chart ID. Keep test records out of training and threshold selection.
+The frozen rule uses 2% of the calibrated y range for disagreement; the independent scoring
+tolerance is 2% of the true y range.
+
+The published test run used Linux, Python 3.12, CPU PyTorch 2.14.1, Transformers 5.20.2,
+Matplotlib 3.10.9 and EasyOCR 1.7.2 (PyPI release). For this run the images were processed in batches through
+the same DePlot runner and CV reader as the serial commands above. Rendering and OCR can vary across
+platforms. The two failure-case images in the report are the actual evaluated PNGs.
+
 ## Troubleshooting
 
 - **DePlot is very slow on the CPU.** DePlot's configuration on the Hugging Face Hub
@@ -355,7 +381,7 @@ python scripts/crosscheck.py             # tau sweep on val; per-value records o
 | Member | Contributions |
 |---|---|
 | cksgus | Synthetic chart generation, model comparison, CV extraction, cross-check rules, and the initial Gradio app and CLI. |
-| mingwon331 | Flagged-value review workflow, regression tests, and demo, with Codex assistance. |
+| mingwon331 | Flagged-value review workflow, regression tests, demo, held-out flag evaluation and failure-case analysis, with Codex assistance. |
 
 ## Team
 
