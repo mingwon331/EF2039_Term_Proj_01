@@ -221,3 +221,28 @@ def test_the_command_line_prints_through_a_cp949_pipe(tmp_path, monkeypatch):
     assert cli.main([str(image_path), "--out", str(tmp_path / "table.csv")], digitizer=digitizer) == 0
     stdout.flush()
     assert "flagged: Sales ? / B" in stdout.buffer.getvalue().decode("cp949")
+
+
+def test_a_large_chart_is_scaled_down_before_both_paths():
+    from chart_digitizer.digitize import MAX_IMAGE_SIDE
+
+    sizes = {}
+
+    class SizedDeplot(FakeDeplot):
+        def generate(self, image):
+            sizes["deplot"] = image.size
+            return self.output
+
+    def read_cv(rgb):
+        sizes["cv"] = rgb.shape[:2]
+        return FakeCvReading(reading_dict())
+
+    # A 4:3 chart one and a half times the limit wide is read at the limit, with its proportions.
+    width, height = MAX_IMAGE_SIDE * 3 // 2, MAX_IMAGE_SIDE * 9 // 8
+    result = ChartDigitizer(deplot_runner=SizedDeplot(OUTPUT), read_cv=read_cv).digitize(
+        np.full((height, width, 3), 255, dtype=np.uint8))
+    assert sizes == {"deplot": (MAX_IMAGE_SIDE, MAX_IMAGE_SIDE * 3 // 4), "cv": (MAX_IMAGE_SIDE * 3 // 4, MAX_IMAGE_SIDE)}
+    assert result.rgb.shape[:2] == sizes["cv"]
+    # A chart within the limit is read at its own size.
+    ChartDigitizer(deplot_runner=SizedDeplot(OUTPUT), read_cv=read_cv).digitize(IMAGE)
+    assert sizes["cv"] == IMAGE.shape[:2]

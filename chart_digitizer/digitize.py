@@ -8,8 +8,10 @@ CV value, difference as % of the calibrated y range, flagged, reasons) and an ov
 CV reading drawn on the chart, with every flagged value marked in red and labelled with
 the value DePlot gave.
 
-Both models load on first use (DePlot from the Hugging Face cache, EasyOCR from its model
-folder); stand-ins can be passed for tests.
+Both paths read the same 8-bit RGB image: 16-bit, float and one-channel images are
+converted (cv_path.pipeline.load_rgb), and a chart longer than MAX_IMAGE_SIDE on either
+side is scaled down first. Both models load on first use (DePlot from the Hugging Face
+cache, EasyOCR from its model folder); stand-ins can be passed for tests.
 """
 
 from __future__ import annotations
@@ -22,6 +24,10 @@ import numpy as np
 from chart_digitizer.crosscheck.compare import TAU_PCT, cross_check, unique_labels
 from chart_digitizer.cv_path.overlay import MISS_COLOR, draw_reading, format_value
 
+# Charts with a longer side are scaled down to it before both paths read them: a 4K screenshot
+# slows the CV path and OCR many times over and gives DePlot no more detail (it reads at most
+# 2048 patches). Every generated chart is smaller (at most 1327 px), so no result changes.
+MAX_IMAGE_SIDE = 2000
 TABLE_COLUMNS = ("series", "ai_label", "ocr_label", "x_label", "deplot_value", "cv_value", "difference_pct", "flagged", "reasons")
 FLAG_COLOR = MISS_COLOR   # flagged values are red on the overlay
 
@@ -68,6 +74,22 @@ def table_rows(checked):
              "flagged": value.flagged,
              "reasons": ", ".join(value.reasons)}
             for value in checked]
+
+
+def scale_down(rgb, max_side):
+    """The RGB array with its longer side at most max_side, proportions kept.
+
+    Area averaging (PIL's box filter): every new pixel is the mean of the pixels it covers,
+    so edges blend but no color appears that the chart did not have nearby (no ringing).
+    """
+    from PIL import Image
+
+    height, width = rgb.shape[:2]
+    if max(height, width) <= max_side:
+        return rgb
+    scale = max_side / max(height, width)
+    size = (max(1, round(width * scale)), max(1, round(height * scale)))
+    return np.asarray(Image.fromarray(rgb).resize(size, Image.Resampling.BOX))
 
 
 def write_table_csv(rows, path):
@@ -172,7 +194,7 @@ class ChartDigitizer:
         from chart_digitizer.ai_path.table_parsing import TableParseError
         from chart_digitizer.cv_path.pipeline import load_rgb
 
-        rgb = load_rgb(image)
+        rgb = scale_down(load_rgb(image), MAX_IMAGE_SIDE)
 
         # AI path: DePlot's table (the last row is dropped if it stopped at the token limit).
         output = self.deplot_runner.generate(Image.fromarray(rgb))
