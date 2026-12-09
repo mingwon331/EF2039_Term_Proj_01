@@ -1,0 +1,623 @@
+chart_id,chart_type,true_chart_type,series,cv_series,x_label,cv_x_label,deplot_value,cv_value,disagreement_pct,flagged,reasons,reason_disagreement,reason_outside_axis,reason_one_path,reason_deplot_unparsed,reason_weak_calibration,reason_duplicate_label_mismatch,r_squared,ticks_used,min_ocr_confidence,count_mismatch,truncated,deplot_parsed,deplot_series_count,cv_series_count,deplot_repeated_labels,cv_labels_read,true_value,error_pct,wrong
+altair_0000,bar,bar,Share,Series 1,Product A,Category 1,8.3,8.3135,0.135,0,,0,0,0,0,0,0,0.999996,5,0.626,0,0,1,1,1,0,0.0,8.3,0.0,0
+altair_0000,bar,bar,Share,Series 1,Product B,Category 2,3.0,2.9271,0.729,0,,0,0,0,0,0,0,0.999996,5,0.626,0,0,1,1,1,0,0.0,2.96,0.333,0
+altair_0000,bar,bar,Share,Series 1,Product C,Category 3,7.8,7.7539,0.461,0,,0,0,0,0,0,0,0.999996,5,0.626,0,0,1,1,1,0,0.0,7.75,0.417,0
+altair_0000,bar,bar,Share,Series 1,Product D,Category 4,5.2,5.1656,0.344,0,,0,0,0,0,0,0,0.999996,5,0.626,0,0,1,1,1,0,0.0,5.2,0.0,0
+altair_0000,bar,bar,Share,Series 1,Product E,Category 5,5.1,5.049,0.51,0,,0,0,0,0,0,0,0.999996,5,0.626,0,0,1,1,1,0,0.0,5.05,0.417,0
+altair_0000,bar,bar,Share,Series 1,Product F,Category 6,3.1,3.0903,0.097,0,,0,0,0,0,0,0,0.999996,5,0.626,0,0,1,1,1,0,0.0,3.09,0.083,0
+altair_0000,bar,bar,Share,Series 1,Product G,Category 7,4.7,4.606,0.94,0,,0,0,0,0,0,0,0.999996,5,0.626,0,0,1,1,1,0,0.0,4.64,0.5,0
+altair_0001,line,line,Count,,1997,,56.0,,,1,one_path,0,0,1,0,0,0,0.999996,6,1.0,7,0,1,1,0,0,,56.47,0.94,0
+altair_0001,line,line,Count,,1998,,55.0,,,1,one_path,0,0,1,0,0,0,0.999996,6,1.0,7,0,1,1,0,0,,54.79,0.42,0
+altair_0001,line,line,Count,,1999,,56.0,,,1,one_path,0,0,1,0,0,0,0.999996,6,1.0,7,0,1,1,0,0,,56.12,0.24,0
+altair_0001,line,line,Count,,2000,,61.0,,,1,one_path,0,0,1,0,0,0,0.999996,6,1.0,7,0,1,1,0,0,,61.47,0.94,0
+altair_0001,line,line,Count,,2001,,64.0,,,1,one_path,0,0,1,0,0,0,0.999996,6,1.0,7,0,1,1,0,0,,64.68,1.36,0
+altair_0001,line,line,Count,,2002,,56.0,,,1,one_path,0,0,1,0,0,0,0.999996,6,1.0,7,0,1,1,0,0,,55.94,0.12,0
+altair_0001,line,line,Count,,2003,,65.0,,,1,one_path,0,0,1,0,0,0,0.999996,6,1.0,7,0,1,1,0,0,,65.68,1.36,0
+altair_0002,bar,bar,Online,Series 1,Product A,Category 1,0.77,0.7659,0.406,0,,0,0,0,0,0,0,0.999999,5,0.683,0,0,1,2,2,0,0.0,0.764,0.6,0
+altair_0002,bar,bar,Online,Series 1,Product B,Category 2,0.83,0.8257,0.427,0,,0,0,0,0,0,0,0.999999,5,0.683,0,0,1,2,2,0,0.0,0.8248,0.52,0
+altair_0002,bar,bar,Online,Series 1,Product C,Category 3,0.22,0.2135,0.654,0,,0,0,0,0,0,0,0.999999,5,0.683,0,0,1,2,2,0,0.0,0.213,0.7,0
+altair_0002,bar,bar,Retail,Series 2,Product A,Category 1,0.61,0.6065,0.349,0,,0,0,0,0,0,0,0.999999,5,0.683,0,0,1,2,2,0,0.0,0.6041,0.59,0
+altair_0002,bar,bar,Retail,Series 2,Product B,Category 2,0.48,0.477,0.303,0,,0,0,0,0,0,0,0.999999,5,0.683,0,0,1,2,2,0,0.0,0.4768,0.32,0
+altair_0002,bar,bar,Retail,Series 2,Product C,Category 3,0.46,0.4581,0.185,0,,0,0,0,0,0,0,0.999999,5,0.683,0,0,1,2,2,0,0.0,0.4556,0.44,0
+altair_0003,line,line,Online,,North,,22.0,,,1,one_path,0,0,1,0,0,0,0.999996,5,0.493,10,0,1,2,0,0,,22.04,0.08,0
+altair_0003,line,line,Online,,South,,23.0,,,1,one_path,0,0,1,0,0,0,0.999996,5,0.493,10,0,1,2,0,0,,22.66,0.68,0
+altair_0003,line,line,Online,,East,,14.0,,,1,one_path,0,0,1,0,0,0,0.999996,5,0.493,10,0,1,2,0,0,,14.01,0.02,0
+altair_0003,line,line,Online,,West,,19.0,,,1,one_path,0,0,1,0,0,0,0.999996,5,0.493,10,0,1,2,0,0,,18.98,0.04,0
+altair_0003,line,line,Online,,Central,,27.0,,,1,one_path,0,0,1,0,0,0,0.999996,5,0.493,10,0,1,2,0,0,,26.93,0.14,0
+altair_0003,line,line,Retail,,North,,27.0,,,1,one_path,0,0,1,0,0,0,0.999996,5,0.493,10,0,1,2,0,0,,26.94,0.12,0
+altair_0003,line,line,Retail,,South,,21.0,,,1,one_path,0,0,1,0,0,0,0.999996,5,0.493,10,0,1,2,0,0,,20.95,0.1,0
+altair_0003,line,line,Retail,,East,,12.0,,,1,one_path,0,0,1,0,0,0,0.999996,5,0.493,10,0,1,2,0,0,,11.99,0.02,0
+altair_0003,line,line,Retail,,West,,16.0,,,1,one_path,0,0,1,0,0,0,0.999996,5,0.493,10,0,1,2,0,0,,16.54,1.08,0
+altair_0003,line,line,Retail,,Central,,8.0,,,1,outside_axis;one_path,0,1,1,0,0,0,0.999996,5,0.493,10,0,1,2,0,0,,8.29,0.58,0
+altair_0004,bar,bar,Online,,North,,16.87,,,1,one_path,0,0,1,0,0,0,0.999994,4,0.926,8,0,1,3,3,0,0.0,16.88,0.04,0
+altair_0004,bar,bar,Online,,South,,21.23,,,1,one_path,0,0,1,0,0,0,0.999994,4,0.926,8,0,1,3,3,0,0.0,21.25,0.08,0
+altair_0004,bar,bar,Online,,East,,6.42,,,1,outside_axis;one_path,0,1,1,0,0,0,0.999994,4,0.926,8,0,1,3,3,0,0.0,6.41,0.04,0
+altair_0004,bar,bar,Online,,West,,12.34,,,1,one_path,0,0,1,0,0,0,0.999994,4,0.926,8,0,1,3,3,0,0.0,12.31,0.12,0
+altair_0004,bar,bar,Online,,Central,,22.74,,,1,one_path,0,0,1,0,0,0,0.999994,4,0.926,8,0,1,3,3,0,0.0,22.75,0.04,0
+altair_0004,bar,bar,Online,,Coast,,14.47,,,1,one_path,0,0,1,0,0,0,0.999994,4,0.926,8,0,1,3,3,0,0.0,14.45,0.08,0
+altair_0004,bar,bar,Online,,Valley,,4.16,,,1,outside_axis;one_path,0,1,1,0,0,0,0.999994,4,0.926,8,0,1,3,3,0,0.0,4.16,0.0,0
+altair_0004,bar,bar,Online,,Hills,,22.8,,,1,one_path,0,0,1,0,0,0,0.999994,4,0.926,8,0,1,3,3,0,0.0,22.8,0.0,0
+altair_0004,bar,bar,Retail,,North,,13.49,,,1,one_path,0,0,1,0,0,0,0.999994,4,0.926,8,0,1,3,3,0,0.0,13.44,0.2,0
+altair_0004,bar,bar,Retail,,South,,12.87,,,1,one_path,0,0,1,0,0,0,0.999994,4,0.926,8,0,1,3,3,0,0.0,12.86,0.04,0
+altair_0004,bar,bar,Retail,,East,,7.35,,,1,outside_axis;one_path,0,1,1,0,0,0,0.999994,4,0.926,8,0,1,3,3,0,0.0,7.37,0.08,0
+altair_0004,bar,bar,Retail,,West,,8.95,,,1,outside_axis;one_path,0,1,1,0,0,0,0.999994,4,0.926,8,0,1,3,3,0,0.0,8.94,0.04,0
+altair_0004,bar,bar,Retail,,Central,,21.42,,,1,one_path,0,0,1,0,0,0,0.999994,4,0.926,8,0,1,3,3,0,0.0,21.39,0.12,0
+altair_0004,bar,bar,Retail,,Coast,,20.74,,,1,one_path,0,0,1,0,0,0,0.999994,4,0.926,8,0,1,3,3,0,0.0,20.7,0.16,0
+altair_0004,bar,bar,Retail,,Valley,,6.62,,,1,outside_axis;one_path,0,1,1,0,0,0,0.999994,4,0.926,8,0,1,3,3,0,0.0,6.6,0.08,0
+altair_0004,bar,bar,Retail,,Hills,,12.07,,,1,one_path,0,0,1,0,0,0,0.999994,4,0.926,8,0,1,3,3,0,0.0,12.08,0.04,0
+altair_0004,bar,bar,Wholesale,,North,,22.77,,,1,one_path,0,0,1,0,0,0,0.999994,4,0.926,8,0,1,3,3,0,0.0,22.76,0.04,0
+altair_0004,bar,bar,Wholesale,,South,,3.33,,,1,outside_axis;one_path,0,1,1,0,0,0,0.999994,4,0.926,8,0,1,3,3,0,0.0,3.32,0.04,0
+altair_0004,bar,bar,Wholesale,,East,,8.08,,,1,outside_axis;one_path,0,1,1,0,0,0,0.999994,4,0.926,8,0,1,3,3,0,0.0,8.04,0.16,0
+altair_0004,bar,bar,Wholesale,,West,,12.67,,,1,one_path,0,0,1,0,0,0,0.999994,4,0.926,8,0,1,3,3,0,0.0,12.65,0.08,0
+altair_0004,bar,bar,Wholesale,,Central,,19.07,,,1,one_path,0,0,1,0,0,0,0.999994,4,0.926,8,0,1,3,3,0,0.0,19.03,0.16,0
+altair_0004,bar,bar,Wholesale,,Coast,,18.18,,,1,one_path,0,0,1,0,0,0,0.999994,4,0.926,8,0,1,3,3,0,0.0,18.12,0.24,0
+altair_0004,bar,bar,Wholesale,,Valley,,9.83,,,1,one_path,0,0,1,0,0,0,0.999994,4,0.926,8,0,1,3,3,0,0.0,9.75,0.32,0
+altair_0004,bar,bar,Wholesale,,Hills,,20.04,,,1,one_path,0,0,1,0,0,0,0.999994,4,0.926,8,0,1,3,3,0,0.0,20.05,0.04,0
+altair_0004,bar,bar,Series 1,Series 1,Category 1,Category 1,,16.9297,,1,one_path,0,0,1,0,0,0,0.999994,4,0.926,8,0,1,3,3,0,0.0,,,0
+altair_0004,bar,bar,Series 1,Series 1,Category 2,Category 2,,21.2454,,1,one_path,0,0,1,0,0,0,0.999994,4,0.926,8,0,1,3,3,0,0.0,,,0
+altair_0004,bar,bar,Series 1,Series 1,Category 3,Category 3,,12.3058,,1,one_path,0,0,1,0,0,0,0.999994,4,0.926,8,0,1,3,3,0,0.0,,,0
+altair_0004,bar,bar,Series 1,Series 1,Category 5,Category 5,,22.7867,,1,one_path,0,0,1,0,0,0,0.999994,4,0.926,8,0,1,3,3,0,0.0,,,0
+altair_0004,bar,bar,Series 1,Series 1,Category 6,Category 6,,14.4328,,1,one_path,0,0,1,0,0,0,0.999994,4,0.926,8,0,1,3,3,0,0.0,,,0
+altair_0004,bar,bar,Series 1,Series 1,Category 7,Category 7,,22.8483,,1,one_path,0,0,1,0,0,0,0.999994,4,0.926,8,0,1,3,3,0,0.0,,,0
+altair_0004,bar,bar,Series 2,Series 2,Category 1,Category 1,,13.4772,,1,one_path,0,0,1,0,0,0,0.999994,4,0.926,8,0,1,3,3,0,0.0,,,0
+altair_0004,bar,bar,Series 2,Series 2,Category 2,Category 2,,12.8299,,1,one_path,0,0,1,0,0,0,0.999994,4,0.926,8,0,1,3,3,0,0.0,,,0
+altair_0004,bar,bar,Series 2,Series 2,Category 5,Category 5,,21.4303,,1,one_path,0,0,1,0,0,0,0.999994,4,0.926,8,0,1,3,3,0,0.0,,,0
+altair_0004,bar,bar,Series 2,Series 2,Category 6,Category 6,,20.7521,,1,one_path,0,0,1,0,0,0,0.999994,4,0.926,8,0,1,3,3,0,0.0,,,0
+altair_0004,bar,bar,Series 2,Series 2,Category 7,Category 7,,12.1209,,1,one_path,0,0,1,0,0,0,0.999994,4,0.926,8,0,1,3,3,0,0.0,,,0
+altair_0004,bar,bar,Series 3,Series 3,Category 1,Category 1,,22.7867,,1,one_path,0,0,1,0,0,0,0.999994,4,0.926,8,0,1,3,3,0,0.0,,,0
+altair_0004,bar,bar,Series 3,Series 3,Category 4,Category 4,,12.6757,,1,one_path,0,0,1,0,0,0,0.999994,4,0.926,8,0,1,3,3,0,0.0,,,0
+altair_0004,bar,bar,Series 3,Series 3,Category 5,Category 5,,19.0259,,1,one_path,0,0,1,0,0,0,0.999994,4,0.926,8,0,1,3,3,0,0.0,,,0
+altair_0004,bar,bar,Series 3,Series 3,Category 6,Category 6,,18.1628,,1,one_path,0,0,1,0,0,0,0.999994,4,0.926,8,0,1,3,3,0,0.0,,,0
+altair_0004,bar,bar,Series 3,Series 3,Category 7,Category 7,,20.074,,1,one_path,0,0,1,0,0,0,0.999994,4,0.926,8,0,1,3,3,0,0.0,,,0
+altair_0005,line,line,Online,,Product A,,0.38,,,1,outside_axis;one_path,0,1,1,0,0,0,0.999999,6,0.74,18,0,1,3,0,0,,0.3796,0.027,0
+altair_0005,line,line,Online,,Product B,,0.37,,,1,outside_axis;one_path,0,1,1,0,0,0,0.999999,6,0.74,18,0,1,3,0,0,,0.37,0.0,0
+altair_0005,line,line,Online,,Product C,,0.37,,,1,outside_axis;one_path,0,1,1,0,0,0,0.999999,6,0.74,18,0,1,3,0,0,,0.37,0.0,0
+altair_0005,line,line,Online,,Product D,,0.61,,,1,one_path,0,0,1,0,0,0,0.999999,6,0.74,18,0,1,3,0,0,,0.6072,0.187,0
+altair_0005,line,line,Online,,Product E,,0.83,,,1,one_path,0,0,1,0,0,0,0.999999,6,0.74,18,0,1,3,0,0,,0.8322,0.147,0
+altair_0005,line,line,Online,,Product F,,1.02,,,1,one_path,0,0,1,0,0,0,0.999999,6,0.74,18,0,1,3,0,0,,1.0249,0.327,0
+altair_0005,line,line,Retail,,Product A,,1.5,,,1,one_path,0,0,1,0,0,0,0.999999,6,0.74,18,0,1,3,0,0,,1.5011,0.073,0
+altair_0005,line,line,Retail,,Product B,,1.68,,,1,one_path,0,0,1,0,0,0,0.999999,6,0.74,18,0,1,3,0,0,,1.675,0.333,0
+altair_0005,line,line,Retail,,Product C,,1.61,,,1,one_path,0,0,1,0,0,0,0.999999,6,0.74,18,0,1,3,0,0,,1.6123,0.153,0
+altair_0005,line,line,Retail,,Product D,,1.6,,,1,one_path,0,0,1,0,0,0,0.999999,6,0.74,18,0,1,3,0,0,,1.6073,0.487,0
+altair_0005,line,line,Retail,,Product E,,1.68,,,1,one_path,0,0,1,0,0,0,0.999999,6,0.74,18,0,1,3,0,0,,1.675,0.333,0
+altair_0005,line,line,Retail,,Product F,,1.68,,,1,one_path,0,0,1,0,0,0,0.999999,6,0.74,18,0,1,3,0,0,,1.675,0.333,0
+altair_0005,line,line,Wholesale,,Product A,,0.98,,,1,one_path,0,0,1,0,0,0,0.999999,6,0.74,18,0,1,3,0,0,,0.9744,0.373,0
+altair_0005,line,line,Wholesale,,Product B,,1.02,,,1,one_path,0,0,1,0,0,0,0.999999,6,0.74,18,0,1,3,0,0,,1.0232,0.213,0
+altair_0005,line,line,Wholesale,,Product C,,0.74,,,1,one_path,0,0,1,0,0,0,0.999999,6,0.74,18,0,1,3,0,0,,0.7384,0.107,0
+altair_0005,line,line,Wholesale,,Product D,,0.48,,,1,one_path,0,0,1,0,0,0,0.999999,6,0.74,18,0,1,3,0,0,,0.4835,0.233,0
+altair_0005,line,line,Wholesale,,Product E,,0.54,,,1,one_path,0,0,1,0,0,0,0.999999,6,0.74,18,0,1,3,0,0,,0.5386,0.093,0
+altair_0005,line,line,Wholesale,,Product F,,0.37,,,1,outside_axis;one_path,0,1,1,0,0,0,0.999999,6,0.74,18,0,1,3,0,0,,0.3707,0.047,0
+altair_0006,bar,bar,Sales,Series 1,1994,Category 1,1.23,1.2234,0.331,0,,0,0,0,0,0,0,0.999998,5,0.986,0,0,1,1,1,0,0.0,1.225,0.2,0
+altair_0006,bar,bar,Sales,Series 1,1995,Category 2,0.77,0.7636,0.32,0,,0,0,0,0,0,0,0.999998,5,0.986,0,0,1,1,1,0,0.0,0.764,0.24,0
+altair_0006,bar,bar,Sales,Series 1,1996,Category 3,2.34,1.9973,17.134,1,disagreement;outside_axis,1,1,0,0,0,0,0.999998,5,0.986,0,0,1,1,1,0,0.0,2.348,0.32,0
+altair_0006,bar,bar,Sales,Series 1,1997,Category 4,0.93,0.9188,0.561,0,,0,0,0,0,0,0,0.999998,5,0.986,0,0,1,1,1,0,0.0,0.923,0.28,0
+altair_0006,bar,bar,Sales,Series 1,1998,Category 5,1.21,1.2061,0.194,0,,0,0,0,0,0,0,0.999998,5,0.986,0,0,1,1,1,0,0.0,1.211,0.04,0
+altair_0006,bar,bar,Sales,Series 1,1999,Category 6,2.14,1.9973,7.134,1,disagreement;outside_axis,1,1,0,0,0,0,0.999998,5,0.986,0,0,1,1,1,0,0.0,2.134,0.24,0
+altair_0006,bar,bar,Sales,Series 1,2000,Category 7,2.36,1.9973,18.134,1,disagreement;outside_axis,1,1,0,0,0,0,0.999998,5,0.986,0,0,1,1,1,0,0.0,2.359,0.04,0
+altair_0006,bar,bar,Sales,Series 1,2001,Category 8,0.34,0.3287,0.563,0,,0,0,0,0,0,0,0.999998,5,0.986,0,0,1,1,1,0,0.0,0.333,0.28,0
+altair_0006,bar,bar,Sales,Series 1,2002,Category 9,0.53,0.5337,0.186,0,,0,0,0,0,0,0,0.999998,5,0.986,0,0,1,1,1,0,0.0,0.534,0.16,0
+altair_0007,line,line,Share,,2007,,134.0,,,1,one_path,0,0,1,0,0,0,0.999999,5,0.999,5,0,1,1,0,0,,134.43,0.43,0
+altair_0007,line,line,Share,,2008,,146.0,,,1,one_path,0,0,1,0,0,0,0.999999,5,0.999,5,0,1,1,0,0,,145.13,0.87,0
+altair_0007,line,line,Share,,2009,,143.0,,,1,one_path,0,0,1,0,0,0,0.999999,5,0.999,5,0,1,1,0,0,,143.18,0.18,0
+altair_0007,line,line,Share,,2010,,125.0,,,1,one_path,0,0,1,0,0,0,0.999999,5,0.999,5,0,1,1,0,0,,124.68,0.32,0
+altair_0007,line,line,Share,,2011,,137.0,,,1,one_path,0,0,1,0,0,0,0.999999,5,0.999,5,0,1,1,0,0,,137.7,0.7,0
+altair_0008,bar,bar,Plan,Series 1,North,Category 1,0.13,0.13,0.0,0,,0,0,0,0,0,0,1.0,5,0.569,0,0,1,2,2,0,0.0,0.1295,0.04,0
+altair_0008,bar,bar,Plan,Series 1,South,Category 2,1.1,1.0,10.0,1,disagreement;outside_axis,1,1,0,0,0,0,1.0,5,0.569,0,0,1,2,2,0,0.0,1.1033,0.264,0
+altair_0008,bar,bar,Plan,Series 1,East,Category 3,0.38,0.375,0.5,0,,0,0,0,0,0,0,1.0,5,0.569,0,0,1,2,2,0,0.0,0.3755,0.36,0
+altair_0008,bar,bar,Plan,Series 1,West,Category 4,0.51,0.51,0.0,0,,0,0,0,0,0,0,1.0,5,0.569,0,0,1,2,2,0,0.0,0.5075,0.2,0
+altair_0008,bar,bar,Plan,Series 1,Central,Category 5,1.06,1.0,6.0,1,disagreement;outside_axis,1,1,0,0,0,0,1.0,5,0.569,0,0,1,2,2,0,0.0,1.056,0.32,0
+altair_0008,bar,bar,Plan,Series 1,Coast,Category 6,0.66,0.665,0.5,0,,0,0,0,0,0,0,1.0,5,0.569,0,0,1,2,2,0,0.0,0.6617,0.136,0
+altair_0008,bar,bar,Plan,Series 1,Valley,Category 7,0.68,0.685,0.5,0,,0,0,0,0,0,0,1.0,5,0.569,0,0,1,2,2,0,0.0,0.6824,0.192,0
+altair_0008,bar,bar,Plan,Series 1,Hills,Category 8,0.26,0.2575,0.25,0,,0,0,0,0,0,0,1.0,5,0.569,0,0,1,2,2,0,0.0,0.2584,0.128,0
+altair_0008,bar,bar,Plan,Series 1,Lakes,Category 9,0.75,0.745,0.5,0,,0,0,0,0,0,0,1.0,5,0.569,0,0,1,2,2,0,0.0,0.7451,0.392,0
+altair_0008,bar,bar,Plan,Series 1,Plains,Category 10,0.79,0.7825,0.75,0,,0,0,0,0,0,0,1.0,5,0.569,0,0,1,2,2,0,0.0,0.7835,0.52,0
+altair_0008,bar,bar,Actual,Series 2,North,Category 1,0.73,0.73,0.0,0,,0,0,0,0,0,0,1.0,5,0.569,0,0,1,2,2,0,0.0,0.7259,0.328,0
+altair_0008,bar,bar,Actual,Series 2,South,Category 2,0.34,0.345,0.5,0,,0,0,0,0,0,0,1.0,5,0.569,0,0,1,2,2,0,0.0,0.3413,0.104,0
+altair_0008,bar,bar,Actual,Series 2,East,Category 3,0.37,0.375,0.5,0,,0,0,0,0,0,0,1.0,5,0.569,0,0,1,2,2,0,0.0,0.3749,0.392,0
+altair_0008,bar,bar,Actual,Series 2,West,Category 4,0.76,0.7525,0.75,0,,0,0,0,0,0,0,1.0,5,0.569,0,0,1,2,2,0,0.0,0.7538,0.496,0
+altair_0008,bar,bar,Actual,Series 2,Central,Category 5,0.86,0.86,0.0,0,,0,0,0,0,0,0,1.0,5,0.569,0,0,1,2,2,0,0.0,0.8579,0.168,0
+altair_0008,bar,bar,Actual,Series 2,Coast,Category 6,1.07,1.0,7.0,1,disagreement;outside_axis,1,1,0,0,0,0,1.0,5,0.569,0,0,1,2,2,0,0.0,1.0646,0.432,0
+altair_0008,bar,bar,Actual,Series 2,Valley,Category 7,1.17,1.0,17.0,1,disagreement;outside_axis,1,1,0,0,0,0,1.0,5,0.569,0,0,1,2,2,0,0.0,1.1632,0.544,0
+altair_0008,bar,bar,Actual,Series 2,Hills,Category 8,0.95,0.9425,0.75,0,,0,0,0,0,0,0,1.0,5,0.569,0,0,1,2,2,0,0.0,0.9433,0.536,0
+altair_0008,bar,bar,Actual,Series 2,Lakes,Category 9,0.83,0.835,0.5,0,,0,0,0,0,0,0,1.0,5,0.569,0,0,1,2,2,0,0.0,0.8313,0.104,0
+altair_0008,bar,bar,Actual,Series 2,Plains,Category 10,0.29,0.2875,0.25,0,,0,0,0,0,0,0,1.0,5,0.569,0,0,1,2,2,0,0.0,0.2892,0.064,0
+altair_0009,line,line,Online,,1999,,55.5,,,1,one_path,0,0,1,0,0,0,0.999995,6,0.786,14,0,1,2,0,0,,55.44,0.12,0
+altair_0009,line,line,Online,,2000,,62.7,,,1,one_path,0,0,1,0,0,0,0.999995,6,0.786,14,0,1,2,0,0,,62.78,0.16,0
+altair_0009,line,line,Online,,2001,,72.2,,,1,one_path,0,0,1,0,0,0,0.999995,6,0.786,14,0,1,2,0,0,,72.19,0.02,0
+altair_0009,line,line,Online,,2002,,70.4,,,1,one_path,0,0,1,0,0,0,0.999995,6,0.786,14,0,1,2,0,0,,70.4,0.0,0
+altair_0009,line,line,Online,,2003,,71.1,,,1,one_path,0,0,1,0,0,0,0.999995,6,0.786,14,0,1,2,0,0,,70.98,0.24,0
+altair_0009,line,line,Online,,2004,,72.3,,,1,one_path,0,0,1,0,0,0,0.999995,6,0.786,14,0,1,2,0,0,,72.32,0.04,0
+altair_0009,line,line,Online,,2005,,64.9,,,1,one_path,0,0,1,0,0,0,0.999995,6,0.786,14,0,1,2,0,0,,64.89,0.02,0
+altair_0009,line,line,Retail,,1999,,59.0,,,1,one_path,0,0,1,0,0,0,0.999995,6,0.786,14,0,1,2,0,0,,59.08,0.16,0
+altair_0009,line,line,Retail,,2000,,50.6,,,1,one_path,0,0,1,0,0,0,0.999995,6,0.786,14,0,1,2,0,0,,50.72,0.24,0
+altair_0009,line,line,Retail,,2001,,42.7,,,1,one_path,0,0,1,0,0,0,0.999995,6,0.786,14,0,1,2,0,0,,42.73,0.06,0
+altair_0009,line,line,Retail,,2002,,45.9,,,1,one_path,0,0,1,0,0,0,0.999995,6,0.786,14,0,1,2,0,0,,45.81,0.18,0
+altair_0009,line,line,Retail,,2003,,40.4,,,1,one_path,0,0,1,0,0,0,0.999995,6,0.786,14,0,1,2,0,0,,40.45,0.1,0
+altair_0009,line,line,Retail,,2004,,45.0,,,1,one_path,0,0,1,0,0,0,0.999995,6,0.786,14,0,1,2,0,0,,45.06,0.12,0
+altair_0009,line,line,Retail,,2005,,41.9,,,1,one_path,0,0,1,0,0,0,0.999995,6,0.786,14,0,1,2,0,0,,41.88,0.04,0
+altair_0010,bar,bar,Online,Series 1,Jan,Category 1,0.45,0.451,0.095,0,,0,0,0,0,0,0,0.999999,6,0.64,0,0,1,3,3,0,0.0,0.451,0.1,0
+altair_0010,bar,bar,Online,Series 1,Feb,Category 2,0.35,0.3501,0.014,0,,0,0,0,0,0,0,0.999999,6,0.64,0,0,1,3,3,0,0.0,0.35,0.0,0
+altair_0010,bar,bar,Online,Series 1,Mar,Category 3,0.45,0.4539,0.392,0,,0,0,0,0,0,0,0.999999,6,0.64,0,0,1,3,3,0,0.0,0.453,0.3,0
+altair_0010,bar,bar,Retail,Series 2,Jan,Category 1,0.68,0.6778,0.221,0,,0,0,0,0,0,0,0.999999,6,0.64,0,0,1,3,3,0,0.0,0.677,0.3,0
+altair_0010,bar,bar,Retail,Series 2,Feb,Category 2,0.29,0.2923,0.231,0,,0,0,0,0,0,0,0.999999,6,0.64,0,0,1,3,3,0,0.0,0.291,0.1,0
+altair_0010,bar,bar,Retail,Series 2,Mar,Category 3,0.45,0.4547,0.466,0,,0,0,0,0,0,0,0.999999,6,0.64,0,0,1,3,3,0,0.0,0.455,0.5,0
+altair_0010,bar,bar,Wholesale,Series 3,Jan,Category 1,0.92,0.9224,0.241,0,,0,0,0,0,0,0,0.999999,6,0.64,0,0,1,3,3,0,0.0,0.923,0.3,0
+altair_0010,bar,bar,Wholesale,Series 3,Feb,Category 2,0.46,0.4598,0.015,0,,0,0,0,0,0,0,0.999999,6,0.64,0,0,1,3,3,0,0.0,0.46,0.0,0
+altair_0010,bar,bar,Wholesale,Series 3,Mar,Category 3,0.87,0.8735,0.348,0,,0,0,0,0,0,0,0.999999,6,0.64,0,0,1,3,3,0,0.0,0.873,0.3,0
+altair_0011,line,line,Online,,2004,,11.4,,,1,one_path,0,0,1,0,0,0,0.999999,6,0.632,36,0,1,3,0,0,,11.345,0.44,0
+altair_0011,line,line,Online,,2005,,12.9,,,1,one_path,0,0,1,0,0,0,0.999999,6,0.632,36,0,1,3,0,0,,12.925,0.2,0
+altair_0011,line,line,Online,,2006,,11.1,,,1,one_path,0,0,1,0,0,0,0.999999,6,0.632,36,0,1,3,0,0,,11.171,0.568,0
+altair_0011,line,line,Online,,2007,,10.1,,,1,one_path,0,0,1,0,0,0,0.999999,6,0.632,36,0,1,3,0,0,,10.07,0.24,0
+altair_0011,line,line,Online,,2008,,9.8,,,1,one_path,0,0,1,0,0,0,0.999999,6,0.632,36,0,1,3,0,0,,9.81,0.08,0
+altair_0011,line,line,Online,,2009,,10.6,,,1,one_path,0,0,1,0,0,0,0.999999,6,0.632,36,0,1,3,0,0,,10.6,0.0,0
+altair_0011,line,line,Online,,2010,,9.1,,,1,one_path,0,0,1,0,0,0,0.999999,6,0.632,36,0,1,3,0,0,,9.08,0.16,0
+altair_0011,line,line,Online,,2011,,8.1,,,1,one_path,0,0,1,0,0,0,0.999999,6,0.632,36,0,1,3,0,0,,8.06,0.32,0
+altair_0011,line,line,Online,,2012,,5.9,,,1,one_path,0,0,1,0,0,0,0.999999,6,0.632,36,0,1,3,0,0,,5.901,0.008,0
+altair_0011,line,line,Online,,2013,,5.9,,,1,one_path,0,0,1,0,0,0,0.999999,6,0.632,36,0,1,3,0,0,,5.869,0.248,0
+altair_0011,line,line,Online,,2014,,6.4,,,1,one_path,0,0,1,0,0,0,0.999999,6,0.632,36,0,1,3,0,0,,6.375,0.2,0
+altair_0011,line,line,Online,,2015,,8.7,,,1,one_path,0,0,1,0,0,0,0.999999,6,0.632,36,0,1,3,0,0,,8.651,0.392,0
+altair_0011,line,line,Retail,,2004,,10.5,,,1,one_path,0,0,1,0,0,0,0.999999,6,0.632,36,0,1,3,0,0,,10.523,0.184,0
+altair_0011,line,line,Retail,,2005,,8.5,,,1,one_path,0,0,1,0,0,0,0.999999,6,0.632,36,0,1,3,0,0,,8.476,0.192,0
+altair_0011,line,line,Retail,,2006,,10.6,,,1,one_path,0,0,1,0,0,0,0.999999,6,0.632,36,0,1,3,0,0,,10.453,1.176,0
+altair_0011,line,line,Retail,,2007,,12.1,,,1,one_path,0,0,1,0,0,0,0.999999,6,0.632,36,0,1,3,0,0,,12.127,0.216,0
+altair_0011,line,line,Retail,,2008,,10.9,,,1,one_path,0,0,1,0,0,0,0.999999,6,0.632,36,0,1,3,0,0,,10.954,0.432,0
+altair_0011,line,line,Retail,,2009,,10.8,,,1,one_path,0,0,1,0,0,0,0.999999,6,0.632,36,0,1,3,0,0,,10.853,0.424,0
+altair_0011,line,line,Retail,,2010,,13.1,,,1,one_path,0,0,1,0,0,0,0.999999,6,0.632,36,0,1,3,0,0,,13.12,0.16,0
+altair_0011,line,line,Retail,,2011,,12.0,,,1,one_path,0,0,1,0,0,0,0.999999,6,0.632,36,0,1,3,0,0,,12.039,0.312,0
+altair_0011,line,line,Retail,,2012,,13.8,,,1,one_path,0,0,1,0,0,0,0.999999,6,0.632,36,0,1,3,0,0,,13.976,1.408,0
+altair_0011,line,line,Retail,,2013,,12.0,,,1,one_path,0,0,1,0,0,0,0.999999,6,0.632,36,0,1,3,0,0,,11.982,0.144,0
+altair_0011,line,line,Retail,,2014,,11.7,,,1,one_path,0,0,1,0,0,0,0.999999,6,0.632,36,0,1,3,0,0,,11.713,0.104,0
+altair_0011,line,line,Retail,,2015,,9.4,,,1,one_path,0,0,1,0,0,0,0.999999,6,0.632,36,0,1,3,0,0,,9.386,0.112,0
+altair_0011,line,line,Wholesale,,2004,,10.0,,,1,one_path,0,0,1,0,0,0,0.999999,6,0.632,36,0,1,3,0,0,,9.99,0.08,0
+altair_0011,line,line,Wholesale,,2005,,12.1,,,1,one_path,0,0,1,0,0,0,0.999999,6,0.632,36,0,1,3,0,0,,12.145,0.36,0
+altair_0011,line,line,Wholesale,,2006,,11.9,,,1,one_path,0,0,1,0,0,0,0.999999,6,0.632,36,0,1,3,0,0,,11.932,0.256,0
+altair_0011,line,line,Wholesale,,2007,,13.3,,,1,one_path,0,0,1,0,0,0,0.999999,6,0.632,36,0,1,3,0,0,,13.278,0.176,0
+altair_0011,line,line,Wholesale,,2008,,11.7,,,1,one_path,0,0,1,0,0,0,0.999999,6,0.632,36,0,1,3,0,0,,11.657,0.344,0
+altair_0011,line,line,Wholesale,,2009,,14.0,,,1,one_path,0,0,1,0,0,0,0.999999,6,0.632,36,0,1,3,0,0,,14.012,0.096,0
+altair_0011,line,line,Wholesale,,2010,,14.3,,,1,one_path,0,0,1,0,0,0,0.999999,6,0.632,36,0,1,3,0,0,,14.375,0.6,0
+altair_0011,line,line,Wholesale,,2011,,14.3,,,1,one_path,0,0,1,0,0,0,0.999999,6,0.632,36,0,1,3,0,0,,14.375,0.6,0
+altair_0011,line,line,Wholesale,,2012,,13.8,,,1,one_path,0,0,1,0,0,0,0.999999,6,0.632,36,0,1,3,0,0,,13.802,0.016,0
+altair_0011,line,line,Wholesale,,2013,,12.3,,,1,one_path,0,0,1,0,0,0,0.999999,6,0.632,36,0,1,3,0,0,,12.313,0.104,0
+altair_0011,line,line,Wholesale,,2014,,12.3,,,1,one_path,0,0,1,0,0,0,0.999999,6,0.632,36,0,1,3,0,0,,12.303,0.024,0
+altair_0011,line,line,Wholesale,,2015,,12.8,,,1,one_path,0,0,1,0,0,0,0.999999,6,0.632,36,0,1,3,0,0,,12.742,0.464,0
+altair_0012,bar,bar,Survey results,Series 1,2010,Category 1,2.36,2.3883,0.227,0,,0,0,0,0,0,0,0.999998,6,0.349,0,0,1,1,1,0,0.0,2.39,0.24,0
+altair_0012,bar,bar,Survey results,Series 1,2011,Category 2,9.87,9.848,0.176,0,,0,0,0,0,0,0,0.999998,6,0.349,0,0,1,1,1,0,0.0,9.859,0.088,0
+altair_0012,bar,bar,Survey results,Series 1,2012,Category 3,2.36,2.3883,0.227,0,,0,0,0,0,0,0,0.999998,6,0.349,0,0,1,1,1,0,0.0,2.392,0.256,0
+altair_0012,bar,bar,Survey results,Series 1,2013,Category 4,1.41,1.3958,0.114,0,,0,0,0,0,0,0,0.999998,6,0.349,0,0,1,1,1,0,0.0,1.399,0.088,0
+altair_0013,line,line,Count,,Product A,,108.0,,,1,one_path,0,0,1,0,0,0,1.0,6,0.638,11,0,1,1,0,0,,107.47,0.177,0
+altair_0013,line,line,Count,,Product B,,107.0,,,1,one_path,0,0,1,0,0,0,1.0,6,0.638,11,0,1,1,0,0,,106.66,0.113,0
+altair_0013,line,line,Count,,Product C,,134.0,,,1,one_path,0,0,1,0,0,0,1.0,6,0.638,11,0,1,1,0,0,,133.82,0.06,0
+altair_0013,line,line,Count,,Product D,,79.0,,,1,one_path,0,0,1,0,0,0,1.0,6,0.638,11,0,1,1,0,0,,78.47,0.177,0
+altair_0013,line,line,Count,,Product E,,123.0,,,1,one_path,0,0,1,0,0,0,1.0,6,0.638,11,0,1,1,0,0,,122.28,0.24,0
+altair_0013,line,line,Count,,Product F,,87.0,,,1,one_path,0,0,1,0,0,0,1.0,6,0.638,11,0,1,1,0,0,,86.7,0.1,0
+altair_0013,line,line,Count,,Product G,,140.0,,,1,one_path,0,0,1,0,0,0,1.0,6,0.638,11,0,1,1,0,0,,139.93,0.023,0
+altair_0013,line,line,Count,,Product H,,181.0,,,1,one_path,0,0,1,0,0,0,1.0,6,0.638,11,0,1,1,0,0,,181.15,0.05,0
+altair_0013,line,line,Count,,Product I,,184.0,,,1,one_path,0,0,1,0,0,0,1.0,6,0.638,11,0,1,1,0,0,,184.43,0.143,0
+altair_0013,line,line,Count,,Product J,,152.0,,,1,one_path,0,0,1,0,0,0,1.0,6,0.638,11,0,1,1,0,0,,151.42,0.193,0
+altair_0013,line,line,Count,,Product K,,130.0,,,1,one_path,0,0,1,0,0,0,1.0,6,0.638,11,0,1,1,0,0,,130.14,0.047,0
+altair_0014,bar,bar,Online,Series 1,Product A,Category 1,0.46,0.4547,0.658,0,,0,0,0,0,0,0,1.0,5,0.998,0,0,1,2,2,0,0.0,0.454,0.75,0
+altair_0014,bar,bar,Online,Series 1,Product B,Category 2,0.14,0.14,0.0,0,,0,0,0,0,0,0,1.0,5,0.998,0,0,1,2,2,0,0.0,0.139,0.125,0
+altair_0014,bar,bar,Online,Series 1,Product C,Category 3,0.13,0.1295,0.066,0,,0,0,0,0,0,0,1.0,5,0.998,0,0,1,2,2,0,0.0,0.127,0.375,0
+altair_0014,bar,bar,Online,Series 1,Product D,Category 4,0.09,0.0895,0.066,0,,0,0,0,0,0,0,1.0,5,0.998,0,0,1,2,2,0,0.0,0.087,0.375,0
+altair_0014,bar,bar,Online,Series 1,Product E,Category 5,0.74,0.7421,0.263,0,,0,0,0,0,0,0,1.0,5,0.998,0,0,1,2,2,0,0.0,0.741,0.125,0
+altair_0014,bar,bar,Online,Series 1,Product F,Category 6,0.53,0.5358,0.724,0,,0,0,0,0,0,0,1.0,5,0.998,0,0,1,2,2,0,0.0,0.535,0.625,0
+altair_0014,bar,bar,Online,Series 1,Product G,Category 7,0.46,0.46,0.0,0,,0,0,0,0,0,0,1.0,5,0.998,0,0,1,2,2,0,0.0,0.458,0.25,0
+altair_0014,bar,bar,Online,Series 1,Product H,Category 8,0.6,0.5937,0.789,0,,0,0,0,0,0,0,1.0,5,0.998,0,0,1,2,2,0,0.0,0.593,0.875,0
+altair_0014,bar,bar,Online,Series 1,Product I,Category 9,0.68,0.6768,0.395,0,,0,0,0,0,0,0,1.0,5,0.998,0,0,1,2,2,0,0.0,0.674,0.75,0
+altair_0014,bar,bar,Online,Series 1,Product J,Category 10,0.7,0.6947,0.658,0,,0,0,0,0,0,0,1.0,5,0.998,0,0,1,2,2,0,0.0,0.694,0.75,0
+altair_0014,bar,bar,Retail,Series 2,Product A,Category 1,0.18,0.1747,0.658,0,,0,0,0,0,0,0,1.0,5,0.998,0,0,1,2,2,0,0.0,0.174,0.75,0
+altair_0014,bar,bar,Retail,Series 2,Product B,Category 2,0.72,0.7168,0.395,0,,0,0,0,0,0,0,1.0,5,0.998,0,0,1,2,2,0,0.0,0.716,0.5,0
+altair_0014,bar,bar,Retail,Series 2,Product C,Category 3,0.13,0.1284,0.197,0,,0,0,0,0,0,0,1.0,5,0.998,0,0,1,2,2,0,0.0,0.128,0.25,0
+altair_0014,bar,bar,Retail,Series 2,Product D,Category 4,0.31,0.3095,0.066,0,,0,0,0,0,0,0,1.0,5,0.998,0,0,1,2,2,0,0.0,0.309,0.125,0
+altair_0014,bar,bar,Retail,Series 2,Product E,Category 5,0.18,0.1758,0.526,0,,0,0,0,0,0,0,1.0,5,0.998,0,0,1,2,2,0,0.0,0.173,0.875,0
+altair_0014,bar,bar,Retail,Series 2,Product F,Category 6,0.24,0.2389,0.132,0,,0,0,0,0,0,0,1.0,5,0.998,0,0,1,2,2,0,0.0,0.237,0.375,0
+altair_0014,bar,bar,Retail,Series 2,Product G,Category 7,0.36,0.3674,0.921,0,,0,0,0,0,0,0,1.0,5,0.998,0,0,1,2,2,0,0.0,0.365,0.625,0
+altair_0014,bar,bar,Retail,Series 2,Product H,Category 8,0.3,0.3021,0.263,0,,0,0,0,0,0,0,1.0,5,0.998,0,0,1,2,2,0,0.0,0.301,0.125,0
+altair_0014,bar,bar,Retail,Series 2,Product I,Category 9,0.11,0.1147,0.592,0,,0,0,0,0,0,0,1.0,5,0.998,0,0,1,2,2,0,0.0,0.112,0.25,0
+altair_0014,bar,bar,Retail,Series 2,Product J,Category 10,0.36,0.3674,0.921,0,,0,0,0,0,0,0,1.0,5,0.998,0,0,1,2,2,0,0.0,0.365,0.625,0
+altair_0015,line,line,Plan,,North,,514.0,,,1,one_path,0,0,1,0,0,0,0.999999,6,1.0,14,0,1,2,0,0,,514.32,0.064,0
+altair_0015,line,line,Plan,,South,,467.0,,,1,one_path,0,0,1,0,0,0,0.999999,6,1.0,14,0,1,2,0,0,,467.04,0.008,0
+altair_0015,line,line,Plan,,East,,382.0,,,1,one_path,0,0,1,0,0,0,0.999999,6,1.0,14,0,1,2,0,0,,382.51,0.102,0
+altair_0015,line,line,Plan,,West,,423.0,,,1,one_path,0,0,1,0,0,0,0.999999,6,1.0,14,0,1,2,0,0,,422.45,0.11,0
+altair_0015,line,line,Plan,,Central,,487.0,,,1,one_path,0,0,1,0,0,0,0.999999,6,1.0,14,0,1,2,0,0,,486.94,0.012,0
+altair_0015,line,line,Plan,,Coast,,415.0,,,1,one_path,0,0,1,0,0,0,0.999999,6,1.0,14,0,1,2,0,0,,415.36,0.072,0
+altair_0015,line,line,Plan,,Valley,,405.0,,,1,one_path,0,0,1,0,0,0,0.999999,6,1.0,14,0,1,2,0,0,,405.16,0.032,0
+altair_0015,line,line,Actual,,North,,529.0,,,1,one_path,0,0,1,0,0,0,0.999999,6,1.0,14,0,1,2,0,0,,529.21,0.042,0
+altair_0015,line,line,Actual,,South,,543.0,,,1,one_path,0,0,1,0,0,0,0.999999,6,1.0,14,0,1,2,0,0,,542.59,0.082,0
+altair_0015,line,line,Actual,,East,,441.0,,,1,one_path,0,0,1,0,0,0,0.999999,6,1.0,14,0,1,2,0,0,,442.89,0.378,0
+altair_0015,line,line,Actual,,West,,351.0,,,1,one_path,0,0,1,0,0,0,0.999999,6,1.0,14,0,1,2,0,0,,351.74,0.148,0
+altair_0015,line,line,Actual,,Central,,351.0,,,1,one_path,0,0,1,0,0,0,0.999999,6,1.0,14,0,1,2,0,0,,351.5,0.1,0
+altair_0015,line,line,Actual,,Coast,,356.0,,,1,one_path,0,0,1,0,0,0,0.999999,6,1.0,14,0,1,2,0,0,,357.2,0.24,0
+altair_0015,line,line,Actual,,Valley,,373.0,,,1,one_path,0,0,1,0,0,0,0.999999,6,1.0,14,0,1,2,0,0,,373.28,0.056,0
+altair_0016,bar,bar,Online,Series 1,North,Category 1,3.35,3.3709,0.349,0,,0,0,0,0,0,0,0.999999,4,1.0,2,0,1,3,3,0,0.0,3.36,0.125,0
+altair_0016,bar,bar,Online,Series 1,South,Category 2,2.42,2.4102,0.163,0,,0,0,0,0,0,0,0.999999,4,1.0,2,0,1,3,3,0,0.0,2.41,0.125,0
+altair_0016,bar,bar,Online,Series 1,East,Category 3,6.73,6.7293,0.011,0,,0,0,0,0,0,0,0.999999,4,1.0,2,0,1,3,3,0,0.0,6.72,0.125,0
+altair_0016,bar,bar,Retail,Series 2,North,Category 1,3.06,3.0702,0.17,0,,0,0,0,0,0,0,0.999999,4,1.0,2,0,1,3,3,0,0.0,3.07,0.125,0
+altair_0016,bar,bar,Retail,Series 2,South,Category 2,7.48,7.4812,0.02,0,,0,0,0,0,0,0,0.999999,4,1.0,2,0,1,3,3,0,0.0,7.48,0.0,0
+altair_0016,bar,bar,Retail,Series 2,East,Category 3,3.95,3.9557,0.095,0,,0,0,0,0,0,0,0.999999,4,1.0,2,0,1,3,3,0,0.0,3.94,0.125,0
+altair_0016,bar,bar,Wholesale,,North,Category 1,1.68,,,1,outside_axis;one_path,0,1,1,0,0,0,0.999999,4,1.0,2,0,1,3,3,0,0.0,1.68,0.0,0
+altair_0016,bar,bar,Wholesale,Series 3,South,Category 2,5.16,5.1921,0.536,0,,0,0,0,0,0,0,0.999999,4,1.0,2,0,1,3,3,0,0.0,5.19,0.375,0
+altair_0016,bar,bar,Wholesale,,East,Category 3,1.96,,,1,one_path,0,0,1,0,0,0,0.999999,4,1.0,2,0,1,3,3,0,0.0,1.95,0.125,0
+altair_0017,line,line,Team A,,Jan,,296.0,,,1,one_path,0,0,1,0,0,0,0.999998,6,0.723,21,0,1,3,0,0,,296.42,0.168,0
+altair_0017,line,line,Team A,,Feb,,246.0,,,1,one_path,0,0,1,0,0,0,0.999998,6,0.723,21,0,1,3,0,0,,246.54,0.216,0
+altair_0017,line,line,Team A,,Mar,,229.0,,,1,one_path,0,0,1,0,0,0,0.999998,6,0.723,21,0,1,3,0,0,,228.13,0.348,0
+altair_0017,line,line,Team A,,Apr,,262.0,,,1,one_path,0,0,1,0,0,0,0.999998,6,0.723,21,0,1,3,0,0,,262.76,0.304,0
+altair_0017,line,line,Team A,,May,,224.0,,,1,one_path,0,0,1,0,0,0,0.999998,6,0.723,21,0,1,3,0,0,,223.87,0.052,0
+altair_0017,line,line,Team A,,Jun,,224.0,,,1,one_path,0,0,1,0,0,0,0.999998,6,0.723,21,0,1,3,0,0,,223.22,0.312,0
+altair_0017,line,line,Team A,,Jul,,259.0,,,1,one_path,0,0,1,0,0,0,0.999998,6,0.723,21,0,1,3,0,0,,259.07,0.028,0
+altair_0017,line,line,Team B,,Jan,,320.0,,,1,one_path,0,0,1,0,0,0,0.999998,6,0.723,21,0,1,3,0,0,,320.92,0.368,0
+altair_0017,line,line,Team B,,Feb,,277.0,,,1,one_path,0,0,1,0,0,0,0.999998,6,0.723,21,0,1,3,0,0,,279.29,0.916,0
+altair_0017,line,line,Team B,,Mar,,230.0,,,1,one_path,0,0,1,0,0,0,0.999998,6,0.723,21,0,1,3,0,0,,233.95,1.58,0
+altair_0017,line,line,Team B,,Apr,,184.0,,,1,one_path,0,0,1,0,0,0,0.999998,6,0.723,21,0,1,3,0,0,,184.09,0.036,0
+altair_0017,line,line,Team B,,May,,164.0,,,1,one_path,0,0,1,0,0,0,0.999998,6,0.723,21,0,1,3,0,0,,164.8,0.32,0
+altair_0017,line,line,Team B,,Jun,,131.0,,,1,one_path,0,0,1,0,0,0,0.999998,6,0.723,21,0,1,3,0,0,,130.79,0.084,0
+altair_0017,line,line,Team B,,Jul,,132.0,,,1,one_path,0,0,1,0,0,0,0.999998,6,0.723,21,0,1,3,0,0,,132.3,0.12,0
+altair_0017,line,line,Team C,,Jan,,174.0,,,1,one_path,0,0,1,0,0,0,0.999998,6,0.723,21,0,1,3,0,0,,174.11,0.044,0
+altair_0017,line,line,Team C,,Feb,,136.0,,,1,one_path,0,0,1,0,0,0,0.999998,6,0.723,21,0,1,3,0,0,,136.12,0.048,0
+altair_0017,line,line,Team C,,Mar,,120.0,,,1,one_path,0,0,1,0,0,0,0.999998,6,0.723,21,0,1,3,0,0,,120.0,0.0,0
+altair_0017,line,line,Team C,,Apr,,120.0,,,1,one_path,0,0,1,0,0,0,0.999998,6,0.723,21,0,1,3,0,0,,120.0,0.0,0
+altair_0017,line,line,Team C,,May,,140.0,,,1,one_path,0,0,1,0,0,0,0.999998,6,0.723,21,0,1,3,0,0,,139.74,0.104,0
+altair_0017,line,line,Team C,,Jun,,152.0,,,1,one_path,0,0,1,0,0,0,0.999998,6,0.723,21,0,1,3,0,0,,152.53,0.212,0
+altair_0017,line,line,Team C,,Jul,,120.0,,,1,one_path,0,0,1,0,0,0,0.999998,6,0.723,21,0,1,3,0,0,,120.0,0.0,0
+altair_0018,bar,bar,Count,,North,,73.0,,,1,one_path,0,0,1,0,0,0,0.999995,6,0.611,1,0,1,1,1,0,0.0,72.46,0.18,0
+altair_0018,bar,bar,Count,,South,,260.0,,,1,one_path,0,0,1,0,0,0,0.999995,6,0.611,1,0,1,1,1,0,0.0,259.87,0.043,0
+altair_0018,bar,bar,Count,,East,,36.0,,,1,outside_axis;one_path,0,1,1,0,0,0,0.999995,6,0.611,1,0,1,1,1,0,0.0,35.73,0.09,0
+altair_0018,bar,bar,Count,,West,,142.0,,,1,one_path,0,0,1,0,0,0,0.999995,6,0.611,1,0,1,1,1,0,0.0,141.25,0.25,0
+altair_0018,bar,bar,Count,,Central,,82.0,,,1,one_path,0,0,1,0,0,0,0.999995,6,0.611,1,0,1,1,1,0,0.0,81.86,0.047,0
+altair_0018,bar,bar,Series 1,Series 1,Category 1,Category 1,,72.3151,,1,one_path,0,0,1,0,0,0,0.999995,6,0.611,1,0,1,1,1,0,0.0,,,0
+altair_0018,bar,bar,Series 1,Series 1,Category 2,Category 2,,260.0126,,1,one_path,0,0,1,0,0,0,0.999995,6,0.611,1,0,1,1,1,0,0.0,,,0
+altair_0018,bar,bar,Series 1,Series 1,Category 3,Category 3,,142.0069,,1,one_path,0,0,1,0,0,0,0.999995,6,0.611,1,0,1,1,1,0,0.0,,,0
+altair_0018,bar,bar,Series 1,Series 1,Category 4,Category 4,,81.7213,,1,one_path,0,0,1,0,0,0,0.999995,6,0.611,1,0,1,1,1,0,0.0,,,0
+altair_0019,line,line,Count,,Product A,,15.0,,,1,one_path,0,0,1,0,0,0,1.0,6,0.964,11,0,1,1,0,0,,15.12,0.48,0
+altair_0019,line,line,Count,,Product B,,19.0,,,1,one_path,0,0,1,0,0,0,1.0,6,0.964,11,0,1,1,0,0,,19.53,2.12,1
+altair_0019,line,line,Count,,Product C,,15.0,,,1,one_path,0,0,1,0,0,0,1.0,6,0.964,11,0,1,1,0,0,,14.99,0.04,0
+altair_0019,line,line,Count,,Product D,,14.0,,,1,one_path,0,0,1,0,0,0,1.0,6,0.964,11,0,1,1,0,0,,14.18,0.72,0
+altair_0019,line,line,Count,,Product E,,13.7,,,1,one_path,0,0,1,0,0,0,1.0,6,0.964,11,0,1,1,0,0,,13.67,0.12,0
+altair_0019,line,line,Count,,Product F,,11.0,,,1,one_path,0,0,1,0,0,0,1.0,6,0.964,11,0,1,1,0,0,,11.13,0.52,0
+altair_0019,line,line,Count,,Product G,,9.0,,,1,one_path,0,0,1,0,0,0,1.0,6,0.964,11,0,1,1,0,0,,8.9,0.4,0
+altair_0019,line,line,Count,,Product H,,8.5,,,1,one_path,0,0,1,0,0,0,1.0,6,0.964,11,0,1,1,0,0,,8.5,0.0,0
+altair_0019,line,line,Count,,Product I,,7.0,,,1,one_path,0,0,1,0,0,0,1.0,6,0.964,11,0,1,1,0,0,,7.0,0.0,0
+altair_0019,line,line,Count,,Product J,,8.0,,,1,one_path,0,0,1,0,0,0,1.0,6,0.964,11,0,1,1,0,0,,7.92,0.32,0
+altair_0019,line,line,Count,,Product K,,7.0,,,1,one_path,0,0,1,0,0,0,1.0,6,0.964,11,0,1,1,0,0,,7.0,0.0,0
+altair_0020,bar,bar,Online,Series 1,Jan,Category 1,2.36,2.3569,0.102,0,,0,0,0,0,0,0,0.999995,7,0.349,0,0,1,2,2,0,0.0,2.357,0.1,0
+altair_0020,bar,bar,Online,Series 1,Feb,Category 2,1.4,1.4006,0.019,0,,0,0,0,0,0,0,0.999995,7,0.349,0,0,1,2,2,0,0.0,1.393,0.233,0
+altair_0020,bar,bar,Online,Series 1,Mar,Category 3,2.58,2.5605,0.65,0,,0,0,0,0,0,0,0.999995,7,0.349,0,0,1,2,2,0,0.0,2.562,0.6,0
+altair_0020,bar,bar,Online,Series 1,Apr,Category 4,2.79,2.7925,0.084,0,,0,0,0,0,0,0,0.999995,7,0.349,0,0,1,2,2,0,0.0,2.785,0.167,0
+altair_0020,bar,bar,Online,Series 1,May,Category 5,1.68,1.6704,0.319,0,,0,0,0,0,0,0,0.999995,7,0.349,0,0,1,2,2,0,0.0,1.672,0.267,0
+altair_0020,bar,bar,Retail,Series 2,Jan,Category 1,2.15,2.1486,0.046,0,,0,0,0,0,0,0,0.999995,7,0.349,0,0,1,2,2,0,0.0,2.148,0.067,0
+altair_0020,bar,bar,Retail,Series 2,Feb,Category 2,1.25,1.2443,0.189,0,,0,0,0,0,0,0,0.999995,7,0.349,0,0,1,2,2,0,0.0,1.246,0.133,0
+altair_0020,bar,bar,Retail,Series 2,Mar,Category 3,0.96,0.9508,0.307,0,,0,0,0,0,0,0,0.999995,7,0.349,0,0,1,2,2,0,0.0,0.953,0.233,0
+altair_0020,bar,bar,Retail,Series 2,Apr,Category 4,0.76,0.7614,0.047,0,,0,0,0,0,0,0,0.999995,7,0.349,0,0,1,2,2,0,0.0,0.765,0.167,0
+altair_0020,bar,bar,Retail,Series 2,May,Category 5,1.01,1.0123,0.078,0,,0,0,0,0,0,0,0.999995,7,0.349,0,0,1,2,2,0,0.0,1.012,0.067,0
+altair_0021,line,line,Online,,Jan,,12.3,,,1,one_path,0,0,1,0,0,0,0.999994,5,0.991,18,0,1,2,0,0,,12.345,0.45,0
+altair_0021,line,line,Online,,Feb,,12.7,,,1,one_path,0,0,1,0,0,0,0.999994,5,0.991,18,0,1,2,0,0,,12.74,0.4,0
+altair_0021,line,line,Online,,Mar,,11.8,,,1,one_path,0,0,1,0,0,0,0.999994,5,0.991,18,0,1,2,0,0,,11.836,0.36,0
+altair_0021,line,line,Online,,Apr,,11.6,,,1,one_path,0,0,1,0,0,0,0.999994,5,0.991,18,0,1,2,0,0,,11.66,0.6,0
+altair_0021,line,line,Online,,May,,10.7,,,1,one_path,0,0,1,0,0,0,0.999994,5,0.991,18,0,1,2,0,0,,10.71,0.1,0
+altair_0021,line,line,Online,,Jun,,10.5,,,1,one_path,0,0,1,0,0,0,0.999994,5,0.991,18,0,1,2,0,0,,10.473,0.27,0
+altair_0021,line,line,Online,,Jul,,11.1,,,1,one_path,0,0,1,0,0,0,0.999994,5,0.991,18,0,1,2,0,0,,11.044,0.56,0
+altair_0021,line,line,Online,,Aug,,10.1,,,1,one_path,0,0,1,0,0,0,0.999994,5,0.991,18,0,1,2,0,0,,10.123,0.23,0
+altair_0021,line,line,Online,,Sep,,10.2,,,1,one_path,0,0,1,0,0,0,0.999994,5,0.991,18,0,1,2,0,0,,10.214,0.14,0
+altair_0021,line,line,Retail,,Jan,,8.8,,,1,one_path,0,0,1,0,0,0,0.999994,5,0.991,18,0,1,2,0,0,,8.851,0.51,0
+altair_0021,line,line,Retail,,Feb,,7.2,,,1,one_path,0,0,1,0,0,0,0.999994,5,0.991,18,0,1,2,0,0,,7.201,0.01,0
+altair_0021,line,line,Retail,,Mar,,8.1,,,1,one_path,0,0,1,0,0,0,0.999994,5,0.991,18,0,1,2,0,0,,8.124,0.24,0
+altair_0021,line,line,Retail,,Apr,,8.7,,,1,one_path,0,0,1,0,0,0,0.999994,5,0.991,18,0,1,2,0,0,,8.739,0.39,0
+altair_0021,line,line,Retail,,May,,10.1,,,1,one_path,0,0,1,0,0,0,0.999994,5,0.991,18,0,1,2,0,0,,10.085,0.15,0
+altair_0021,line,line,Retail,,Jun,,9.8,,,1,one_path,0,0,1,0,0,0,0.999994,5,0.991,18,0,1,2,0,0,,9.763,0.37,0
+altair_0021,line,line,Retail,,Jul,,9.5,,,1,one_path,0,0,1,0,0,0,0.999994,5,0.991,18,0,1,2,0,0,,9.504,0.04,0
+altair_0021,line,line,Retail,,Aug,,9.7,,,1,one_path,0,0,1,0,0,0,0.999994,5,0.991,18,0,1,2,0,0,,9.734,0.34,0
+altair_0021,line,line,Retail,,Sep,,9.2,,,1,one_path,0,0,1,0,0,0,0.999994,5,0.991,18,0,1,2,0,0,,9.262,0.62,0
+altair_0022,bar,bar,Team A,,Product A,,5.6,,,1,one_path,0,0,1,0,0,0,0.999994,5,0.964,1,0,1,3,3,0,0.0,5.58,0.08,0
+altair_0022,bar,bar,Team A,,Product B,,21.2,,,1,one_path,0,0,1,0,0,0,0.999994,5,0.964,1,0,1,3,3,0,0.0,21.18,0.08,0
+altair_0022,bar,bar,Team A,,Product C,,8.8,,,1,one_path,0,0,1,0,0,0,0.999994,5,0.964,1,0,1,3,3,0,0.0,8.79,0.04,0
+altair_0022,bar,bar,Team A,,Product D,,14.7,,,1,one_path,0,0,1,0,0,0,0.999994,5,0.964,1,0,1,3,3,0,0.0,14.7,0.0,0
+altair_0022,bar,bar,Team B,,Product A,,14.2,,,1,one_path,0,0,1,0,0,0,0.999994,5,0.964,1,0,1,3,3,0,0.0,14.22,0.08,0
+altair_0022,bar,bar,Team B,,Product B,,18.5,,,1,one_path,0,0,1,0,0,0,0.999994,5,0.964,1,0,1,3,3,0,0.0,18.44,0.24,0
+altair_0022,bar,bar,Team B,,Product C,,17.1,,,1,one_path,0,0,1,0,0,0,0.999994,5,0.964,1,0,1,3,3,0,0.0,17.1,0.0,0
+altair_0022,bar,bar,Team B,,Product D,,2.4,,,1,outside_axis;one_path,0,1,1,0,0,0,0.999994,5,0.964,1,0,1,3,3,0,0.0,2.43,0.12,0
+altair_0022,bar,bar,Team C,,Product A,,10.5,,,1,one_path,0,0,1,0,0,0,0.999994,5,0.964,1,0,1,3,3,0,0.0,10.45,0.2,0
+altair_0022,bar,bar,Team C,,Product B,,8.0,,,1,one_path,0,0,1,0,0,0,0.999994,5,0.964,1,0,1,3,3,0,0.0,8.02,0.08,0
+altair_0022,bar,bar,Team C,,Product C,,5.1,,,1,one_path,0,0,1,0,0,0,0.999994,5,0.964,1,0,1,3,3,0,0.0,5.09,0.04,0
+altair_0022,bar,bar,Team C,,Product D,,17.3,,,1,one_path,0,0,1,0,0,0,0.999994,5,0.964,1,0,1,3,3,0,0.0,17.28,0.08,0
+altair_0022,bar,bar,Series 1,Series 1,Category 1,Category 1,,5.6259,,1,one_path,0,0,1,0,0,0,0.999994,5,0.964,1,0,1,3,3,0,0.0,5.58,,0
+altair_0022,bar,bar,Series 1,Series 1,Category 2,Category 2,,21.17,,1,one_path,0,0,1,0,0,0,0.999994,5,0.964,1,0,1,3,3,0,0.0,21.18,,0
+altair_0022,bar,bar,Series 1,Series 1,Category 3,Category 3,,8.8232,,1,one_path,0,0,1,0,0,0,0.999994,5,0.964,1,0,1,3,3,0,0.0,8.79,,0
+altair_0022,bar,bar,Series 1,Series 1,Category 4,Category 4,,14.7415,,1,one_path,0,0,1,0,0,0,0.999994,5,0.964,1,0,1,3,3,0,0.0,14.7,,0
+altair_0022,bar,bar,Series 2,Series 2,Category 1,Category 1,,14.2653,,1,one_path,0,0,1,0,0,0,0.999994,5,0.964,1,0,1,3,3,0,0.0,,,0
+altair_0022,bar,bar,Series 2,Series 2,Category 2,Category 2,,18.483,,1,one_path,0,0,1,0,0,0,0.999994,5,0.964,1,0,1,3,3,0,0.0,,,0
+altair_0022,bar,bar,Series 2,Series 2,Category 3,Category 3,,17.0884,,1,one_path,0,0,1,0,0,0,0.999994,5,0.964,1,0,1,3,3,0,0.0,,,0
+altair_0022,bar,bar,Series 3,Series 3,Category 1,Category 1,,10.4218,,1,one_path,0,0,1,0,0,0,0.999994,5,0.964,1,0,1,3,3,0,0.0,10.45,,0
+altair_0022,bar,bar,Series 3,Series 3,Category 2,Category 2,,8.0068,,1,one_path,0,0,1,0,0,0,0.999994,5,0.964,1,0,1,3,3,0,0.0,8.02,,0
+altair_0022,bar,bar,Series 3,Series 3,Category 3,Category 3,,5.0817,,1,one_path,0,0,1,0,0,0,0.999994,5,0.964,1,0,1,3,3,0,0.0,5.09,,0
+altair_0022,bar,bar,Series 3,Series 3,Category 5,Category 5,,17.3265,,1,one_path,0,0,1,0,0,0,0.999994,5,0.964,1,0,1,3,3,0,0.0,17.28,,0
+altair_0023,line,line,Plan,,Jan,,442.0,,,1,one_path,0,0,1,0,0,0,0.999999,5,1.0,21,0,1,3,0,0,,442.5,0.125,0
+altair_0023,line,line,Plan,,Feb,,517.0,,,1,one_path,0,0,1,0,0,0,0.999999,5,1.0,21,0,1,3,0,0,,516.94,0.015,0
+altair_0023,line,line,Plan,,Mar,,528.0,,,1,one_path,0,0,1,0,0,0,0.999999,5,1.0,21,0,1,3,0,0,,527.86,0.035,0
+altair_0023,line,line,Plan,,Apr,,577.0,,,1,one_path,0,0,1,0,0,0,0.999999,5,1.0,21,0,1,3,0,0,,576.32,0.17,0
+altair_0023,line,line,Plan,,May,,538.0,,,1,one_path,0,0,1,0,0,0,0.999999,5,1.0,21,0,1,3,0,0,,537.63,0.093,0
+altair_0023,line,line,Plan,,Jun,,580.0,,,1,one_path,0,0,1,0,0,0,0.999999,5,1.0,21,0,1,3,0,0,,580.0,0.0,0
+altair_0023,line,line,Plan,,Jul,,510.0,,,1,one_path,0,0,1,0,0,0,0.999999,5,1.0,21,0,1,3,0,0,,510.09,0.022,0
+altair_0023,line,line,Actual,,Jan,,335.0,,,1,one_path,0,0,1,0,0,0,0.999999,5,1.0,21,0,1,3,0,0,,336.74,0.435,0
+altair_0023,line,line,Actual,,Feb,,314.0,,,1,one_path,0,0,1,0,0,0,0.999999,5,1.0,21,0,1,3,0,0,,313.38,0.155,0
+altair_0023,line,line,Actual,,Mar,,332.0,,,1,one_path,0,0,1,0,0,0,0.999999,5,1.0,21,0,1,3,0,0,,333.26,0.315,0
+altair_0023,line,line,Actual,,Apr,,342.0,,,1,one_path,0,0,1,0,0,0,0.999999,5,1.0,21,0,1,3,0,0,,343.24,0.31,0
+altair_0023,line,line,Actual,,May,,285.0,,,1,one_path,0,0,1,0,0,0,0.999999,5,1.0,21,0,1,3,0,0,,284.65,0.088,0
+altair_0023,line,line,Actual,,Jun,,232.0,,,1,one_path,0,0,1,0,0,0,0.999999,5,1.0,21,0,1,3,0,0,,232.81,0.203,0
+altair_0023,line,line,Actual,,Jul,,231.0,,,1,one_path,0,0,1,0,0,0,0.999999,5,1.0,21,0,1,3,0,0,,232.0,0.25,0
+altair_0023,line,line,Forecast,,Jan,,504.0,,,1,one_path,0,0,1,0,0,0,0.999999,5,1.0,21,0,1,3,0,0,,504.64,0.16,0
+altair_0023,line,line,Forecast,,Feb,,487.0,,,1,one_path,0,0,1,0,0,0,0.999999,5,1.0,21,0,1,3,0,0,,487.53,0.132,0
+altair_0023,line,line,Forecast,,Mar,,557.0,,,1,one_path,0,0,1,0,0,0,0.999999,5,1.0,21,0,1,3,0,0,,557.25,0.062,0
+altair_0023,line,line,Forecast,,Apr,,560.0,,,1,one_path,0,0,1,0,0,0,0.999999,5,1.0,21,0,1,3,0,0,,560.62,0.155,0
+altair_0023,line,line,Forecast,,May,,501.0,,,1,one_path,0,0,1,0,0,0,0.999999,5,1.0,21,0,1,3,0,0,,501.88,0.22,0
+altair_0023,line,line,Forecast,,Jun,,475.0,,,1,one_path,0,0,1,0,0,0,0.999999,5,1.0,21,0,1,3,0,0,,476.31,0.328,0
+altair_0023,line,line,Forecast,,Jul,,473.0,,,1,one_path,0,0,1,0,0,0,0.999999,5,1.0,21,0,1,3,0,0,,472.68,0.08,0
+altair_0024,bar,bar,Sales by quarter,,1996,,12.51,,,1,one_path,0,0,1,0,0,0,0.999998,6,1.0,1,0,1,1,1,0,0.0,12.51,0.0,0
+altair_0024,bar,bar,Sales by quarter,,1997,,10.62,,,1,one_path,0,0,1,0,0,0,0.999998,6,1.0,1,0,1,1,1,0,0.0,10.65,0.1,0
+altair_0024,bar,bar,Sales by quarter,,1998,,24.33,,,1,one_path,0,0,1,0,0,0,0.999998,6,1.0,1,0,1,1,1,0,0.0,24.29,0.133,0
+altair_0024,bar,bar,Sales by quarter,,1999,,19.41,,,1,one_path,0,0,1,0,0,0,0.999998,6,1.0,1,0,1,1,1,0,0.0,19.39,0.067,0
+altair_0024,bar,bar,Sales by quarter,,2000,,6.94,,,1,one_path,0,0,1,0,0,0,0.999998,6,1.0,1,0,1,1,1,0,0.0,6.97,0.1,0
+altair_0024,bar,bar,Sales by quarter,,2001,,18.54,,,1,one_path,0,0,1,0,0,0,0.999998,6,1.0,1,0,1,1,1,0,0.0,18.51,0.1,0
+altair_0024,bar,bar,Sales by quarter,,2002,,3.74,,,1,outside_axis;one_path,0,1,1,0,0,0,0.999998,6,1.0,1,0,1,1,1,0,0.0,3.76,0.067,0
+altair_0024,bar,bar,Sales by quarter,,2003,,19.66,,,1,one_path,0,0,1,0,0,0,0.999998,6,1.0,1,0,1,1,1,0,0.0,19.64,0.067,0
+altair_0024,bar,bar,Sales by quarter,,2004,,19.76,,,1,one_path,0,0,1,0,0,0,0.999998,6,1.0,1,0,1,1,1,0,0.0,19.79,0.1,0
+altair_0024,bar,bar,Series 1,Series 1,Category 1,Category 1,,12.4825,,1,one_path,0,0,1,0,0,0,0.999998,6,1.0,1,0,1,1,1,0,0.0,,,0
+altair_0024,bar,bar,Series 1,Series 1,Category 2,Category 2,,10.6265,,1,one_path,0,0,1,0,0,0,0.999998,6,1.0,1,0,1,1,1,0,0.0,,,0
+altair_0024,bar,bar,Series 1,Series 1,Category 3,Category 3,,24.2734,,1,one_path,0,0,1,0,0,0,0.999998,6,1.0,1,0,1,1,1,0,0.0,,,0
+altair_0024,bar,bar,Series 1,Series 1,Category 4,Category 4,,19.3605,,1,one_path,0,0,1,0,0,0,0.999998,6,1.0,1,0,1,1,1,0,0.0,,,0
+altair_0024,bar,bar,Series 1,Series 1,Category 5,Category 5,,6.9509,,1,one_path,0,0,1,0,0,0,0.999998,6,1.0,1,0,1,1,1,0,0.0,,,0
+altair_0024,bar,bar,Series 1,Series 1,Category 6,Category 6,,18.4871,,1,one_path,0,0,1,0,0,0,0.999998,6,1.0,1,0,1,1,1,0,0.0,,,0
+altair_0024,bar,bar,Series 1,Series 1,Category 7,Category 7,,19.6153,,1,one_path,0,0,1,0,0,0,0.999998,6,1.0,1,0,1,1,1,0,0.0,,,0
+altair_0024,bar,bar,Series 1,Series 1,Category 8,Category 8,,19.7608,,1,one_path,0,0,1,0,0,0,0.999998,6,1.0,1,0,1,1,1,0,0.0,,,0
+altair_0025,line,line,Share,,North,,9.9,,,1,one_path,0,0,1,0,0,0,0.999999,5,0.986,7,0,1,1,0,0,,9.849,0.51,0
+altair_0025,line,line,Share,,South,,9.9,,,1,one_path,0,0,1,0,0,0,0.999999,5,0.986,7,0,1,1,0,0,,9.859,0.41,0
+altair_0025,line,line,Share,,East,,9.8,,,1,one_path,0,0,1,0,0,0,0.999999,5,0.986,7,0,1,1,0,0,,9.791,0.09,0
+altair_0025,line,line,Share,,West,,9.4,,,1,one_path,0,0,1,0,0,0,0.999999,5,0.986,7,0,1,1,0,0,,9.377,0.23,0
+altair_0025,line,line,Share,,Central,,8.5,,,1,one_path,0,0,1,0,0,0,0.999999,5,0.986,7,0,1,1,0,0,,8.54,0.4,0
+altair_0025,line,line,Share,,Coast,,8.3,,,1,one_path,0,0,1,0,0,0,0.999999,5,0.986,7,0,1,1,0,0,,8.3,0.0,0
+altair_0025,line,line,Share,,Valley,,8.3,,,1,one_path,0,0,1,0,0,0,0.999999,5,0.986,7,0,1,1,0,0,,8.3,0.0,0
+altair_0026,bar,bar,Online,Series 1,Product A,Category 1,8.8,8.749,0.255,0,,0,0,0,0,0,0,0.999998,5,1.0,0,0,1,2,2,0,0.0,8.74,0.24,0
+altair_0026,bar,bar,Online,Series 1,Product B,Category 2,10.4,10.4459,0.23,0,,0,0,0,0,0,0,0.999998,5,1.0,0,0,1,2,2,0,0.0,10.38,0.08,0
+altair_0026,bar,bar,Online,Series 1,Product C,Category 3,10.7,10.7616,0.308,0,,0,0,0,0,0,0,0.999998,5,1.0,0,0,1,2,2,0,0.0,10.69,0.04,0
+altair_0026,bar,bar,Online,Series 1,Product D,Category 4,17.6,17.7072,0.536,0,,0,0,0,0,0,0,0.999998,5,1.0,0,0,1,2,2,0,0.0,17.62,0.08,0
+altair_0026,bar,bar,Online,Series 1,Product E,Category 5,6.6,6.6575,0.287,0,,0,0,0,0,0,0,0.999998,5,1.0,0,0,1,2,2,0,0.0,6.57,0.12,0
+altair_0026,bar,bar,Retail,Series 2,Product A,Category 1,13.9,13.8792,0.104,0,,0,0,0,0,0,0,0.999998,5,1.0,0,0,1,2,2,0,0.0,13.87,0.12,0
+altair_0026,bar,bar,Retail,Series 2,Product B,Category 2,14.0,14.0766,0.383,0,,0,0,0,0,0,0,0.999998,5,1.0,0,0,1,2,2,0,0.0,13.98,0.08,0
+altair_0026,bar,bar,Retail,Series 2,Product C,Category 3,16.3,16.2865,0.067,0,,0,0,0,0,0,0,0.999998,5,1.0,0,0,1,2,2,0,0.0,16.21,0.36,0
+altair_0026,bar,bar,Retail,Series 2,Product D,Category 4,17.6,17.7072,0.536,0,,0,0,0,0,0,0,0.999998,5,1.0,0,0,1,2,2,0,0.0,17.62,0.08,0
+altair_0026,bar,bar,Retail,Series 2,Product E,Category 5,17.1,17.1547,0.273,0,,0,0,0,0,0,0,0.999998,5,1.0,0,0,1,2,2,0,0.0,17.11,0.04,0
+altair_0027,line,line,Online,,Product A,,237.0,,,1,one_path,0,0,1,0,0,0,1.0,4,1.0,16,0,1,2,0,0,,237.63,0.157,0
+altair_0027,line,line,Online,,Product B,,175.0,,,1,one_path,0,0,1,0,0,0,1.0,4,1.0,16,0,1,2,0,0,,176.47,0.367,0
+altair_0027,line,line,Online,,Product C,,203.8,,,1,one_path,0,0,1,0,0,0,1.0,4,1.0,16,0,1,2,0,0,,203.83,0.008,0
+altair_0027,line,line,Online,,Product D,,180.0,,,1,one_path,0,0,1,0,0,0,1.0,4,1.0,16,0,1,2,0,0,,180.11,0.028,0
+altair_0027,line,line,Online,,Product E,,142.7,,,1,one_path,0,0,1,0,0,0,1.0,4,1.0,16,0,1,2,0,0,,142.78,0.02,0
+altair_0027,line,line,Online,,Product F,,198.1,,,1,one_path,0,0,1,0,0,0,1.0,4,1.0,16,0,1,2,0,0,,197.3,0.2,0
+altair_0027,line,line,Online,,Product G,,165.2,,,1,one_path,0,0,1,0,0,0,1.0,4,1.0,16,0,1,2,0,0,,165.35,0.038,0
+altair_0027,line,line,Online,,Product H,,217.2,,,1,one_path,0,0,1,0,0,0,1.0,4,1.0,16,0,1,2,0,0,,216.6,0.15,0
+altair_0027,line,line,Retail,,Product A,,319.5,,,1,one_path,0,0,1,0,0,0,1.0,4,1.0,16,0,1,2,0,0,,319.4,0.025,0
+altair_0027,line,line,Retail,,Product B,,262.1,,,1,one_path,0,0,1,0,0,0,1.0,4,1.0,16,0,1,2,0,0,,263.05,0.237,0
+altair_0027,line,line,Retail,,Product C,,304.8,,,1,one_path,0,0,1,0,0,0,1.0,4,1.0,16,0,1,2,0,0,,304.05,0.188,0
+altair_0027,line,line,Retail,,Product D,,372.2,,,1,one_path,0,0,1,0,0,0,1.0,4,1.0,16,0,1,2,0,0,,372.43,0.058,0
+altair_0027,line,line,Retail,,Product E,,332.4,,,1,one_path,0,0,1,0,0,0,1.0,4,1.0,16,0,1,2,0,0,,332.76,0.09,0
+altair_0027,line,line,Retail,,Product F,,379.3,,,1,one_path,0,0,1,0,0,0,1.0,4,1.0,16,0,1,2,0,0,,380.0,0.175,0
+altair_0027,line,line,Retail,,Product G,,314.2,,,1,one_path,0,0,1,0,0,0,1.0,4,1.0,16,0,1,2,0,0,,314.48,0.07,0
+altair_0027,line,line,Retail,,Product H,,248.2,,,1,one_path,0,0,1,0,0,0,1.0,4,1.0,16,0,1,2,0,0,,249.48,0.32,0
+altair_0028,bar,bar,Team A,Series 1,2006,Category 1,0.84,0.8365,0.352,0,,0,0,0,0,0,0,0.999996,6,0.701,0,0,1,3,3,0,0.0,0.834,0.6,0
+altair_0028,bar,bar,Team A,Series 1,2007,Category 2,0.54,0.5393,0.07,0,,0,0,0,0,0,0,0.999996,6,0.701,0,0,1,3,3,0,0.0,0.54,0.0,0
+altair_0028,bar,bar,Team A,Series 1,2008,Category 3,0.84,0.8393,0.072,0,,0,0,0,0,0,0,0.999996,6,0.701,0,0,1,3,3,0,0.0,0.837,0.3,0
+altair_0028,bar,bar,Team A,Series 1,2009,Category 4,0.34,0.337,0.301,0,,0,0,0,0,0,0,0.999996,6,0.701,0,0,1,3,3,0,0.0,0.335,0.5,0
+altair_0028,bar,bar,Team A,Series 1,2010,Category 5,0.35,0.3454,0.464,0,,0,0,0,0,0,0,0.999996,6,0.701,0,0,1,3,3,0,0.0,0.344,0.6,0
+altair_0028,bar,bar,Team A,Series 1,2011,Category 6,0.11,0.1137,0.375,0,,0,0,0,0,0,0,0.999996,6,0.701,0,0,1,3,3,0,0.0,0.112,0.2,0
+altair_0028,bar,bar,Team A,Series 1,2012,Category 7,0.12,0.1207,0.072,0,,0,0,0,0,0,0,0.999996,6,0.701,0,0,1,3,3,0,0.0,0.122,0.2,0
+altair_0028,bar,bar,Team A,Series 1,2013,Category 8,0.67,0.6691,0.094,0,,0,0,0,0,0,0,0.999996,6,0.701,0,0,1,3,3,0,0.0,0.667,0.3,0
+altair_0028,bar,bar,Team A,Series 1,2014,Category 9,0.16,0.1612,0.119,0,,0,0,0,0,0,0,0.999996,6,0.701,0,0,1,3,3,0,0.0,0.16,0.0,0
+altair_0028,bar,bar,Team B,Series 2,2006,Category 1,0.27,0.2658,0.417,0,,0,0,0,0,0,0,0.999996,6,0.701,0,0,1,3,3,0,0.0,0.267,0.3,0
+altair_0028,bar,bar,Team B,Series 2,2007,Category 2,0.9,0.8979,0.212,0,,0,0,0,0,0,0,0.999996,6,0.701,0,0,1,3,3,0,0.0,0.897,0.3,0
+altair_0028,bar,bar,Team B,Series 2,2008,Category 3,0.65,0.6425,0.746,0,,0,0,0,0,0,0,0.999996,6,0.701,0,0,1,3,3,0,0.0,0.643,0.7,0
+altair_0028,bar,bar,Team B,Series 2,2009,Category 4,0.76,0.7556,0.444,0,,0,0,0,0,0,0,0.999996,6,0.701,0,0,1,3,3,0,0.0,0.755,0.5,0
+altair_0028,bar,bar,Team B,Series 2,2010,Category 5,0.44,0.4402,0.024,0,,0,0,0,0,0,0,0.999996,6,0.701,0,0,1,3,3,0,0.0,0.439,0.1,0
+altair_0028,bar,bar,Team B,Series 2,2011,Category 6,0.9,0.8951,0.492,0,,0,0,0,0,0,0,0.999996,6,0.701,0,0,1,3,3,0,0.0,0.893,0.7,0
+altair_0028,bar,bar,Team B,Series 2,2012,Category 7,0.72,0.7221,0.208,0,,0,0,0,0,0,0,0.999996,6,0.701,0,0,1,3,3,0,0.0,0.72,0.0,0
+altair_0028,bar,bar,Team B,Series 2,2013,Category 8,0.45,0.4472,0.279,0,,0,0,0,0,0,0,0.999996,6,0.701,0,0,1,3,3,0,0.0,0.448,0.2,0
+altair_0028,bar,bar,Team B,Series 2,2014,Category 9,0.69,0.6858,0.42,0,,0,0,0,0,0,0,0.999996,6,0.701,0,0,1,3,3,0,0.0,0.684,0.6,0
+altair_0028,bar,bar,Team C,Series 3,2006,Category 1,0.46,0.457,0.302,0,,0,0,0,0,0,0,0.999996,6,0.701,0,0,1,3,3,0,0.0,0.455,0.5,0
+altair_0028,bar,bar,Team C,Series 3,2007,Category 2,0.16,0.1598,0.021,0,,0,0,0,0,0,0,0.999996,6,0.701,0,0,1,3,3,0,0.0,0.161,0.1,0
+altair_0028,bar,bar,Team C,Series 3,2008,Category 3,0.71,0.7109,0.092,0,,0,0,0,0,0,0,0.999996,6,0.701,0,0,1,3,3,0,0.0,0.708,0.2,0
+altair_0028,bar,bar,Team C,Series 3,2009,Category 4,0.66,0.6635,0.348,0,,0,0,0,0,0,0,0.999996,6,0.701,0,0,1,3,3,0,0.0,0.661,0.1,0
+altair_0028,bar,bar,Team C,Series 3,2010,Category 5,0.2,0.1947,0.533,0,,0,0,0,0,0,0,0.999996,6,0.701,0,0,1,3,3,0,0.0,0.193,0.7,0
+altair_0028,bar,bar,Team C,Series 3,2011,Category 6,0.8,0.803,0.301,0,,0,0,0,0,0,0,0.999996,6,0.701,0,0,1,3,3,0,0.0,0.802,0.2,0
+altair_0028,bar,bar,Team C,Series 3,2012,Category 7,0.66,0.6565,0.35,0,,0,0,0,0,0,0,0.999996,6,0.701,0,0,1,3,3,0,0.0,0.657,0.3,0
+altair_0028,bar,bar,Team C,Series 3,2013,Category 8,0.54,0.5365,0.349,0,,0,0,0,0,0,0,0.999996,6,0.701,0,0,1,3,3,0,0.0,0.537,0.3,0
+altair_0028,bar,bar,Team C,Series 3,2014,Category 9,0.62,0.616,0.397,0,,0,0,0,0,0,0,0.999996,6,0.701,0,0,1,3,3,0,0.0,0.614,0.6,0
+altair_0029,line,line,Online,,2003,,291.0,,,1,one_path,0,0,1,0,0,0,0.999998,5,0.679,18,0,1,3,0,0,,289.76,0.248,0
+altair_0029,line,line,Online,,2004,,289.0,,,1,one_path,0,0,1,0,0,0,0.999998,5,0.679,18,0,1,3,0,0,,287.56,0.288,0
+altair_0029,line,line,Online,,2005,,278.0,,,1,one_path,0,0,1,0,0,0,0.999998,5,0.679,18,0,1,3,0,0,,277.83,0.034,0
+altair_0029,line,line,Online,,2006,,366.0,,,1,one_path,0,0,1,0,0,0,0.999998,5,0.679,18,0,1,3,0,0,,365.94,0.012,0
+altair_0029,line,line,Online,,2007,,362.0,,,1,one_path,0,0,1,0,0,0,0.999998,5,0.679,18,0,1,3,0,0,,362.2,0.04,0
+altair_0029,line,line,Online,,2008,,446.0,,,1,one_path,0,0,1,0,0,0,0.999998,5,0.679,18,0,1,3,0,0,,446.84,0.168,0
+altair_0029,line,line,Retail,,2003,,220.0,,,1,one_path,0,0,1,0,0,0,0.999998,5,0.679,18,0,1,3,0,0,,220.11,0.022,0
+altair_0029,line,line,Retail,,2004,,195.0,,,1,one_path,0,0,1,0,0,0,0.999998,5,0.679,18,0,1,3,0,0,,194.84,0.032,0
+altair_0029,line,line,Retail,,2005,,163.0,,,1,one_path,0,0,1,0,0,0,0.999998,5,0.679,18,0,1,3,0,0,,163.91,0.182,0
+altair_0029,line,line,Retail,,2006,,264.0,,,1,one_path,0,0,1,0,0,0,0.999998,5,0.679,18,0,1,3,0,0,,263.57,0.086,0
+altair_0029,line,line,Retail,,2007,,271.0,,,1,one_path,0,0,1,0,0,0,0.999998,5,0.679,18,0,1,3,0,0,,270.53,0.094,0
+altair_0029,line,line,Retail,,2008,,303.0,,,1,one_path,0,0,1,0,0,0,0.999998,5,0.679,18,0,1,3,0,0,,303.34,0.068,0
+altair_0029,line,line,Wholesale,,2003,,295.0,,,1,one_path,0,0,1,0,0,0,0.999998,5,0.679,18,0,1,3,0,0,,292.48,0.504,0
+altair_0029,line,line,Wholesale,,2004,,367.0,,,1,one_path,0,0,1,0,0,0,0.999998,5,0.679,18,0,1,3,0,0,,366.34,0.132,0
+altair_0029,line,line,Wholesale,,2005,,368.0,,,1,one_path,0,0,1,0,0,0,0.999998,5,0.679,18,0,1,3,0,0,,367.24,0.152,0
+altair_0029,line,line,Wholesale,,2006,,380.0,,,1,one_path,0,0,1,0,0,0,0.999998,5,0.679,18,0,1,3,0,0,,379.64,0.072,0
+altair_0029,line,line,Wholesale,,2007,,310.0,,,1,one_path,0,0,1,0,0,0,0.999998,5,0.679,18,0,1,3,0,0,,309.72,0.056,0
+altair_0029,line,line,Wholesale,,2008,,275.0,,,1,one_path,0,0,1,0,0,0,0.999998,5,0.679,18,0,1,3,0,0,,274.33,0.134,0
+altair_0030,bar,bar,Sales by quarter,,Jan,,239.0,,,1,one_path,0,0,1,0,0,0,1.0,5,1.0,1,0,1,1,1,0,0.0,236.54,0.492,0
+altair_0030,bar,bar,Sales by quarter,,Feb,,419.0,,,1,one_path,0,0,1,0,0,0,1.0,5,1.0,1,0,1,1,1,0,0.0,417.28,0.344,0
+altair_0030,bar,bar,Sales by quarter,,Mar,,130.0,,,1,one_path,0,0,1,0,0,0,1.0,5,1.0,1,0,1,1,1,0,0.0,127.97,0.406,0
+altair_0030,bar,bar,Sales by quarter,,Apr,,224.0,,,1,one_path,0,0,1,0,0,0,1.0,5,1.0,1,0,1,1,1,0,0.0,222.41,0.318,0
+altair_0030,bar,bar,Sales by quarter,,May,,420.0,,,1,one_path,0,0,1,0,0,0,1.0,5,1.0,1,0,1,1,1,0,0.0,419.26,0.148,0
+altair_0030,bar,bar,Sales by quarter,,Jun,,121.0,,,1,one_path,0,0,1,0,0,0,1.0,5,1.0,1,0,1,1,1,0,0.0,117.9,0.62,0
+altair_0030,bar,bar,Sales by quarter,,Jul,,180.0,,,1,one_path,0,0,1,0,0,0,1.0,5,1.0,1,0,1,1,1,0,0.0,178.28,0.344,0
+altair_0030,bar,bar,Sales by quarter,,Aug,,152.0,,,1,one_path,0,0,1,0,0,0,1.0,5,1.0,1,0,1,1,1,0,0.0,150.29,0.342,0
+altair_0030,bar,bar,Sales by quarter,,Sep,,50.0,,,1,outside_axis;one_path,0,1,1,0,0,0,1.0,5,1.0,1,0,1,1,1,0,0.0,48.34,0.332,0
+altair_0030,bar,bar,Series 1,Series 1,Category 1,Category 1,,237.5,,1,one_path,0,0,1,0,0,0,1.0,5,1.0,1,0,1,1,1,0,0.0,,,0
+altair_0030,bar,bar,Series 1,Series 1,Category 2,Category 2,,418.2692,,1,one_path,0,0,1,0,0,0,1.0,5,1.0,1,0,1,1,1,0,0.0,,,0
+altair_0030,bar,bar,Series 1,Series 1,Category 3,Category 3,,129.8077,,1,one_path,0,0,1,0,0,0,1.0,5,1.0,1,0,1,1,1,0,0.0,,,0
+altair_0030,bar,bar,Series 1,Series 1,Category 4,Category 4,,223.0769,,1,one_path,0,0,1,0,0,0,1.0,5,1.0,1,0,1,1,1,0,0.0,,,0
+altair_0030,bar,bar,Series 1,Series 1,Category 5,Category 5,,420.1923,,1,one_path,0,0,1,0,0,0,1.0,5,1.0,1,0,1,1,1,0,0.0,,,0
+altair_0030,bar,bar,Series 1,Series 1,Category 6,Category 6,,120.1923,,1,one_path,0,0,1,0,0,0,1.0,5,1.0,1,0,1,1,1,0,0.0,,,0
+altair_0030,bar,bar,Series 1,Series 1,Category 7,Category 7,,178.8462,,1,one_path,0,0,1,0,0,0,1.0,5,1.0,1,0,1,1,1,0,0.0,,,0
+altair_0030,bar,bar,Series 1,Series 1,Category 8,Category 8,,152.8846,,1,one_path,0,0,1,0,0,0,1.0,5,1.0,1,0,1,1,1,0,0.0,,,0
+altair_0031,line,line,Sales by quarter,,2003,,23.0,,,1,one_path,0,0,1,0,0,0,0.999999,4,0.952,9,0,1,1,0,0,,23.14,0.35,0
+altair_0031,line,line,Sales by quarter,,2004,,18.0,,,1,one_path,0,0,1,0,0,0,0.999999,4,0.952,9,0,1,1,0,0,,18.64,1.6,0
+altair_0031,line,line,Sales by quarter,,2005,,24.0,,,1,one_path,0,0,1,0,0,0,0.999999,4,0.952,9,0,1,1,0,0,,23.87,0.325,0
+altair_0031,line,line,Sales by quarter,,2006,,28.0,,,1,one_path,0,0,1,0,0,0,0.999999,4,0.952,9,0,1,1,0,0,,28.2,0.5,0
+altair_0031,line,line,Sales by quarter,,2007,,26.0,,,1,one_path,0,0,1,0,0,0,0.999999,4,0.952,9,0,1,1,0,0,,26.38,0.95,0
+altair_0031,line,line,Sales by quarter,,2008,,32.0,,,1,one_path,0,0,1,0,0,0,0.999999,4,0.952,9,0,1,1,0,0,,32.51,1.275,0
+altair_0031,line,line,Sales by quarter,,2009,,32.0,,,1,one_path,0,0,1,0,0,0,0.999999,4,0.952,9,0,1,1,0,0,,32.16,0.4,0
+altair_0031,line,line,Sales by quarter,,2010,,31.0,,,1,one_path,0,0,1,0,0,0,0.999999,4,0.952,9,0,1,1,0,0,,31.51,1.275,0
+altair_0031,line,line,Sales by quarter,,2011,,30.0,,,1,one_path,0,0,1,0,0,0,0.999999,4,0.952,9,0,1,1,0,0,,30.29,0.725,0
+altair_0032,bar,bar,Plan,Series 1,2009,Category 1,1.62,1.6179,0.07,0,,0,0,0,0,0,0,0.999998,7,0.605,0,0,1,2,2,0,0.0,1.611,0.3,0
+altair_0032,bar,bar,Plan,Series 1,2010,Category 2,2.81,2.8043,0.191,0,,0,0,0,0,0,0,0.999998,7,0.605,0,0,1,2,2,0,0.0,2.798,0.4,0
+altair_0032,bar,bar,Plan,Series 1,2011,Category 3,0.34,0.337,0.101,0,,0,0,0,0,0,0,0.999998,7,0.605,0,0,1,2,2,0,0.0,0.329,0.367,0
+altair_0032,bar,bar,Plan,Series 1,2012,Category 4,1.44,1.4374,0.088,0,,0,0,0,0,0,0,0.999998,7,0.605,0,0,1,2,2,0,0.0,1.43,0.333,0
+altair_0032,bar,bar,Plan,Series 1,2013,Category 5,1.44,1.4245,0.518,0,,0,0,0,0,0,0,0.999998,7,0.605,0,0,1,2,2,0,0.0,1.425,0.5,0
+altair_0032,bar,bar,Actual,Series 2,2009,Category 1,1.05,1.0462,0.126,0,,0,0,0,0,0,0,0.999998,7,0.605,0,0,1,2,2,0,0.0,1.046,0.133,0
+altair_0032,bar,bar,Actual,Series 2,2010,Category 2,1.39,1.3815,0.284,0,,0,0,0,0,0,0,0.999998,7,0.605,0,0,1,2,2,0,0.0,1.381,0.3,0
+altair_0032,bar,bar,Actual,Series 2,2011,Category 3,1.98,1.9704,0.321,0,,0,0,0,0,0,0,0.999998,7,0.605,0,0,1,2,2,0,0.0,1.965,0.5,0
+altair_0032,bar,bar,Actual,Series 2,2012,Category 4,0.83,0.827,0.1,0,,0,0,0,0,0,0,0.999998,7,0.605,0,0,1,2,2,0,0.0,0.825,0.167,0
+altair_0032,bar,bar,Actual,Series 2,2013,Category 5,2.58,2.5764,0.118,0,,0,0,0,0,0,0,0.999998,7,0.605,0,0,1,2,2,0,0.0,2.576,0.133,0
+altair_0033,line,line,Team A,,Product A,,0.75,,,1,one_path,0,0,1,0,0,0,0.999998,6,0.879,22,0,1,2,0,0,,0.746,0.4,0
+altair_0033,line,line,Team A,,Product B,,0.8,,,1,one_path,0,0,1,0,0,0,0.999998,6,0.879,22,0,1,2,0,0,,0.799,0.1,0
+altair_0033,line,line,Team A,,Product C,,0.63,,,1,one_path,0,0,1,0,0,0,0.999998,6,0.879,22,0,1,2,0,0,,0.629,0.1,0
+altair_0033,line,line,Team A,,Product D,,0.64,,,1,one_path,0,0,1,0,0,0,0.999998,6,0.879,22,0,1,2,0,0,,0.64,0.0,0
+altair_0033,line,line,Team A,,Product E,,0.55,,,1,one_path,0,0,1,0,0,0,0.999998,6,0.879,22,0,1,2,0,0,,0.551,0.1,0
+altair_0033,line,line,Team A,,Product F,,0.51,,,1,one_path,0,0,1,0,0,0,0.999998,6,0.879,22,0,1,2,0,0,,0.506,0.4,0
+altair_0033,line,line,Team A,,Product G,,0.65,,,1,one_path,0,0,1,0,0,0,0.999998,6,0.879,22,0,1,2,0,0,,0.651,0.1,0
+altair_0033,line,line,Team A,,Product H,,0.73,,,1,one_path,0,0,1,0,0,0,0.999998,6,0.879,22,0,1,2,0,0,,0.722,0.8,0
+altair_0033,line,line,Team A,,Product I,,0.88,,,1,one_path,0,0,1,0,0,0,0.999998,6,0.879,22,0,1,2,0,0,,0.875,0.5,0
+altair_0033,line,line,Team A,,Product J,,0.86,,,1,one_path,0,0,1,0,0,0,0.999998,6,0.879,22,0,1,2,0,0,,0.856,0.4,0
+altair_0033,line,line,Team A,,Product K,,0.74,,,1,one_path,0,0,1,0,0,0,0.999998,6,0.879,22,0,1,2,0,0,,0.739,0.1,0
+altair_0033,line,line,Team B,,Product A,,0.57,,,1,one_path,0,0,1,0,0,0,0.999998,6,0.879,22,0,1,2,0,0,,0.57,0.0,0
+altair_0033,line,line,Team B,,Product B,,0.78,,,1,one_path,0,0,1,0,0,0,0.999998,6,0.879,22,0,1,2,0,0,,0.768,1.2,0
+altair_0033,line,line,Team B,,Product C,,0.83,,,1,one_path,0,0,1,0,0,0,0.999998,6,0.879,22,0,1,2,0,0,,0.831,0.1,0
+altair_0033,line,line,Team B,,Product D,,0.91,,,1,one_path,0,0,1,0,0,0,0.999998,6,0.879,22,0,1,2,0,0,,0.91,0.0,0
+altair_0033,line,line,Team B,,Product E,,0.78,,,1,one_path,0,0,1,0,0,0,0.999998,6,0.879,22,0,1,2,0,0,,0.783,0.3,0
+altair_0033,line,line,Team B,,Product F,,0.95,,,1,one_path,0,0,1,0,0,0,0.999998,6,0.879,22,0,1,2,0,0,,0.95,0.0,0
+altair_0033,line,line,Team B,,Product G,,0.95,,,1,one_path,0,0,1,0,0,0,0.999998,6,0.879,22,0,1,2,0,0,,0.95,0.0,0
+altair_0033,line,line,Team B,,Product H,,0.95,,,1,one_path,0,0,1,0,0,0,0.999998,6,0.879,22,0,1,2,0,0,,0.948,0.2,0
+altair_0033,line,line,Team B,,Product I,,0.95,,,1,one_path,0,0,1,0,0,0,0.999998,6,0.879,22,0,1,2,0,0,,0.95,0.0,0
+altair_0033,line,line,Team B,,Product J,,0.95,,,1,one_path,0,0,1,0,0,0,0.999998,6,0.879,22,0,1,2,0,0,,0.95,0.0,0
+altair_0033,line,line,Team B,,Product K,,0.92,,,1,one_path,0,0,1,0,0,0,0.999998,6,0.879,22,0,1,2,0,0,,0.925,0.5,0
+altair_0034,bar,bar,Online,,North,,3.03,,,1,one_path,0,0,1,0,0,0,1.0,3,0.528,8,0,1,3,3,0,0.0,3.03,0.0,0
+altair_0034,bar,bar,Online,,South,,1.52,,,1,outside_axis;one_path,0,1,1,0,0,0,1.0,3,0.528,8,0,1,3,3,0,0.0,1.51,0.25,0
+altair_0034,bar,bar,Online,,East,,0.68,,,1,outside_axis;one_path,0,1,1,0,0,0,1.0,3,0.528,8,0,1,3,3,0,0.0,0.68,0.0,0
+altair_0034,bar,bar,Online,,West,,3.39,,,1,one_path,0,0,1,0,0,0,1.0,3,0.528,8,0,1,3,3,0,0.0,3.39,0.0,0
+altair_0034,bar,bar,Online,,Central,,0.41,,,1,outside_axis;one_path,0,1,1,0,0,0,1.0,3,0.528,8,0,1,3,3,0,0.0,0.41,0.0,0
+altair_0034,bar,bar,Online,,Coast,,2.81,,,1,one_path,0,0,1,0,0,0,1.0,3,0.528,8,0,1,3,3,0,0.0,2.81,0.0,0
+altair_0034,bar,bar,Retail,,North,,3.55,,,1,one_path,0,0,1,0,0,0,1.0,3,0.528,8,0,1,3,3,0,0.0,3.55,0.0,0
+altair_0034,bar,bar,Retail,,South,,1.62,,,1,outside_axis;one_path,0,1,1,0,0,0,1.0,3,0.528,8,0,1,3,3,0,0.0,1.61,0.25,0
+altair_0034,bar,bar,Retail,,East,,2.35,,,1,one_path,0,0,1,0,0,0,1.0,3,0.528,8,0,1,3,3,0,0.0,2.36,0.25,0
+altair_0034,bar,bar,Retail,,West,,0.5,,,1,outside_axis;one_path,0,1,1,0,0,0,1.0,3,0.528,8,0,1,3,3,0,0.0,0.5,0.0,0
+altair_0034,bar,bar,Retail,,Central,,1.96,,,1,outside_axis;one_path,0,1,1,0,0,0,1.0,3,0.528,8,0,1,3,3,0,0.0,1.95,0.25,0
+altair_0034,bar,bar,Retail,,Coast,,2.47,,,1,one_path,0,0,1,0,0,0,1.0,3,0.528,8,0,1,3,3,0,0.0,2.46,0.25,0
+altair_0034,bar,bar,Wholesale,,North,,3.71,,,1,one_path,0,0,1,0,0,0,1.0,3,0.528,8,0,1,3,3,0,0.0,3.71,0.0,0
+altair_0034,bar,bar,Wholesale,,South,,3.68,,,1,one_path,0,0,1,0,0,0,1.0,3,0.528,8,0,1,3,3,0,0.0,3.68,0.0,0
+altair_0034,bar,bar,Wholesale,,East,,2.19,,,1,one_path,0,0,1,0,0,0,1.0,3,0.528,8,0,1,3,3,0,0.0,2.18,0.25,0
+altair_0034,bar,bar,Wholesale,,West,,0.96,,,1,outside_axis;one_path,0,1,1,0,0,0,1.0,3,0.528,8,0,1,3,3,0,0.0,0.95,0.25,0
+altair_0034,bar,bar,Wholesale,,Central,,0.93,,,1,outside_axis;one_path,0,1,1,0,0,0,1.0,3,0.528,8,0,1,3,3,0,0.0,0.92,0.25,0
+altair_0034,bar,bar,Wholesale,,Coast,,2.29,,,1,one_path,0,0,1,0,0,0,1.0,3,0.528,8,0,1,3,3,0,0.0,2.28,0.25,0
+altair_0034,bar,bar,Series 1,Series 1,Category 1,Category 1,,3.0402,,1,one_path,0,0,1,0,0,0,1.0,3,0.528,8,0,1,3,3,0,0.0,,,0
+altair_0034,bar,bar,Series 1,Series 1,Category 4,Category 4,,3.3997,,1,one_path,0,0,1,0,0,0,1.0,3,0.528,8,0,1,3,3,0,0.0,,,0
+altair_0034,bar,bar,Series 1,Series 1,Category 5,Category 5,,2.8195,,1,one_path,0,0,1,0,0,0,1.0,3,0.528,8,0,1,3,3,0,0.0,,,0
+altair_0034,bar,bar,Series 2,Series 2,Category 1,Category 1,,3.5509,,1,one_path,0,0,1,0,0,0,1.0,3,0.528,8,0,1,3,3,0,0.0,,,0
+altair_0034,bar,bar,Series 2,Series 2,Category 3,Category 3,,2.3619,,1,one_path,0,0,1,0,0,0,1.0,3,0.528,8,0,1,3,3,0,0.0,,,0
+altair_0034,bar,bar,Series 2,Series 2,Category 5,Category 5,,2.4682,,1,one_path,0,0,1,0,0,0,1.0,3,0.528,8,0,1,3,3,0,0.0,,,0
+altair_0034,bar,bar,Series 3,Series 3,Category 1,Category 1,,3.7184,,1,one_path,0,0,1,0,0,0,1.0,3,0.528,8,0,1,3,3,0,0.0,,,0
+altair_0034,bar,bar,Series 3,Series 3,Category 2,Category 2,,3.6816,,1,one_path,0,0,1,0,0,0,1.0,3,0.528,8,0,1,3,3,0,0.0,,,0
+altair_0034,bar,bar,Series 3,Series 3,Category 3,Category 3,,2.1822,,1,one_path,0,0,1,0,0,0,1.0,3,0.528,8,0,1,3,3,0,0.0,,,0
+altair_0034,bar,bar,Series 3,Series 3,Category 5,Category 5,,2.2884,,1,one_path,0,0,1,0,0,0,1.0,3,0.528,8,0,1,3,3,0,0.0,,,0
+altair_0035,line,line,Online,,Product A,,356.0,,,1,one_path,0,0,1,0,0,0,0.999999,4,1.0,27,0,1,3,0,0,,357.89,0.472,0
+altair_0035,line,line,Online,,Product B,,369.0,,,1,one_path,0,0,1,0,0,0,0.999999,4,1.0,27,0,1,3,0,0,,368.44,0.14,0
+altair_0035,line,line,Online,,Product C,,321.0,,,1,one_path,0,0,1,0,0,0,0.999999,4,1.0,27,0,1,3,0,0,,320.8,0.05,0
+altair_0035,line,line,Online,,Product D,,313.0,,,1,one_path,0,0,1,0,0,0,0.999999,4,1.0,27,0,1,3,0,0,,313.4,0.1,0
+altair_0035,line,line,Online,,Product E,,242.0,,,1,one_path,0,0,1,0,0,0,0.999999,4,1.0,27,0,1,3,0,0,,242.97,0.242,0
+altair_0035,line,line,Online,,Product F,,257.0,,,1,one_path,0,0,1,0,0,0,0.999999,4,1.0,27,0,1,3,0,0,,256.64,0.09,0
+altair_0035,line,line,Online,,Product G,,335.0,,,1,one_path,0,0,1,0,0,0,0.999999,4,1.0,27,0,1,3,0,0,,334.79,0.052,0
+altair_0035,line,line,Online,,Product H,,355.0,,,1,one_path,0,0,1,0,0,0,0.999999,4,1.0,27,0,1,3,0,0,,354.27,0.183,0
+altair_0035,line,line,Online,,Product I,,381.0,,,1,one_path,0,0,1,0,0,0,0.999999,4,1.0,27,0,1,3,0,0,,380.0,0.25,0
+altair_0035,line,line,Retail,,Product A,,232.0,,,1,one_path,0,0,1,0,0,0,0.999999,4,1.0,27,0,1,3,0,0,,232.36,0.09,0
+altair_0035,line,line,Retail,,Product B,,167.0,,,1,one_path,0,0,1,0,0,0,0.999999,4,1.0,27,0,1,3,0,0,,165.42,0.395,0
+altair_0035,line,line,Retail,,Product C,,238.0,,,1,one_path,0,0,1,0,0,0,0.999999,4,1.0,27,0,1,3,0,0,,237.74,0.065,0
+altair_0035,line,line,Retail,,Product D,,172.0,,,1,one_path,0,0,1,0,0,0,0.999999,4,1.0,27,0,1,3,0,0,,171.74,0.065,0
+altair_0035,line,line,Retail,,Product E,,212.0,,,1,one_path,0,0,1,0,0,0,0.999999,4,1.0,27,0,1,3,0,0,,211.44,0.14,0
+altair_0035,line,line,Retail,,Product F,,165.0,,,1,one_path,0,0,1,0,0,0,0.999999,4,1.0,27,0,1,3,0,0,,165.47,0.117,0
+altair_0035,line,line,Retail,,Product G,,183.0,,,1,one_path,0,0,1,0,0,0,0.999999,4,1.0,27,0,1,3,0,0,,181.73,0.318,0
+altair_0035,line,line,Retail,,Product H,,239.0,,,1,one_path,0,0,1,0,0,0,0.999999,4,1.0,27,0,1,3,0,0,,239.92,0.23,0
+altair_0035,line,line,Retail,,Product I,,275.0,,,1,one_path,0,0,1,0,0,0,0.999999,4,1.0,27,0,1,3,0,0,,274.6,0.1,0
+altair_0035,line,line,Wholesale,,Product A,,145.0,,,1,one_path,0,0,1,0,0,0,0.999999,4,1.0,27,0,1,3,0,0,,144.97,0.008,0
+altair_0035,line,line,Wholesale,,Product B,,163.0,,,1,one_path,0,0,1,0,0,0,0.999999,4,1.0,27,0,1,3,0,0,,163.45,0.112,0
+altair_0035,line,line,Wholesale,,Product C,,93.0,,,1,outside_axis;one_path,0,1,1,0,0,0,0.999999,4,1.0,27,0,1,3,0,0,,92.66,0.085,0
+altair_0035,line,line,Wholesale,,Product D,,93.0,,,1,outside_axis;one_path,0,1,1,0,0,0,0.999999,4,1.0,27,0,1,3,0,0,,92.05,0.238,0
+altair_0035,line,line,Wholesale,,Product E,,88.0,,,1,outside_axis;one_path,0,1,1,0,0,0,0.999999,4,1.0,27,0,1,3,0,0,,86.93,0.267,0
+altair_0035,line,line,Wholesale,,Product F,,39.0,,,1,outside_axis;one_path,0,1,1,0,0,0,0.999999,4,1.0,27,0,1,3,0,0,,39.52,0.13,0
+altair_0035,line,line,Wholesale,,Product G,,32.0,,,1,outside_axis;one_path,0,1,1,0,0,0,0.999999,4,1.0,27,0,1,3,0,0,,32.0,0.0,0
+altair_0035,line,line,Wholesale,,Product H,,32.0,,,1,outside_axis;one_path,0,1,1,0,0,0,0.999999,4,1.0,27,0,1,3,0,0,,32.0,0.0,0
+altair_0035,line,line,Wholesale,,Product I,,32.0,,,1,outside_axis;one_path,0,1,1,0,0,0,0.999999,4,1.0,27,0,1,3,0,0,,32.0,0.0,0
+altair_0036,bar,bar,Count,,1995,,26.0,,,1,one_path,0,0,1,0,0,0,0.999988,6,0.769,2,0,1,1,1,0,0.0,25.5,0.417,0
+altair_0036,bar,bar,Count,,1996,,13.0,,,1,outside_axis;one_path,0,1,1,0,0,0,0.999988,6,0.769,2,0,1,1,1,0,0.0,13.18,0.15,0
+altair_0036,bar,bar,Count,,1997,,92.0,,,1,one_path,0,0,1,0,0,0,0.999988,6,0.769,2,0,1,1,1,0,0.0,92.5,0.417,0
+altair_0036,bar,bar,Count,,1998,,69.0,,,1,one_path,0,0,1,0,0,0,0.999988,6,0.769,2,0,1,1,1,0,0.0,68.51,0.408,0
+altair_0036,bar,bar,Count,,1999,,100.0,,,1,one_path,0,0,1,0,0,0,0.999988,6,0.769,2,0,1,1,1,0,0.0,99.36,0.533,0
+altair_0036,bar,bar,Count,,2000,,107.0,,,1,one_path,0,0,1,0,0,0,0.999988,6,0.769,2,0,1,1,1,0,0.0,106.96,0.033,0
+altair_0036,bar,bar,Count,,2001,,18.0,,,1,one_path,0,0,1,0,0,0,0.999988,6,0.769,2,0,1,1,1,0,0.0,18.28,0.233,0
+altair_0036,bar,bar,Count,,2002,,114.0,,,1,one_path,0,0,1,0,0,0,0.999988,6,0.769,2,0,1,1,1,0,0.0,113.54,0.383,0
+altair_0036,bar,bar,Series 1,Series 1,Category 1,Category 1,,25.6241,,1,one_path,0,0,1,0,0,0,0.999988,6,0.769,2,0,1,1,1,0,0.0,,,0
+altair_0036,bar,bar,Series 1,Series 1,Category 2,Category 2,,92.6677,,1,one_path,0,0,1,0,0,0,0.999988,6,0.769,2,0,1,1,1,0,0.0,,,0
+altair_0036,bar,bar,Series 1,Series 1,Category 3,Category 3,,68.6139,,1,one_path,0,0,1,0,0,0,0.999988,6,0.769,2,0,1,1,1,0,0.0,,,0
+altair_0036,bar,bar,Series 1,Series 1,Category 4,Category 4,,99.5768,,1,one_path,0,0,1,0,0,0,0.999988,6,0.769,2,0,1,1,1,0,0.0,,,0
+altair_0036,bar,bar,Series 1,Series 1,Category 5,Category 5,,106.9977,,1,one_path,0,0,1,0,0,0,0.999988,6,0.769,2,0,1,1,1,0,0.0,,,0
+altair_0036,bar,bar,Series 1,Series 1,Category 6,Category 6,,113.5229,,1,one_path,0,0,1,0,0,0,0.999988,6,0.769,2,0,1,1,1,0,0.0,,,0
+altair_0037,line,line,Share,,Product A,,7.6,,,1,one_path,0,0,1,0,0,0,0.999998,7,0.623,10,0,1,1,0,0,,7.616,0.107,0
+altair_0037,line,line,Share,,Product B,,5.4,,,1,one_path,0,0,1,0,0,0,0.999998,7,0.623,10,0,1,1,0,0,,5.389,0.073,0
+altair_0037,line,line,Share,,Product C,,3.5,,,1,one_path,0,0,1,0,0,0,0.999998,7,0.623,10,0,1,1,0,0,,3.487,0.087,0
+altair_0037,line,line,Share,,Product D,,4.9,,,1,one_path,0,0,1,0,0,0,0.999998,7,0.623,10,0,1,1,0,0,,4.989,0.593,0
+altair_0037,line,line,Share,,Product E,,7.4,,,1,one_path,0,0,1,0,0,0,0.999998,7,0.623,10,0,1,1,0,0,,7.415,0.1,0
+altair_0037,line,line,Share,,Product F,,5.1,,,1,one_path,0,0,1,0,0,0,0.999998,7,0.623,10,0,1,1,0,0,,5.131,0.207,0
+altair_0037,line,line,Share,,Product G,,5.0,,,1,one_path,0,0,1,0,0,0,0.999998,7,0.623,10,0,1,1,0,0,,5.059,0.393,0
+altair_0037,line,line,Share,,Product H,,6.2,,,1,one_path,0,0,1,0,0,0,0.999998,7,0.623,10,0,1,1,0,0,,6.265,0.433,0
+altair_0037,line,line,Share,,Product I,,8.6,,,1,one_path,0,0,1,0,0,0,0.999998,7,0.623,10,0,1,1,0,0,,8.622,0.147,0
+altair_0037,line,line,Share,,Product J,,9.1,,,1,one_path,0,0,1,0,0,0,0.999998,7,0.623,10,0,1,1,0,0,,9.127,0.18,0
+altair_0038,bar,bar,Plan,,Product A,Category 1,2.3,,,1,outside_axis;one_path,0,1,1,0,0,0,0.999983,4,1.0,3,0,1,2,2,0,0.0,2.27,0.15,0
+altair_0038,bar,bar,Plan,Series 1,Product B,Category 2,7.7,7.7115,0.077,0,,0,0,0,0,0,0,0.999983,4,1.0,3,0,1,2,2,0,0.0,7.63,0.35,0
+altair_0038,bar,bar,Plan,,Product C,Category 3,3.7,,,1,outside_axis;one_path,0,1,1,0,0,0,0.999983,4,1.0,3,0,1,2,2,0,0.0,3.67,0.15,0
+altair_0038,bar,bar,Plan,Series 1,Product D,Category 4,18.0,17.9933,0.045,0,,0,0,0,0,0,0,0.999983,4,1.0,3,0,1,2,2,0,0.0,17.93,0.35,0
+altair_0038,bar,bar,Plan,,Product E,Category 5,3.2,,,1,outside_axis;one_path,0,1,1,0,0,0,0.999983,4,1.0,3,0,1,2,2,0,0.0,3.19,0.05,0
+altair_0038,bar,bar,Plan,Series 1,Product F,Category 6,12.1,12.1061,0.041,0,,0,0,0,0,0,0,0.999983,4,1.0,3,0,1,2,2,0,0.0,12.06,0.2,0
+altair_0038,bar,bar,Plan,Series 1,Product G,Category 7,16.0,16.0447,0.298,0,,0,0,0,0,0,0,0.999983,4,1.0,3,0,1,2,2,0,0.0,16.02,0.1,0
+altair_0038,bar,bar,Actual,Series 2,Product A,Category 1,11.8,11.8574,0.382,0,,0,0,0,0,0,0,0.999983,4,1.0,3,0,1,2,2,0,0.0,11.81,0.05,0
+altair_0038,bar,bar,Actual,Series 2,Product B,Category 2,9.4,9.4528,0.352,0,,0,0,0,0,0,0,0.999983,4,1.0,3,0,1,2,2,0,0.0,9.35,0.25,0
+altair_0038,bar,bar,Actual,Series 2,Product C,Category 3,12.7,12.728,0.187,0,,0,0,0,0,0,0,0.999983,4,1.0,3,0,1,2,2,0,0.0,12.7,0.0,0
+altair_0038,bar,bar,Actual,Series 2,Product D,Category 4,10.1,10.1161,0.107,0,,0,0,0,0,0,0,0.999983,4,1.0,3,0,1,2,2,0,0.0,10.04,0.3,0
+altair_0038,bar,bar,Actual,Series 2,Product E,Category 5,12.6,12.5622,0.252,0,,0,0,0,0,0,0,0.999983,4,1.0,3,0,1,2,2,0,0.0,12.55,0.25,0
+altair_0038,bar,bar,Actual,Series 2,Product F,Category 6,14.1,14.0962,0.026,0,,0,0,0,0,0,0,0.999983,4,1.0,3,0,1,2,2,0,0.0,14.0,0.5,0
+altair_0038,bar,bar,Actual,Series 2,Product G,Category 7,13.6,13.5987,0.009,0,,0,0,0,0,0,0,0.999983,4,1.0,3,0,1,2,2,0,0.0,13.55,0.25,0
+altair_0039,line,line,Team A,,Jan,,5.11,,,1,one_path,0,0,1,0,0,0,0.999992,5,0.825,24,0,1,2,0,0,,5.16,0.625,0
+altair_0039,line,line,Team A,,Feb,,6.04,,,1,one_path,0,0,1,0,0,0,0.999992,5,0.825,24,0,1,2,0,0,,6.04,0.0,0
+altair_0039,line,line,Team A,,Mar,,5.01,,,1,one_path,0,0,1,0,0,0,0.999992,5,0.825,24,0,1,2,0,0,,5.04,0.375,0
+altair_0039,line,line,Team A,,Apr,,4.64,,,1,one_path,0,0,1,0,0,0,0.999992,5,0.825,24,0,1,2,0,0,,4.64,0.0,0
+altair_0039,line,line,Team A,,May,,4.64,,,1,one_path,0,0,1,0,0,0,0.999992,5,0.825,24,0,1,2,0,0,,4.64,0.0,0
+altair_0039,line,line,Team A,,Jun,,4.9,,,1,one_path,0,0,1,0,0,0,0.999992,5,0.825,24,0,1,2,0,0,,4.96,0.75,0
+altair_0039,line,line,Team A,,Jul,,6.27,,,1,one_path,0,0,1,0,0,0,0.999992,5,0.825,24,0,1,2,0,0,,6.24,0.375,0
+altair_0039,line,line,Team A,,Aug,,4.94,,,1,one_path,0,0,1,0,0,0,0.999992,5,0.825,24,0,1,2,0,0,,5.02,1.0,0
+altair_0039,line,line,Team A,,Sep,,4.63,,,1,one_path,0,0,1,0,0,0,0.999992,5,0.825,24,0,1,2,0,0,,4.64,0.125,0
+altair_0039,line,line,Team A,,Oct,,4.63,,,1,one_path,0,0,1,0,0,0,0.999992,5,0.825,24,0,1,2,0,0,,4.64,0.125,0
+altair_0039,line,line,Team A,,Nov,,4.88,,,1,one_path,0,0,1,0,0,0,0.999992,5,0.825,24,0,1,2,0,0,,4.91,0.375,0
+altair_0039,line,line,Team A,,Dec,,4.63,,,1,one_path,0,0,1,0,0,0,0.999992,5,0.825,24,0,1,2,0,0,,4.64,0.125,0
+altair_0039,line,line,Team B,,Jan,,7.61,,,1,one_path,0,0,1,0,0,0,0.999992,5,0.825,24,0,1,2,0,0,,7.63,0.25,0
+altair_0039,line,line,Team B,,Feb,,8.86,,,1,one_path,0,0,1,0,0,0,0.999992,5,0.825,24,0,1,2,0,0,,8.89,0.375,0
+altair_0039,line,line,Team B,,Mar,,9.21,,,1,one_path,0,0,1,0,0,0,0.999992,5,0.825,24,0,1,2,0,0,,9.26,0.625,0
+altair_0039,line,line,Team B,,Apr,,10.21,,,1,one_path,0,0,1,0,0,0,0.999992,5,0.825,24,0,1,2,0,0,,10.19,0.25,0
+altair_0039,line,line,Team B,,May,,10.54,,,1,one_path,0,0,1,0,0,0,0.999992,5,0.825,24,0,1,2,0,0,,10.54,0.0,0
+altair_0039,line,line,Team B,,Jun,,9.02,,,1,one_path,0,0,1,0,0,0,0.999992,5,0.825,24,0,1,2,0,0,,9.02,0.0,0
+altair_0039,line,line,Team B,,Jul,,7.94,,,1,one_path,0,0,1,0,0,0,0.999992,5,0.825,24,0,1,2,0,0,,7.95,0.125,0
+altair_0039,line,line,Team B,,Aug,,9.1,,,1,one_path,0,0,1,0,0,0,0.999992,5,0.825,24,0,1,2,0,0,,9.11,0.125,0
+altair_0039,line,line,Team B,,Sep,,7.79,,,1,one_path,0,0,1,0,0,0,0.999992,5,0.825,24,0,1,2,0,0,,7.77,0.25,0
+altair_0039,line,line,Team B,,Oct,,7.87,,,1,one_path,0,0,1,0,0,0,0.999992,5,0.825,24,0,1,2,0,0,,7.86,0.125,0
+altair_0039,line,line,Team B,,Nov,,8.67,,,1,one_path,0,0,1,0,0,0,0.999992,5,0.825,24,0,1,2,0,0,,8.67,0.0,0
+altair_0039,line,line,Team B,,Dec,,8.69,,,1,one_path,0,0,1,0,0,0,0.999992,5,0.825,24,0,1,2,0,0,,8.7,0.125,0
