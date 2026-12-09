@@ -49,7 +49,8 @@ TEAMMATE_TEST_REPORT = REPO_ROOT / "results" / "crosscheck" / "test_flags.md"
 INDEX_PATH = REPO_ROOT / "data" / "generated" / "index.csv"
 RAW_DIR = REPO_ROOT / "outputs" / "raw"
 CV_DIR = REPO_ROOT / "outputs" / "cv"
-CV_CODE = ("chart_digitizer/cv_path", "scripts/run_cv.py")
+# The code the CV readings come from: the CV path, the number parser it uses and the script.
+CV_CODE = ("chart_digitizer/cv_path", "chart_digitizer/ai_path/table_parsing.py", "scripts/run_cv.py")
 ERROR_CAP_PCT = 100.0
 TOLERANCES = (2.0, 5.0)
 RULES = ("tau", "tau + duplicate", "logistic regression", "decision tree")
