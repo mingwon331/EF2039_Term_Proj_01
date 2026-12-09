@@ -7,6 +7,9 @@ The app automatically marks suspect values on the chart and explains each flag i
 
 ![Automatic chart digitization from image upload to nine flagged readings, with a close-up of a misplaced decimal point](results/flagged-review.gif)
 
+*Recorded with the tau rule, before v0.5. With the final rule the app flags 7 of the 24
+values of this chart ([Distribution](#6-distribution)).*
+
 **Contents:** [Idea](#1-idea) · [Model selection](#2-model-selection) ·
 [Environment](#3-environment) · [Model analysis](#4-model-analysis) ·
 [Development](#5-development) · [Distribution](#6-distribution) · [Results](#7-results) ·
@@ -393,6 +396,10 @@ python scripts/train_flag_classifier.py                    # models/flag_classif
 python scripts/evaluate_test_flags.py                      # the first held-out evaluation -> outputs/test_flags/
 python scripts/rerun_test_flags.py --teammate-run <dir>    # results/final_eval/test_rerun.md (see its docstring)
 python scripts/evaluate_final.py --readings-commit b409d0a # results/final_eval/ (the one fresh run)
+python scripts/make_altair_charts.py                       # 40 Vega-Altair charts, in their own environment (see the script)
+python scripts/run_chart_model.py --model deplot --split altair --data data/generated/altair
+python scripts/run_cv.py --split altair --data data/generated/altair
+python scripts/evaluate_altair.py                          # results/altair/ (the one Altair run)
 python scripts/make_comparison_kits.py                     # comparisons/
 python scripts/count_parameters.py                         # parameter counts of docs/model_analysis.md
 python scripts/make_pipeline_gif.py                        # docs/assets/pipeline_val_0092.gif
@@ -567,10 +574,13 @@ with `python comparisons/webplotdigitizer/score.py` and `python comparisons/gene
   x labels 2001–2003 as 301–303, and two different numbers never pair, so those values
   count as found by one path only, and the tree scores them low.
 - **Small differences between the rules.** The val F1 gap between the tree and the tree +
-  duplicate rests on about ten values, and on fresh the order of the two flipped. The
-  "+ duplicate" rules were added after the val results were known.
+  duplicate rests on 18 values (10 more wrong ones caught, 8 more false alarms), and on
+  fresh the order of the two flipped. The "+ duplicate" rules were added after the val
+  results were known.
 - **Charts the CV path cannot calibrate never occurred in train or val.** On fresh, the 20
-  values of the two such charts got the score 0.988 and were flagged.
+  values of the two such charts scored 0.988 and were flagged. The tree never learned this
+  case, though: such a chart can as well land in a leaf below the threshold (0.741), and
+  then none of its values is flagged.
 - **Number labels.** "1,000", "10%" or "FY2001" are not read as numbers, so they pair as
   text.
 - **The fused value is not a column of the app's table.** It is the CV value of a flagged
