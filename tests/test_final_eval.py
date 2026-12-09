@@ -54,3 +54,16 @@ def test_the_value_errors_count_every_true_value_once_and_score_the_cv_path_on_i
     assert fused["values"] == 4 and fused["missing"] == 1 and fused["within_2"] == 0.75
     assert summaries["bar"]["CV path"] == error_summary(cv_errors["bar"])
     assert len(errors["DePlot"]) == 4 and len(errors["CV path"]) == 3
+
+
+def test_two_runs_per_value_records_are_compared_column_by_column():
+    import pandas as pd
+
+    from scripts.rerun_test_flags import compare_records
+
+    before = pd.DataFrame({"chart_id": ["a", "b"], "series": ["S", "S"], "x_label": ["1", "2"],
+                           "cv_value": [1.0, 2.0], "reasons": ["", "one_path"], "min_ocr_confidence": [0.9, 0.5]})
+    assert compare_records(before, before.copy()) == []
+    assert compare_records(before, before.assign(min_ocr_confidence=[0.9, 0.8])) == [("min_ocr_confidence", 1, 0.3)]
+    assert compare_records(before, before.assign(reasons=["", ""])) == [("reasons", 1, None)]
+    assert compare_records(before, before.iloc[:1]) == [("rows", 2, 1)]

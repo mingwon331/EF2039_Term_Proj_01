@@ -9,10 +9,8 @@ outputs/cv/<split>_readings.jsonl (scripts/run_cv.py). It writes results/final_e
                           table; every flag rule; the headline; timings; the figures
     fresh_values.csv      the per-value records of the fresh split (as for train and val)
     confusion_matrix.png, precision_recall.png, value_errors.png
-    test_rerun.md         the frozen tau rule (reasons a-e at 2%) on the original test split,
-                          against the first held-out evaluation (results/crosscheck/test_flags.md,
-                          scripts/evaluate_test_flags.py, whose table this reuses)
-    test_rerun_values.csv
+The frozen tau rule on the original test split again (test_rerun.md in the same folder) is
+scripts/rerun_test_flags.py, run before this one and apart from it.
 
 Errors are % of the true y range. A true value a method did not give counts as missing:
 as 100% in the capped mean and outside both tolerances (2% and 5%). The script refuses to
@@ -42,11 +40,10 @@ from chart_digitizer.crosscheck.classifier import (  # noqa: E402
     MODELS_DIR, RULE_MODELS, RULE_REASONS, RULES, FlagClassifier, fused_values, load_final_rule, record_features,
     record_reason_flags, record_rule_flags)
 from chart_digitizer.crosscheck.compare import TAU_PCT  # noqa: E402
-from chart_digitizer.eval.flags import WRONG_PCT, scored_once, without_reasons  # noqa: E402
+from chart_digitizer.eval.flags import WRONG_PCT, scored_once  # noqa: E402
 from chart_digitizer.synth.dataset import FRESH_SIZE, SPLIT_SIZES, chart_id_for  # noqa: E402
 
 OUT_DIR = REPO_ROOT / "results" / "final_eval"
-TEAMMATE_TEST_REPORT = REPO_ROOT / "results" / "crosscheck" / "test_flags.md"
 INDEX_PATH = REPO_ROOT / "data" / "generated" / "index.csv"
 RAW_DIR = REPO_ROOT / "outputs" / "raw"
 CV_DIR = REPO_ROOT / "outputs" / "cv"
@@ -345,47 +342,8 @@ def rule_table(metrics, final_rule, thresholds):
     return lines
 
 
-def test_rerun(tokenizer, out_dir):
-    """Score the frozen tau rule on the original test split again; write test_rerun.md; return the verdict."""
-    from scripts.crosscheck import check_split, write_values
-    from scripts.evaluate_test_flags import render_report
-
-    rows, charts = check_split("test", tokenizer)
-    verify_charts(charts, "test")
-    frozen = [{**row, "value": without_reasons([row["value"]], ("duplicate_label_mismatch",))[0]} for row in rows]
-    write_values(out_dir / "test_rerun_values.csv", frozen, TAU_PCT)
-    table = render_report(frozen, charts).split("\n", 1)[1]
-    table = table.replace("(test_values.csv)", "(test_rerun_values.csv)").replace(
-        "(test_cases/README.md)", "(../crosscheck/test_cases/README.md)")
-    now = parse_flag_table(table)
-    before = parse_flag_table(TEAMMATE_TEST_REPORT.read_text(encoding="utf-8"))
-    names = ("charts", "rows", "TP", "FP", "FN", "TN")
-    differences = [f"{kind} {name}: {before[kind][position]} then, {now[kind][position]} now"
-                   for kind in KINDS for position, name in enumerate(names)
-                   if before.get(kind) and before[kind][position] != now[kind][position]]
-    verdict = "reproduced exactly" if not differences else "not reproduced exactly"
-    lines = [
-        "# The frozen tau rule on the original test split, again",
-        "",
-        "The first held-out evaluation (`results/crosscheck/test_flags.md`, by `scripts/evaluate_test_flags.py`) "
-        "scored the tau rule (reasons a-e, tau = 2%) on the test split. Here the same rule (the reason "
-        "`duplicate_label_mismatch`, added after it, taken out) scores the test split again with the code of "
-        "this evaluation, from the saved DePlot outputs and new CV readings. Its table comes from the same "
-        "function. No rule was changed because of it.",
-        "",
-        table.strip(),
-        "",
-        f"## Against the first held-out evaluation: {verdict}",
-        "",
-    ]
-    lines += ([f"- {difference}" for difference in differences] if differences
-              else ["Every count of the first held-out evaluation comes out the same."])
-    (out_dir / "test_rerun.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
-    return verdict, differences, now, before
-
-
 def main():
-    """Evaluate the frozen rules once on fresh, re-run the tau rule on test, write the report."""
+    """Evaluate the frozen rules once on fresh and write the report."""
     import matplotlib
 
     matplotlib.use("Agg")
@@ -426,7 +384,6 @@ def main():
     plot_precision_recall({rule: (scores[rule], hard[rule]) for rule in plotted}, wrong, thresholds, split,
                           out_dir / "precision_recall.png")
     plot_value_errors(errors, split, out_dir / "value_errors.png")
-    rerun = None if arguments.dry_run else test_rerun(tokenizer, out_dir)
 
     provenance = ("was drawn with seed 2040 after the rules were chosen; nothing was scored on it before this run"
                   if split == "fresh" else "is the split the rules were chosen on (a dry run of this script)")
@@ -485,17 +442,13 @@ def main():
         f"{cv_seconds.mean():.1f} s (1 thread, OCR included unless its cache already held the chart, as for "
         "the splits read before). Both at below-normal priority, next to another job.",
     ]
-    if rerun is not None:
-        verdict, differences, now, before = rerun
-        lines += [
-            "",
-            "## The tau rule again on the original test split",
-            "",
-            f"The first held-out evaluation (tau rule, `results/crosscheck/test_flags.md`): **{verdict}** "
-            f"([test_rerun.md](test_rerun.md)). Then: TP {before['All'][2]}, FP {before['All'][3]}, "
-            f"FN {before['All'][4]}, TN {before['All'][5]}; now: TP {now['All'][2]}, FP {now['All'][3]}, "
-            f"FN {now['All'][4]}, TN {now['All'][5]}.",
-        ]
+    lines += [
+        "",
+        "## The tau rule again on the original test split",
+        "",
+        "Run before this evaluation and apart from it: [test_rerun.md](test_rerun.md) "
+        "(`scripts/rerun_test_flags.py`).",
+    ]
     (out_dir / "README.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     print(f"wrote {out_dir}")
 
