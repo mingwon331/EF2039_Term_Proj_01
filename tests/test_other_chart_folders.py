@@ -30,3 +30,23 @@ def test_the_cross_check_lists_the_charts_of_the_given_folder(tmp_path, monkeypa
     with pytest.raises(SystemExit, match="other_0000"):
         crosscheck.check_split("other", tokenizer=None, data_dir=tmp_path)
 
+
+
+def test_the_cv_runner_stops_before_touching_saved_readings_when_the_folder_has_no_such_charts(tmp_path, monkeypatch):
+    import sys
+
+    import scripts.run_cv as run_cv
+
+    # The folder holds only Altair charts; the saved train readings must survive "--split train".
+    (tmp_path / "index.csv").write_text("chart_id,split,chart_type,image_file\n"
+                                        "altair_0000,altair,bar,altair_0000.png\n", encoding="utf-8")
+    saved = tmp_path / "train_readings.jsonl"
+    saved.write_text('{"chart_id": "train_0000"}\n', encoding="utf-8")
+    monkeypatch.setattr(run_cv, "CV_DIR", tmp_path)
+    monkeypatch.setattr(run_cv, "limit_cpu_usage", lambda threads: 1)
+    monkeypatch.setattr(sys, "argv", ["run_cv.py", "--split", "train", "--data", str(tmp_path)])
+
+    with pytest.raises(SystemExit, match="No 'train' charts"):
+        run_cv.main()
+
+    assert saved.read_text(encoding="utf-8") == '{"chart_id": "train_0000"}\n'

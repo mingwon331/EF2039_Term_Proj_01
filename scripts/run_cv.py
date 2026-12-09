@@ -53,6 +53,10 @@ def main():
 
     index_rows = [row for row in read_index(arguments.data / "index.csv") if row["split"] == arguments.split]
     index_rows = index_rows[:arguments.limit] if arguments.limit else index_rows
+    # Stop before the saved readings of the split are opened for writing (and emptied).
+    if not index_rows:
+        sys.exit(f"No '{arguments.split}' charts in {arguments.data / 'index.csv'}; generate them first, "
+                 "or give the folder that holds them with --data.")
     text_reader = CachedTextReader(CV_DIR / f"ocr_cache_{arguments.split}.json",
                                    extra_cache_paths=sorted(CV_DIR.glob("ocr_cache_*.json")))
     print(f"{len(index_rows)} {arguments.split} charts, {thread_count} threads", flush=True)
