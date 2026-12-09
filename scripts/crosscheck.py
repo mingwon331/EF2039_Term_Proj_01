@@ -13,9 +13,9 @@ DePlot repeated and that is aligned with a different OCR tick gets the reason
 On val, tau is swept from 0.5% to 10% and the tau with the highest F1 of flagged against
 wrong values is chosen: results/crosscheck/val_tau_sweep.md and .csv. The sweep is run
 again without "duplicate_label_mismatch", to show what that reason adds (it is kept only
-if the val F1 does not drop). Train is never used to choose tau. Both splits then get their per-value records at the chosen tau, with the
-features for a learned flag classifier: results/crosscheck/<split>_values.csv. The test
-split is not read.
+if the val F1 does not drop). Train is never used to choose tau. Both splits then get
+their per-value records at the chosen tau, with the features for a learned flag
+classifier: results/crosscheck/<split>_values.csv. The test split is not read.
 
 Usage (from the repository root, after scripts/run_cv.py --split val and --split train):
     python scripts/crosscheck.py
