@@ -27,4 +27,5 @@ def test_row_recall_and_recall_including_absent_values_are_separate():
     charts = [{"true_chart_type": "bar", "uncovered": 0}, {"true_chart_type": "line", "uncovered": 1}]
     report = render_report(rows, charts)
     assert "| All | 2 | 2 | 1 | 0 | 1 | 0 | 100.0% | 50.0% | 1 | 33.3% |" in report
+    assert "All: undefined (0/0)" in report
     assert "| line | 1 | 0 | 0 | 0 | 0 | 0 | - | - | 1 | 0.0% |" in report

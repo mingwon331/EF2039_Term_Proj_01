@@ -39,6 +39,7 @@ def render_report(rows, charts):
         "| Chart type | Charts | Rows | Errors caught (TP) | False alarms (FP) | Missed errors (FN) | Correct, no flag (TN) | Precision | Recall | Unrepresented truth values | Recall incl. unrepresented |",
         "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
     ]
+    false_alarm_rates = []
     for kind in ("All", "bar", "line"):
         selected = [row for row in rows if kind == "All" or row["true_chart_type"] == kind]
         group = [chart for chart in charts if kind == "All" or chart["true_chart_type"] == kind]
@@ -47,6 +48,9 @@ def render_report(rows, charts):
         score, = sweep(values, wrong, [TAU_PCT])
         tp, fp = score.true_positives, score.false_positives
         fn, tn = score.false_negatives, score.true_negatives
+        correct = fp + tn
+        alarm_rate = percent(fp, correct) if correct else "undefined"
+        false_alarm_rates.append(f"{kind}: {alarm_rate} ({fp}/{correct})")
         missing = sum(chart["uncovered"] for chart in group)
         lines.append(f"| {kind} | {len(group)} | {len(selected)} | {tp} | {fp} | {fn} | {tn} | "
                      f"{percent(tp, tp + fp)} | {percent(tp, tp + fn)} | {missing} | "
@@ -56,6 +60,8 @@ def render_report(rows, charts):
         "Precision is the fraction of flagged rows that are wrong. Recall is the fraction "
         "of wrong rows that are flagged. The last column also counts ground-truth values "
         "with no output row as missed errors. Chart types are ground-truth types for reporting.",
+        "",
+        "False-positive rate among correct rows (FP divided by FP + TN): " + ", ".join(false_alarm_rates) + ".",
         "",
         "[Per-row results](test_values.csv) · [Reviewed failure cases](test_cases/README.md)",
     ])
