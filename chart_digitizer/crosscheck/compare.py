@@ -60,7 +60,7 @@ class CheckedValue:
     ai_label: str | None = None     # literal labels before either path disambiguated repeats
     ocr_label: str | None = None
 
-    score: float | None = None      # the flag classifier's chance that DePlot's value is wrong
+    score: float | None = None      # the flag classifier's score (higher: more suspect; not a probability)
     decision: bool | None = None    # the flag rule's decision (None: flagged when it has a reason)
 
     @property

@@ -116,3 +116,10 @@ def test_review_distinguishes_no_flags_from_no_extracted_values():
         flagged, message = app.review_rows(table)
         assert flagged.empty and list(flagged.columns) == list(TABLE_COLUMNS)
         assert message == expected
+
+
+def test_the_app_does_not_present_the_flag_score_as_a_probability():
+    from app import INTRODUCTION
+
+    # The classifiers are fitted with balanced classes: a score orders values by suspicion only.
+    assert "not a probability" in INTRODUCTION and "estimate that" not in INTRODUCTION

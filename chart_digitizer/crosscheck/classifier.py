@@ -1,8 +1,10 @@
 """A learned flag rule: logistic regression or a shallow decision tree over the cross-check features.
 
 The tau rule (compare.py) flags a value for fixed reasons. A classifier weighs the same
-evidence: it gives every value a score, the estimated chance that DePlot's value is wrong
-(more than 2% of the y range off), and flags the values scored at least its threshold.
+evidence: it gives every value a score, higher the more DePlot's value looks wrong (more
+than 2% of the y range off), and flags the values scored at least its threshold. The models
+are fitted with the classes balanced, so a score orders the values but is not the chance
+that a value is wrong (on train, a score of 0.74 meant about 25% wrong).
 
 It sees only inference-time features, listed in FEATURES (the allowlist): the
 disagreement, how solid the calibration is, the size mismatch of the two tables, three of
@@ -196,7 +198,7 @@ class FlagClassifier:
     features: tuple = field(default=FEATURE_NAMES)
 
     def scores(self, features):
-        """The chance that each value is wrong, as the model estimates it."""
+        """Each value's score: higher the more it looks wrong (classes balanced: not a probability)."""
         return self.pipeline.predict_proba(np.asarray(features, dtype=float))[:, 1]
 
     def flags(self, features):
