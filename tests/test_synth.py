@@ -19,6 +19,8 @@ from PIL import Image
 from dataclasses import replace
 
 from chart_digitizer.synth.dataset import (
+    FRESH_SIZE,
+    SPLIT_SEEDS,
     SPLIT_SIZES,
     chart_id_for,
     chart_plan,
@@ -199,6 +201,29 @@ def test_bar_tops_have_the_series_color_in_the_image(generated_charts):
 
 def test_split_sizes_follow_6_2_2():
     assert SPLIT_SIZES == {"train": 360, "val": 120, "test": 120}
+
+
+def test_the_fresh_split_has_its_own_unseen_seed_and_is_half_bars_half_lines():
+    # The fresh held-out split is drawn with seed 2040, which no earlier split used.
+    assert SPLIT_SEEDS == {"train": 2039, "val": 2039, "test": 2039, "fresh": 2040}
+    assert FRESH_SIZE == 120
+    type_counts = Counter(chart_plan(index)[0] for index in range(FRESH_SIZE))
+    assert type_counts == {"bar": 60, "line": 60}
+
+
+def test_splits_use_their_own_seed_unless_one_is_given(tmp_path):
+    rows = generate_splits(seed=None, output_root=tmp_path, splits=["fresh"], sizes={"fresh": 2})
+    assert [row["chart_id"] for row in rows] == ["fresh_0000", "fresh_0001"]
+    fresh = ChartGroundTruth.load_json(tmp_path / "fresh" / "fresh_0000.json")
+    assert fresh.seed == 2040 and fresh.split == "fresh"
+    # The same index of another split, drawn with its own seed, is a different chart.
+    test_chart = generate_chart(seed=2039, split="test", index=0, output_dir=tmp_path / "test")
+    assert test_chart.table_fingerprint() != fresh.table_fingerprint()
+
+
+def test_the_fresh_split_cannot_be_drawn_with_another_seed(tmp_path):
+    with pytest.raises(ValueError, match="2040"):
+        generate_splits(seed=2039, output_root=tmp_path, splits=["fresh"], sizes={"fresh": 1})
 
 
 def test_each_split_is_half_bars_half_lines_with_balanced_series_counts():
