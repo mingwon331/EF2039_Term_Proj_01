@@ -46,8 +46,17 @@ def test_table_rows_show_both_values_the_difference_and_the_reasons():
                        checked("B", 150.0, 2.0, ["disagreement", "outside_axis"], disagreement=7400.0)])
     assert list(rows[0]) == list(TABLE_COLUMNS)
     assert rows[0] == {"series": "Sales", "ai_label": None, "ocr_label": None, "x_label": "A", "deplot_value": 1.5, "cv_value": 1.5,
-                       "difference_pct": 0.0, "flagged": False, "reasons": ""}
+                       "difference_pct": 0.0, "flagged": False, "reasons": "", "score": None}
     assert rows[1]["flagged"] and rows[1]["reasons"] == "disagreement, outside_axis"
+
+
+def test_table_rows_show_the_flag_rule_score_beside_the_reasons():
+    from dataclasses import replace
+
+    rows = table_rows([replace(checked("A", 1.5, 1.5, disagreement=0.0), score=0.01234, decision=False),
+                       replace(checked("B", 1.6, 1.5, disagreement=1.9), score=0.97332, decision=True)])
+    assert list(TABLE_COLUMNS).index("score") == list(TABLE_COLUMNS).index("reasons") + 1
+    assert [(row["flagged"], row["reasons"], row["score"]) for row in rows] == [(False, "", 0.012), (True, "", 0.973)]
 
 
 def test_value_positions_are_bar_tops_and_line_points_under_unique_labels():
@@ -87,6 +96,9 @@ class FakeDeplot:
     def generate(self, image):
         return self.output
 
+    def output_truncated(self, raw_output):
+        return self.last_generation["stopped_at_limit"]
+
 
 class FakeCvReading:
     """Stands in for a CvReading: only its JSON form is used by the cross-check."""
@@ -109,6 +121,27 @@ def test_digitize_cross_checks_the_deplot_table_with_the_cv_reading():
     assert result.deplot_table == {"Sales": {"A": 1.5, "B": 150.0}} and result.deplot_ok
     assert [(value.x_label, value.reasons) for value in result.checked] == [
         ("A", ()), ("B", ("disagreement", "outside_axis"))]
+
+
+def test_digitize_flags_with_its_final_rule_and_gives_its_scores():
+    from chart_digitizer.crosscheck.classifier import FinalFlagRule
+
+    class SameScore:
+        """A stand-in classifier that scores every value 0.9 (threshold 0.5)."""
+
+        threshold = 0.5
+
+        def __init__(self, score):
+            self.score = score
+
+        def scores(self, features):
+            return np.full(len(features), self.score)
+
+    reading = reading_dict(series_names=["Series 1"], categories=["A", "B"], values={"Series 1": [1.5, 2.0]})
+    result = ChartDigitizer(deplot_runner=FakeDeplot(OUTPUT), read_cv=lambda rgb: FakeCvReading(reading),
+                            flag_rule=FinalFlagRule("decision tree", SameScore(0.9))).digitize(IMAGE)
+    assert [(value.x_label, value.flagged, value.score) for value in result.checked] == [("A", True, 0.9),
+                                                                                         ("B", True, 0.9)]
 
 
 def test_a_truncated_deplot_output_flags_every_value():
@@ -139,7 +172,7 @@ def test_the_command_line_writes_the_cross_checked_table_as_csv(tmp_path, capsys
     Image.fromarray(IMAGE).save(image_path)
     digitizer = ChartDigitizer(deplot_runner=FakeDeplot(OUTPUT), read_cv=lambda rgb: FakeCvReading(reading))
     cli.main([str(image_path), "--out", str(tmp_path / "table.csv")], digitizer=digitizer)
-    with open(tmp_path / "table.csv", encoding="utf-8", newline="") as csv_file:
+    with open(tmp_path / "table.csv", encoding="utf-8-sig", newline="") as csv_file:   # UTF-8 with a BOM
         rows = list(csv.DictReader(csv_file))
     assert list(rows[0]) == list(TABLE_COLUMNS)
     assert [(row["x_label"], row["deplot_value"], row["flagged"]) for row in rows] == [
@@ -176,3 +209,70 @@ def test_the_command_line_fails_when_neither_path_read_a_value(tmp_path, capsys)
     assert cli.main([str(image_path), "--out", str(tmp_path / "table.csv")], digitizer=digitizer) == 1
     output = capsys.readouterr().out
     assert "0 values" in output and "neither path read any value" in output
+
+
+def test_the_digitizer_asks_the_runner_whether_the_output_was_cut():
+    # The runner decides by the re-encoded token count, as for the training records, even
+    # when its last generation did not record a stop at the limit.
+    class CountedAsCut(FakeDeplot):
+        def output_truncated(self, raw_output):
+            return True
+
+    reading = reading_dict(series_names=["Series 1"], categories=["A", "B"], values={"Series 1": [1.5, 2.0]})
+    result = ChartDigitizer(deplot_runner=CountedAsCut(OUTPUT, stopped_at_limit=False),
+                            read_cv=lambda rgb: FakeCvReading(reading)).digitize(IMAGE)
+    assert result.truncated
+
+
+def test_the_csv_has_a_byte_order_mark_so_that_excel_reads_its_labels(tmp_path):
+    from chart_digitizer.digitize import write_table_csv
+
+    # Excel on Korean Windows reads a CSV without the mark as cp949 and garbles UTF-8 labels.
+    path = tmp_path / "table.csv"
+    write_table_csv(table_rows([checked("서울", 1.5, 1.5, disagreement=0.0)]), path)
+    assert path.read_bytes().startswith(b"\xef\xbb\xbf")
+    assert "서울" in path.read_text(encoding="utf-8-sig")
+
+
+def test_the_command_line_prints_through_a_cp949_pipe(tmp_path, monkeypatch):
+    import io
+    import sys
+
+    from chart_digitizer import cli
+
+    # Korean Windows encodes redirected output as cp949, which has no emoji: printing one must not fail.
+    stdout = io.TextIOWrapper(io.BytesIO(), encoding="cp949")
+    monkeypatch.setattr(sys, "stdout", stdout)
+    image_path = tmp_path / "chart.png"
+    Image.fromarray(IMAGE).save(image_path)
+    reading = reading_dict(series_names=["Series 1"], categories=["A", "B"], values={"Series 1": [1.5, 2.0]})
+    digitizer = ChartDigitizer(deplot_runner=FakeDeplot(OUTPUT.replace("Sales", "Sales \U0001F4C8")),
+                               read_cv=lambda rgb: FakeCvReading(reading))
+    assert cli.main([str(image_path), "--out", str(tmp_path / "table.csv")], digitizer=digitizer) == 0
+    stdout.flush()
+    assert "flagged: Sales ? / B" in stdout.buffer.getvalue().decode("cp949")
+
+
+def test_a_large_chart_is_scaled_down_before_both_paths():
+    from chart_digitizer.digitize import MAX_IMAGE_SIDE
+
+    sizes = {}
+
+    class SizedDeplot(FakeDeplot):
+        def generate(self, image):
+            sizes["deplot"] = image.size
+            return self.output
+
+    def read_cv(rgb):
+        sizes["cv"] = rgb.shape[:2]
+        return FakeCvReading(reading_dict())
+
+    # A 4:3 chart one and a half times the limit wide is read at the limit, with its proportions.
+    width, height = MAX_IMAGE_SIDE * 3 // 2, MAX_IMAGE_SIDE * 9 // 8
+    result = ChartDigitizer(deplot_runner=SizedDeplot(OUTPUT), read_cv=read_cv).digitize(
+        np.full((height, width, 3), 255, dtype=np.uint8))
+    assert sizes == {"deplot": (MAX_IMAGE_SIDE, MAX_IMAGE_SIDE * 3 // 4), "cv": (MAX_IMAGE_SIDE * 3 // 4, MAX_IMAGE_SIDE)}
+    assert result.rgb.shape[:2] == sizes["cv"]
+    # A chart within the limit is read at its own size.
+    ChartDigitizer(deplot_runner=SizedDeplot(OUTPUT), read_cv=read_cv).digitize(IMAGE)
+    assert sizes["cv"] == IMAGE.shape[:2]

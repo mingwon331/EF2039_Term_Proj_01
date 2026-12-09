@@ -4,9 +4,11 @@ Examples (run from the repository root):
     python scripts/generate_charts.py --seed 2039                # all 600 charts -> data/generated/
     python scripts/generate_charts.py --seed 2039 --splits val   # only the 120 validation charts
     python scripts/generate_charts.py --seed 2039 --samples      # 12 sample charts -> data/samples/
+    python scripts/generate_charts.py --splits fresh             # the 120 fresh held-out charts
 
 Every chart is seeded from (seed, split, index), so the same command always rebuilds the
-same images and ground truth.
+same images and ground truth. Without --seed every split takes its own seed: 2039 for
+train, val and test, 2040 for the fresh held-out split of the final evaluation.
 """
 
 import argparse
@@ -18,15 +20,16 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO_ROOT))
 
-from chart_digitizer.synth.dataset import SPLIT_SIZES, generate_samples, generate_splits  # noqa: E402
+from chart_digitizer.synth.dataset import SPLIT_SEEDS, SPLIT_SIZES, generate_samples, generate_splits  # noqa: E402
 
 
 def parse_arguments():
     """Read the command-line options."""
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--seed", type=int, default=2039, help="base random seed (default: 2039)")
-    parser.add_argument("--splits", nargs="+", choices=list(SPLIT_SIZES), default=list(SPLIT_SIZES),
-                        help="splits to generate (default: train val test)")
+    parser.add_argument("--seed", type=int, default=None,
+                        help="base random seed (default: each split's own, 2039; 2040 for fresh)")
+    parser.add_argument("--splits", nargs="+", choices=list(SPLIT_SEEDS), default=list(SPLIT_SIZES),
+                        help="splits to generate (default: train val test; fresh on request)")
     parser.add_argument("--output", type=Path, default=REPO_ROOT / "data" / "generated",
                         help="dataset root folder (default: data/generated)")
     parser.add_argument("--samples", action="store_true",
@@ -42,7 +45,7 @@ def main():
     start_time = time.perf_counter()
 
     if arguments.samples:
-        rows = generate_samples(seed=arguments.seed, output_dir=arguments.samples_output)
+        rows = generate_samples(seed=arguments.seed or SPLIT_SEEDS["train"], output_dir=arguments.samples_output)
         destination = arguments.samples_output
     else:
         rows = generate_splits(seed=arguments.seed, output_root=arguments.output,

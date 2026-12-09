@@ -9,6 +9,7 @@ Layout of a generated dataset (default root: data/generated/):
     train/train_0000.png|json|csv
     val/val_0000.png|json|csv
     test/test_0000.png|json|csv
+    fresh/fresh_0000.png|json|csv  (the fresh held-out split, seed 2040)
 """
 
 from __future__ import annotations
@@ -24,8 +25,12 @@ from chart_digitizer.synth.sampling import sample_chart_spec
 
 # 6:2:2 split, as in the lecture. Split codes make each split's random streams distinct.
 SPLIT_SIZES = {"train": 360, "val": 120, "test": 120}
-SPLIT_CODES = {"train": 0, "val": 1, "test": 2, "sample": 3}
-SPLIT_ORDER = ("train", "val", "test", "sample")
+# The fresh held-out split of the final evaluation: drawn after every rule had been chosen
+# on train and val, with a seed no earlier split used (the test split had been looked at).
+FRESH_SIZE = 120
+SPLIT_SEEDS = {"train": 2039, "val": 2039, "test": 2039, "fresh": 2040}
+SPLIT_CODES = {"train": 0, "val": 1, "test": 2, "sample": 3, "fresh": 4}
+SPLIT_ORDER = ("train", "val", "test", "sample", "fresh")
 SAMPLE_COUNT = 12
 INDEX_COLUMNS = (
     "chart_id", "split", "chart_type", "n_series", "n_points", "image_file", "json_file",
@@ -111,17 +116,22 @@ def generate_splits(seed, output_root, splits=SPLIT_ORDER[:3], sizes=None, show_
     """Generate the given splits under output_root and update output_root/index.csv.
 
     Index rows of splits that are not regenerated are kept, so rebuilding only the
-    validation split leaves the train and test entries in place.
+    validation split leaves the train and test entries in place. With seed None every
+    split is drawn with its own seed (SPLIT_SEEDS); the fresh split exists with seed 2040 only.
     """
     output_root = Path(output_root)
-    sizes = SPLIT_SIZES if sizes is None else sizes
+    sizes = {**SPLIT_SIZES, "fresh": FRESH_SIZE} if sizes is None else sizes
     new_rows = []
     for split in splits:
+        split_seed = SPLIT_SEEDS[split] if seed is None else seed
+        if split == "fresh" and split_seed != SPLIT_SEEDS["fresh"]:
+            raise ValueError(f"the fresh split is drawn with seed {SPLIT_SEEDS['fresh']} only, "
+                             f"not {split_seed}")
         chart_indices = range(sizes[split])
         if show_progress:
             chart_indices = tqdm(chart_indices, desc=f"{split} charts")
         for index in chart_indices:
-            ground_truth = generate_chart(seed, split, index, output_root / split)
+            ground_truth = generate_chart(split_seed, split, index, output_root / split)
             new_rows.append(index_row(ground_truth, folder_prefix=f"{split}/"))
 
     # Merge with the existing index and keep a stable order: split, then chart id.

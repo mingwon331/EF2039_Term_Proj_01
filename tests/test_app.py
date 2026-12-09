@@ -7,6 +7,7 @@ import numpy as np
 import pandas as pd
 
 import app
+from chart_digitizer.crosscheck.classifier import FinalFlagRule
 from chart_digitizer.cv_path.bars import DetectedBar
 from chart_digitizer.cv_path.calibration import AxisCalibration, TickReading
 from chart_digitizer.cv_path.pipeline import CvReading
@@ -23,6 +24,9 @@ class FakeDeplot:
 
     def generate(self, image):
         return "TITLE |  <0x0A> Quarter | Sales <0x0A> A | 1.5 <0x0A> B | 150"
+
+    def output_truncated(self, raw_output):
+        return self.last_generation["stopped_at_limit"]
 
 
 def cv_reading(rgb):
@@ -45,7 +49,9 @@ def test_the_examples_are_the_sample_charts_with_val_0092_first():
 
 
 def test_one_analysis_gives_the_overlay_the_table_and_the_csv():
-    digitizer = ChartDigitizer(deplot_runner=FakeDeplot(), read_cv=cv_reading)
+    # The reason rule, so that the flags below do not depend on the trained classifier.
+    digitizer = ChartDigitizer(deplot_runner=FakeDeplot(), read_cv=cv_reading,
+                               flag_rule=FinalFlagRule("tau + duplicate"))
     overlay, table, csv_path, summary = app.analyze(digitizer, IMAGE)
     assert overlay.shape == (240, 320, 3)
     assert list(table.columns) == list(TABLE_COLUMNS)
@@ -110,3 +116,10 @@ def test_review_distinguishes_no_flags_from_no_extracted_values():
         flagged, message = app.review_rows(table)
         assert flagged.empty and list(flagged.columns) == list(TABLE_COLUMNS)
         assert message == expected
+
+
+def test_the_app_does_not_present_the_flag_score_as_a_probability():
+    from app import INTRODUCTION
+
+    # The classifiers are fitted with balanced classes: a score orders values by suspicion only.
+    assert "not a probability" in INTRODUCTION and "estimate that" not in INTRODUCTION

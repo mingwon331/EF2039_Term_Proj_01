@@ -1,0 +1,51 @@
+{
+  "kind": "tree",
+  "threshold": 0.9733262079301096,
+  "features": [
+    "disagreement_pct",
+    "r_squared",
+    "ticks_used",
+    "min_ocr_confidence",
+    "count_mismatch",
+    "truncated",
+    "outside_axis",
+    "one_path",
+    "duplicate_label_mismatch",
+    "cv_labels_read",
+    "is_bar_chart",
+    "deplot_series_count",
+    "cv_series_count"
+  ],
+  "imputed_medians": {
+    "disagreement_pct": 0.154,
+    "r_squared": 0.999997,
+    "ticks_used": 6.0,
+    "min_ocr_confidence": 0.905,
+    "count_mismatch": 0.0,
+    "truncated": 0.0,
+    "outside_axis": 0.0,
+    "one_path": 0.0,
+    "duplicate_label_mismatch": 0.0,
+    "cv_labels_read": 1.0,
+    "is_bar_chart": 0.0,
+    "deplot_series_count": 2.0,
+    "cv_series_count": 2.0
+  },
+  "max_depth": 4,
+  "feature_importances": {
+    "disagreement_pct": 0.5618450717312529,
+    "r_squared": 0.03921372451375009,
+    "ticks_used": 0.0,
+    "min_ocr_confidence": 0.003468849804647516,
+    "count_mismatch": 0.018258417630323945,
+    "truncated": 0.0,
+    "outside_axis": 0.0,
+    "one_path": 0.3219997071679367,
+    "duplicate_label_mismatch": 0.01788226367602515,
+    "cv_labels_read": 0.0251276892867701,
+    "is_bar_chart": 0.0009521085440659782,
+    "deplot_series_count": 0.0,
+    "cv_series_count": 0.011252167645227717
+  },
+  "rules": "|--- one_path <= 0.50\n|   |--- disagreement_pct <= 1.74\n|   |   |--- cv_labels_read <= 0.50\n|   |   |   |--- r_squared <= 1.00\n|   |   |   |   |--- weights: [42.31, 117.70] class: 1\n|   |   |   |--- r_squared >  1.00\n|   |   |   |   |--- weights: [158.68, 0.00] class: 0\n|   |   |--- cv_labels_read >  0.50\n|   |   |   |--- duplicate_label_mismatch <= 0.50\n|   |   |   |   |--- weights: [2786.06, 4.90] class: 0\n|   |   |   |--- duplicate_label_mismatch >  0.50\n|   |   |   |   |--- weights: [19.49, 39.23] class: 1\n|   |--- disagreement_pct >  1.74\n|   |   |--- disagreement_pct <= 1.93\n|   |   |   |--- r_squared <= 1.00\n|   |   |   |   |--- weights: [0.56, 14.71] class: 1\n|   |   |   |--- r_squared >  1.00\n|   |   |   |   |--- weights: [8.35, 0.00] class: 0\n|   |   |--- disagreement_pct >  1.93\n|   |   |   |--- r_squared <= 1.00\n|   |   |   |   |--- weights: [12.25, 44.14] class: 1\n|   |   |   |--- r_squared >  1.00\n|   |   |   |   |--- weights: [35.08, 1279.93] class: 1\n|--- one_path >  0.50\n|   |--- count_mismatch <= 3.50\n|   |   |--- cv_series_count <= 2.50\n|   |   |   |--- min_ocr_confidence <= 1.00\n|   |   |   |   |--- weights: [41.20, 117.70] class: 1\n|   |   |   |--- min_ocr_confidence >  1.00\n|   |   |   |   |--- weights: [5.01, 201.06] class: 1\n|   |   |--- cv_series_count >  2.50\n|   |   |   |--- count_mismatch <= 2.00\n|   |   |   |   |--- weights: [27.28, 0.00] class: 0\n|   |   |   |--- count_mismatch >  2.00\n|   |   |   |   |--- weights: [49.55, 93.18] class: 1\n|   |--- count_mismatch >  3.50\n|   |   |--- r_squared <= 1.00\n|   |   |   |--- is_bar_chart <= 0.50\n|   |   |   |   |--- weights: [6.68, 9.81] class: 1\n|   |   |   |--- is_bar_chart >  0.50\n|   |   |   |   |--- weights: [5.01, 0.00] class: 0\n|   |   |--- r_squared >  1.00\n|   |   |   |--- cv_series_count <= 3.50\n|   |   |   |   |--- weights: [15.59, 1294.65] class: 1\n|   |   |   |--- cv_series_count >  3.50\n|   |   |   |   |--- weights: [3.90, 0.00] class: 0\n"
+}

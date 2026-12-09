@@ -100,3 +100,60 @@ def test_slightly_misplaced_ticks_are_fitted_by_least_squares():
     assert len(calibration.ticks_used) == 5
     assert 0.9999 < calibration.r_squared < 1.0
     assert calibration.value_at(250.0) == pytest.approx(50.0, abs=0.2)
+
+
+def ocr_ticks(texts, confidence=0.99):
+    """Tick readings as the y-label reader makes them (decimal-point alternatives included), rows 10-210."""
+    from chart_digitizer.cv_path.axis_text import assign_y_tick_labels
+
+    class Box:
+        def __init__(self, text, row):
+            self.text, self.confidence, self.center_y, self.height, self.right = text, confidence, row, 10.0, 50.0
+
+    rows = [10.0 + 40.0 * index for index in range(len(texts))]
+    return assign_y_tick_labels([Box(text, row) for text, row in zip(texts, rows)], rows)
+
+
+def test_a_dropped_zero_that_turns_the_scale_by_ten_is_a_conflict_to_read_again():
+    from chart_digitizer.cv_path.calibration import scale_conflict
+
+    # test_0010: "200" read as "20". Taking 500, 400, 300 and 100 as 50, 40, 30 and 10 fits all six
+    # ticks and wins; it overrides four confident labels and divides the scale by ten.
+    readings = ocr_ticks(["500", "400", "300", "20", "100", "0"])
+    calibration = fit_calibration(readings)
+    assert calibration.value_at(10.0) == pytest.approx(50.0)
+    assert scale_conflict(readings, calibration) == (3,)
+    # No conflict when the labels were read right, or when the overridden labels are not confident.
+    right = ocr_ticks(["500", "400", "300", "200", "100", "0"])
+    assert scale_conflict(right, fit_calibration(right)) == ()
+    unsure = ocr_ticks(["500", "400", "300", "20", "100", "0"], confidence=0.3)
+    assert scale_conflict(unsure, fit_calibration(unsure)) == ()
+    # Decimal points put back on most labels of a 0-2 axis is the winning fit doing its job: no
+    # confident label disagrees with it by a factor of ten while agreeing with the others.
+    decimals = ocr_ticks(["2.00", "150", "100", "050", "0.00"])
+    assert scale_conflict(decimals, fit_calibration(decimals)) == ()
+
+
+def test_a_conflicting_label_read_again_replaces_the_reading_only_if_it_fits_the_literal_labels():
+    from chart_digitizer.cv_path.calibration import resolve_scale_conflict
+
+    readings = ocr_ticks(["500", "400", "300", "20", "100", "0"])
+    calibration = fit_calibration(readings)
+    fixed_ticks, fixed = resolve_scale_conflict(readings, calibration, {3: [("2", 0.9), ("200", 0.97)]})
+    assert fixed.value_at(10.0) == pytest.approx(500.0) and fixed_ticks[3].value == 200.0
+    # Read the same way again (or as something that fits neither line): the fit stands.
+    for reread in ({3: [("20", 0.9)]}, {3: [("", 0.0)]}, {3: [("700", 0.9)]}, {3: []}):
+        kept_ticks, kept = resolve_scale_conflict(readings, calibration, reread)
+        assert kept is calibration and kept_ticks == readings
+
+
+def test_a_label_read_again_with_fewer_digits_cannot_overturn_decimal_points_put_back():
+    from chart_digitizer.cv_path.calibration import resolve_scale_conflict, scale_conflict
+
+    # A 0-2.5 axis with every decimal point dropped: the winning fit puts them back. "05" read again
+    # as "5" lies on the line of the literal labels, but a re-read must recover a digit, not lose one.
+    readings = ocr_ticks(["25", "20", "15", "10", "05", "00"])
+    calibration = fit_calibration(readings)
+    assert calibration.value_at(10.0) == pytest.approx(2.5) and scale_conflict(readings, calibration) == (4, 5)
+    kept_ticks, kept = resolve_scale_conflict(readings, calibration, {4: [("5", 0.9)], 5: [("0", 0.9)]})
+    assert kept is calibration

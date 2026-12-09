@@ -6,11 +6,16 @@ type detected from the image (outputs/cv/<split>_readings.jsonl from scripts/run
 runs the cross-check and labels every row with the ground truth (wrong: the reported
 value misses the truth by more than 2% of the y range; see chart_digitizer/eval/flags.py).
 
+DePlot's output is parsed again with its original row labels, as the app does, so a label
+DePlot repeated and that is aligned with a different OCR tick gets the reason
+"duplicate_label_mismatch" in the records too.
+
 On val, tau is swept from 0.5% to 10% and the tau with the highest F1 of flagged against
-wrong values is chosen: results/crosscheck/val_tau_sweep.md and .csv. Train is never used
-to choose tau. Both splits then get their per-value records at the chosen tau, with the
-features for a learned flag classifier: results/crosscheck/<split>_values.csv. The test
-split is not read.
+wrong values is chosen: results/crosscheck/val_tau_sweep.md and .csv. The sweep is run
+again without "duplicate_label_mismatch", to show what that reason adds (it is kept only
+if the val F1 does not drop). Train is never used to choose tau. Both splits then get
+their per-value records at the chosen tau, with the features for a learned flag
+classifier: results/crosscheck/<split>_values.csv. The test split is not read.
 
 Usage (from the repository root, after scripts/run_cv.py --split val and --split train):
     python scripts/crosscheck.py
@@ -32,11 +37,11 @@ from chart_digitizer.ai_path.deplot import (  # noqa: E402
     deplot_output_truncated, load_deplot_tokenizer, parse_deplot_output)
 from chart_digitizer.ai_path.reading import load_model_records  # noqa: E402
 from chart_digitizer.ai_path.table_parsing import TableParseError  # noqa: E402
-from chart_digitizer.crosscheck.compare import REASONS, TAU_PCT, cross_check  # noqa: E402
+from chart_digitizer.crosscheck.compare import REASONS, TAU_PCT, cross_check, cv_table  # noqa: E402
 from chart_digitizer.crosscheck.features import chart_features  # noqa: E402
 from chart_digitizer.eval.flags import (  # noqa: E402
-    WRONG_PCT, choose_tau, flagged_at, label_values, reasons_at, sweep)
-from chart_digitizer.eval.metrics import ground_truth_table  # noqa: E402
+    WRONG_PCT, choose_tau, flagged_at, label_values, reasons_at, sweep, without_reasons)
+from chart_digitizer.eval.metrics import evaluate_chart, ground_truth_table  # noqa: E402
 from chart_digitizer.synth.dataset import read_index  # noqa: E402
 from chart_digitizer.synth.ground_truth import ChartGroundTruth  # noqa: E402
 
@@ -46,6 +51,7 @@ CV_DIR = REPO_ROOT / "outputs" / "cv"
 RESULTS_DIR = REPO_ROOT / "results" / "crosscheck"
 TAUS = (0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 10.0)
 DEMO_CHART = "val_0092"
+DUPLICATE_REASON = "duplicate_label_mismatch"
 
 
 def parse_arguments():
@@ -65,10 +71,28 @@ def load_readings(split):
         return {entry["chart_id"]: entry for entry in map(json.loads, readings_file) if entry}
 
 
+def check_chart(raw_output, reading, tokenizer):
+    """Cross-check one chart as the app does: (CheckedValues, DePlot table, parsed, truncated).
+
+    The stored DePlot text is parsed again with its original row labels kept (source_labels),
+    so the records get "duplicate_label_mismatch" exactly where the app would.
+    """
+    truncated = deplot_output_truncated(raw_output, tokenizer)
+    source_labels = {}
+    try:
+        deplot_table, parsed = parse_deplot_output(raw_output, truncated=truncated,
+                                                   source_labels=source_labels), True
+    except TableParseError:
+        deplot_table, parsed = {}, False
+    checked = cross_check(deplot_table, parsed and not truncated, reading, source_labels=source_labels)
+    return checked, deplot_table, parsed, truncated
+
+
 def check_split(split, tokenizer):
     """Cross-check every chart of a split; return (rows, checked values, chart summaries).
 
     A row holds the CheckedValue, its TruthLabel, the chart's features and the true chart type.
+    A chart summary also holds the CV path's error per true value (cv_path_errors).
     """
     index_rows = [row for row in read_index(DATA_DIR / "index.csv") if row["split"] == split]
     records = load_model_records(RAW_DIR, ["deplot"], split).get("deplot", {})
@@ -83,15 +107,8 @@ def check_split(split, tokenizer):
         record, reading = records[chart_id], readings[chart_id]
         ground_truth = ChartGroundTruth.load_json(DATA_DIR / index_row["json_file"])
 
-        # DePlot's table as the app would get it.
-        truncated = deplot_output_truncated(record["raw_output"], tokenizer, extra=record.get("extra"))
-        try:
-            deplot_table, parsed = parse_deplot_output(record["raw_output"], truncated=truncated), True
-        except TableParseError:
-            deplot_table, parsed = {}, False
-
-        # Cross-check (inference only), then the truth for scoring.
-        checked = cross_check(deplot_table, parsed and not truncated, reading)
+        # Cross-check as the app would (inference only), then the truth for scoring.
+        checked, deplot_table, parsed, truncated = check_chart(record["raw_output"], reading, tokenizer)
         y_bottom, y_top = ground_truth.y_limits
         labels, uncovered = label_values(checked, deplot_table, reading, ground_truth_table(ground_truth),
                                          y_top - y_bottom)
@@ -101,8 +118,27 @@ def check_split(split, tokenizer):
                          "parsed": parsed, "true_chart_type": index_row["chart_type"]})
         charts.append({"chart_id": chart_id, "true_chart_type": index_row["chart_type"],
                        "detected_chart_type": reading.get("chart_type"), "truncated": truncated,
-                       "parsed": parsed, "uncovered": uncovered})
+                       "parsed": parsed, "uncovered": uncovered,
+                       "cv_errors": cv_path_errors(ground_truth, read_values(reading))})
     return rows, charts
+
+
+def read_values(reading):
+    """The values a CV reading gives: {series: {x label: value}}, without the points it could not read."""
+    values = {name: {label: value for label, value in points.items() if value is not None}
+              for name, points in cv_table(reading).items()}
+    return {name: points for name, points in values.items() if points}
+
+
+def cv_path_errors(ground_truth, table):
+    """The CV path's error per true value (% of the y range; NaN where it gave none), scored on its own.
+
+    The table ({series: {x label: value}}) is matched to the truth as a chart-to-table
+    model's table is in the model selection (chart_digitizer.eval.metrics), not through the
+    rows the cross-check aligned with DePlot's values.
+    """
+    value_rows, _ = evaluate_chart("CV path", ground_truth, table, parsed=True, seconds=0.0)
+    return [math.nan if row["norm_error_pct"] is None else float(row["norm_error_pct"]) for row in value_rows]
 
 
 def number(value, digits=4):
@@ -154,12 +190,25 @@ def ratio(value):
     return "-" if math.isnan(value) else f"{value:.3f}"
 
 
-def write_sweep(rows, charts, sweep_rows, chosen):
-    """results/crosscheck/val_tau_sweep.md and .csv."""
+def sweep_table(sweep_rows, chosen):
+    """Markdown lines: one row per tau, the chosen one marked."""
+    lines = ["| tau (% of y range) | flagged | TP | FP | FN | TN | precision | recall | F1 |",
+             "|---|---|---|---|---|---|---|---|---|"]
+    for row in sweep_rows:
+        mark = " **(chosen)**" if row is chosen else ""
+        lines.append(f"| {row.tau_pct:g}{mark} | {row.flagged} | {row.true_positives} | {row.false_positives} | "
+                     f"{row.false_negatives} | {row.true_negatives} | {ratio(row.precision)} | "
+                     f"{ratio(row.recall)} | {ratio(row.f1)} |")
+    return lines
+
+
+def write_sweep(rows, charts, sweep_rows, chosen, sweep_without, chosen_without):
+    """results/crosscheck/val_tau_sweep.md and .csv (both variants: with and without the duplicate-label reason)."""
     with open(RESULTS_DIR / "val_tau_sweep.csv", "w", encoding="utf-8", newline="") as csv_file:
-        writer = csv.DictWriter(csv_file, fieldnames=list(vars(sweep_rows[0])))
+        writer = csv.DictWriter(csv_file, fieldnames=["reasons"] + list(vars(sweep_rows[0])))
         writer.writeheader()
-        writer.writerows(vars(row) for row in sweep_rows)
+        writer.writerows({"reasons": "all", **vars(row)} for row in sweep_rows)
+        writer.writerows({"reasons": f"without {DUPLICATE_REASON}", **vars(row)} for row in sweep_without)
 
     values = [row["value"] for row in rows]
     wrong = [row["label"].wrong for row in rows]
@@ -181,7 +230,8 @@ def write_sweep(rows, charts, sweep_rows, chosen):
         "the y range, when it has no true value, or when it is a true value DePlot missed and only the CV path "
         "has. It is **flagged** at tau when the two paths differ by more than tau % of the calibrated y range "
         "(reason a) or by any other reason: DePlot value outside the calibrated axis range (b), value found by "
-        "one path only (c), DePlot output truncated or not parsed (d), weak calibration (e).",
+        "one path only (c), DePlot output truncated or not parsed (d), weak calibration (e), a label DePlot "
+        "repeated that is aligned with an OCR tick reading differently (duplicate_label_mismatch).",
         "",
         f"Rows: {len(rows)} ({deplot_rows} DePlot values, {len(rows) - deplot_rows} found by the CV path only); "
         f"wrong: {sum(wrong)} ({percent(sum(wrong), len(rows))}). True values missing from both paths (no row, "
@@ -189,14 +239,8 @@ def write_sweep(rows, charts, sweep_rows, chosen):
         "",
         "## Sweep",
         "",
-        "| tau (% of y range) | flagged | TP | FP | FN | TN | precision | recall | F1 |",
-        "|---|---|---|---|---|---|---|---|---|",
+        *sweep_table(sweep_rows, chosen),
     ]
-    for row in sweep_rows:
-        mark = " **(chosen)**" if row is chosen else ""
-        lines.append(f"| {row.tau_pct:g}{mark} | {row.flagged} | {row.true_positives} | {row.false_positives} | "
-                     f"{row.false_negatives} | {row.true_negatives} | {ratio(row.precision)} | "
-                     f"{ratio(row.recall)} | {ratio(row.f1)} |")
     lines += [
         "",
         f"## Chosen: tau = {chosen.tau_pct:g}%",
@@ -244,6 +288,25 @@ def write_sweep(rows, charts, sweep_rows, chosen):
             lines.append(f"| {value.series} | {value.x_label} | {number(value.deplot_value)} | "
                          f"{number(value.cv_value)} | {number(label.true_value)} | "
                          f"{'yes' if reasons else 'no'} | {', '.join(reasons)} |")
+
+    # What the duplicate-label reason adds: the same sweep without it.
+    with_count = sum(DUPLICATE_REASON in value.reasons for value in values)
+    bare_values = without_reasons(values, (DUPLICATE_REASON,))
+    only_flags = [flagged_at(value, chosen.tau_pct) and not flagged_at(bare, chosen.tau_pct)
+                  for value, bare in zip(values, bare_values)]
+    only_wrong = sum(flag and is_wrong for flag, is_wrong in zip(only_flags, wrong))
+    keep = chosen.f1 >= chosen_without.f1
+    lines += ["", f"## With and without {DUPLICATE_REASON}", "",
+              f"{with_count} val rows have the reason; at the chosen tau {sum(only_flags)} are flagged for it alone "
+              f"({only_wrong} of them wrong). The sweep without it:",
+              "", *sweep_table(sweep_without, chosen_without), "",
+              "| reasons | chosen tau | flagged | precision | recall | F1 |", "|---|---|---|---|---|---|"]
+    for name, row in (("all", chosen), (f"without {DUPLICATE_REASON}", chosen_without)):
+        lines.append(f"| {name} | {row.tau_pct:g}% | {row.flagged} | {ratio(row.precision)} | "
+                     f"{ratio(row.recall)} | {ratio(row.f1)} |")
+    lines += ["", f"Rule: the reason is kept only if the val F1 does not drop with it: "
+              f"{ratio(chosen.f1)} with it, {ratio(chosen_without.f1)} without it, so it is "
+              f"**{'kept' if keep else 'dropped'}**."]
     lines += ["", "Per-value records with the classifier features: results/crosscheck/val_values.csv and "
               "train_values.csv (train is not used to choose tau)."]
     (RESULTS_DIR / "val_tau_sweep.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
@@ -257,9 +320,14 @@ def main():
 
     # Val first: tau is chosen there.
     val_rows, val_charts = check_split("val", tokenizer)
-    sweep_rows = sweep([row["value"] for row in val_rows], [row["label"].wrong for row in val_rows], TAUS)
+    val_values, val_wrong = [row["value"] for row in val_rows], [row["label"].wrong for row in val_rows]
+    sweep_rows = sweep(val_values, val_wrong, TAUS)
     chosen = choose_tau(sweep_rows)
-    write_sweep(val_rows, val_charts, sweep_rows, chosen)
+    sweep_without = sweep(without_reasons(val_values, (DUPLICATE_REASON,)), val_wrong, TAUS)
+    chosen_without = choose_tau(sweep_without)
+    write_sweep(val_rows, val_charts, sweep_rows, chosen, sweep_without, chosen_without)
+    print(f"val without {DUPLICATE_REASON}: chosen tau {chosen_without.tau_pct:g}% "
+          f"(F1 {ratio(chosen_without.f1)})")
     print(f"val: {len(val_rows)} rows; chosen tau {chosen.tau_pct:g}% (precision {ratio(chosen.precision)}, "
           f"recall {ratio(chosen.recall)}, F1 {ratio(chosen.f1)})")
     if chosen.tau_pct != TAU_PCT:

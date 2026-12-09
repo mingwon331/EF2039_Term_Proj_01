@@ -232,8 +232,8 @@ tables, per-value errors and the chart:
 
 | Model | Parse success | Coverage | Capped mean | Mean error | Median error | Within 2% | Within 5% | Seconds per chart |
 |---|---|---|---|---|---|---|---|---|
-| DePlot | 100.0% | 97.7% | 4.44% | 32.82% | 0.17% | 93.1% | 93.8% | 13.5 |
-| UniChart | 99.2% | 95.8% | 10.43% | 24.48% | 0.25% | 73.3% | 79.7% | 17.3 |
+| DePlot | 100.0% | 97.6% | 4.53% | 32.86% | 0.17% | 93.0% | 93.7% | 13.5 |
+| UniChart | 99.2% | 94.7% | 11.48% | 24.72% | 0.25% | 72.4% | 78.7% | 17.3 |
 
 **Decision: DePlot is the AI path.** The selection rule ranks by the capped mean error
 (each error capped at 100% of the y range, a missing value counted as 100%) among the
@@ -278,9 +278,9 @@ not read counts as 100% off):
 
 | Values within 2% of the y range | Charts (values) | Result | Target |
 |---|---|---|---|
-| Bars, single series | 60 (481) | **94.4%** | >= 90% **PASS** |
+| Bars, single series | 60 (481) | **95.4%** | >= 90% **PASS** |
 | Bars, grouped | 120 (2231) | **99.7%** | >= 80% **PASS** |
-| Lines | 180 (3400) | **96.5%** | >= 80% **PASS** |
+| Lines | 180 (3400) | **97.6%** | >= 80% **PASS** |
 
 ```bash
 python scripts/evaluate_cv.py --chart-type bar --split train    # -> results/cv_path/bars_train_eval.md
@@ -291,8 +291,11 @@ Full stage tables, failure types and review grids:
 [bars](results/cv_path/bars_train_eval.md) ([grid](results/cv_path/review_bars.png)),
 [lines](results/cv_path/lines_train_eval.md) ([grid](results/cv_path/review_lines.png)).
 Main failures: tick labels misread by OCR (often small serif digits that lose a digit) give a
-wrong calibration whose misreadings still lie on one line (3 train bar and 5 line charts),
-and a legend that covers a mark hides it.
+wrong calibration whose misreadings still lie on one line (2 train bar and 3 line charts),
+and a legend that covers a mark hides it. When one label that lost a digit lets the decimal
+points put back on the others win with a scale ten times too small, the conflicting labels
+are read again on their own (`calibration.scale_conflict`); this fixed 3 of 5 such train
+charts and changed no val chart.
 
 ## Cross-check
 
@@ -300,7 +303,8 @@ Every value of DePlot's table is checked against the CV reading of the same imag
 (`chart_digitizer/crosscheck/`). The two tables are aligned first: series by the pairing
 with the lowest total disagreement (the CV path only knows "Series 1", "Series 2", ...),
 points by x label, then similar label, then by order when as many points are left on both
-sides. A value is **flagged** when
+sides; two different numbers never pair (2001 is not 2004, however similar). A value is
+**flagged** when
 
 - a) DePlot and the CV path differ by more than **τ** (% of the calibrated y range),
 - b) DePlot's value lies outside the calibrated axis range (2% margin) — this catches
@@ -312,17 +316,22 @@ sides. A value is **flagged** when
   1 by construction: in practice (e) fires only when there is no calibration. A wrong
   calibration whose misread ticks agree with each other is caught by a) and b) only; the
   number of ticks used is a feature for the learned classifier.
+- f) a label DePlot repeated is aligned with an OCR tick that reads differently
+  (`duplicate_label_mismatch`, described above). On val it raises F1 from 0.587 to 0.603,
+  so it is kept.
 
 τ was chosen on the validation split. A value is **wrong** when the reported (DePlot)
 value misses the truth by more than 2% of the y range, has no true value, or is a true
 value DePlot missed. Flagged against wrong over τ = 0.5–10%
 ([results/crosscheck/val_tau_sweep.md](results/crosscheck/val_tau_sweep.md)):
-τ = **2%** has the highest F1: precision **0.491**, recall **0.862**, F1 **0.626**
-(163 of the 189 wrong values flagged, and 169 of the 2088 right ones). A value left
-unflagged is wrong 1.3% of the time, against 8.3% over all values. On `val_0092` the nine
+τ = **2%** has the highest F1: precision **0.449**, recall **0.917**, F1 **0.603**
+(177 of the 193 wrong values flagged, and 217 of the 2109 right ones). A value left
+unflagged is wrong 0.8% of the time, against 8.4% over all values. On `val_0092` the nine
 values DePlot reads about 100 times too large are flagged (disagreement and outside the
-axis range) and the nine it reads right are not (`val_0092` is the demo chart the task
-named; its tick labels also guided the calibration's decimal-point rule). Most false
+axis range). Of the nine it reads right, five are not flagged and four are flagged as
+found by one path only: the OCR read the ticks 2001–2003 as 301–303, and different
+numbers never pair (`val_0092` is the demo chart the task named; its tick labels also
+guided the calibration's decimal-point rule). Most false
 alarms come from charts the CV path itself misreads (a tick label misread by a factor of
 10 scales its calibration, or a mark or x label it did not find); the learned classifier
 is meant to tell those apart.

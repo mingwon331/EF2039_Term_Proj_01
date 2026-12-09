@@ -4,9 +4,11 @@ The SAMPLE_* strings are real DePlot outputs on the committed samples (shortened
 other cases cover missing cells, decorated numbers and malformed output.
 """
 
+from types import SimpleNamespace
+
 import pytest
 
-from chart_digitizer.ai_path.deplot import deplot_output_truncated, parse_deplot_output
+from chart_digitizer.ai_path.deplot import DeplotRunner, deplot_output_truncated, parse_deplot_output
 from chart_digitizer.ai_path.table_parsing import TableParseError
 
 SAMPLE_0000_EMPTY_HEADER = (
@@ -126,7 +128,13 @@ def test_a_saved_output_within_two_tokens_of_the_limit_counts_as_truncated():
     assert deplot_output_truncated(" ".join(["w"] * 8), OneTokenPerWord(), max_new_tokens=10)
 
 
-def test_a_recorded_stop_at_the_limit_is_used_as_it_is():
-    assert deplot_output_truncated("a b c", OneTokenPerWord(), extra={"stopped_at_limit": True})
-    assert not deplot_output_truncated(" ".join(["w"] * 600), OneTokenPerWord(),
-                                       extra={"stopped_at_limit": False})
+def test_the_runner_decides_truncation_by_the_token_count_as_the_records_do():
+    # The records the flag classifier learns from carry no stop flag, so the app decides by the
+    # same re-encoded token count: the flag a new run records does not change the decision.
+    runner = object.__new__(DeplotRunner)          # the decision needs the tokenizer, not the model
+    runner.processor = SimpleNamespace(tokenizer=OneTokenPerWord())
+    runner.max_new_tokens = 10
+    runner.last_generation = {"stopped_at_limit": False}
+    assert runner.output_truncated(" ".join(["w"] * 8))
+    runner.last_generation = {"stopped_at_limit": True}
+    assert not runner.output_truncated("a b c")

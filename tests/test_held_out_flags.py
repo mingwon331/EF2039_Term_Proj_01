@@ -29,3 +29,20 @@ def test_row_recall_and_recall_including_absent_values_are_separate():
     assert "| All | 2 | 2 | 1 | 0 | 1 | 0 | 100.0% | 50.0% | 1 | 33.3% |" in report
     assert "All: undefined (0/0)" in report
     assert "| line | 1 | 0 | 0 | 0 | 0 | 0 | - | - | 1 | 0.0% |" in report
+
+
+def test_the_held_out_script_keeps_scoring_the_frozen_tau_rule():
+    from chart_digitizer.crosscheck.compare import CheckedValue
+    from scripts.evaluate_test_flags import frozen_rows
+
+    # duplicate_label_mismatch came after the first held-out evaluation: it is not part of its rule.
+    value = CheckedValue("S", "Series 1", "A", 1.0, 1.0, 0.0, ("duplicate_label_mismatch", "one_path"))
+    assert frozen_rows([{"value": value, "label": None}])[0]["value"].reasons == ("one_path",)
+
+
+def test_the_held_out_script_writes_outside_the_committed_results_by_default():
+    from scripts.crosscheck import RESULTS_DIR
+    from scripts.evaluate_test_flags import parse_arguments
+
+    out = parse_arguments([]).out
+    assert out.resolve() != RESULTS_DIR.resolve() and "outputs" in out.parts

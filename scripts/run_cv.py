@@ -31,8 +31,8 @@ SAVE_EVERY = 20
 def parse_arguments():
     """Read the command-line options."""
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--split", choices=("train", "val", "test"), required=True,
-                        help="split to read (test is reserved for the final evaluation)")
+    parser.add_argument("--split", choices=("train", "val", "test", "fresh"), required=True,
+                        help="split to read (test and fresh are reserved for the final evaluations)")
     parser.add_argument("--threads", type=int, default=None, help="CPU threads (default: half the cores)")
     parser.add_argument("--limit", type=int, default=None, help="only the first N charts (for a quick look)")
     return parser.parse_args()

@@ -2,8 +2,15 @@
 
 Run generate_charts.py, run_chart_model.py and run_cv.py on test first. This script
 reads their saved outputs, scores the app's flags and writes a per-row CSV and report.
+
+It scores the frozen rule of the first held-out evaluation (the reasons a-e at 2%): the
+reason duplicate_label_mismatch, added to the app after it, is taken out. It writes to
+outputs/test_flags/ unless --out says otherwise, so that the committed first held-out
+evaluation (results/crosscheck/test_flags.md, test_values.csv) is not overwritten.
 """
 
+import argparse
+import os
 import sys
 from pathlib import Path
 
@@ -11,9 +18,26 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO_ROOT))
 
 from chart_digitizer.crosscheck.compare import TAU_PCT
-from chart_digitizer.eval.flags import WRONG_PCT, sweep
+from chart_digitizer.eval.flags import WRONG_PCT, sweep, without_reasons
 from chart_digitizer.synth.dataset import SPLIT_SIZES, chart_id_for
 from scripts.crosscheck import RESULTS_DIR, check_split, load_deplot_tokenizer, percent, write_values
+
+OUT_DIR = REPO_ROOT / "outputs" / "test_flags"
+# Reasons the app gained after the first held-out evaluation: not part of its frozen rule.
+LATER_REASONS = ("duplicate_label_mismatch",)
+
+
+def parse_arguments(argv=None):
+    """--out: where to write the report and the per-row CSV."""
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--out", type=Path, default=OUT_DIR,
+                        help="output folder (default outputs/test_flags; the committed results are not overwritten)")
+    return parser.parse_args(argv)
+
+
+def frozen_rows(rows):
+    """The rows with the reasons added after the first held-out evaluation taken out (its frozen rule)."""
+    return [{**row, "value": without_reasons([row["value"]], LATER_REASONS)[0]} for row in rows]
 
 
 def verify_test_charts(charts):
@@ -26,7 +50,7 @@ def verify_test_charts(charts):
                          f"{len(actual - expected)} unexpected.")
 
 
-def render_report(rows, charts):
+def render_report(rows, charts, cases_link="test_cases/README.md"):
     """Count errors on emitted rows and separately account for missing values with no row."""
     lines = [
         "# Held-out flag evaluation",
@@ -63,21 +87,25 @@ def render_report(rows, charts):
         "",
         "False-positive rate among correct rows (FP divided by FP + TN): " + ", ".join(false_alarm_rates) + ".",
         "",
-        "[Per-row results](test_values.csv) · [Reviewed failure cases](test_cases/README.md)",
+        f"[Per-row results](test_values.csv) · [Reviewed failure cases]({cases_link})",
     ])
     return "\n".join(lines) + "\n"
 
 
 def main():
     """Evaluate only the test set without fitting a threshold or changing the extraction rules."""
+    arguments = parse_arguments()
     if (TAU_PCT, WRONG_PCT) != (2.0, 2.0):
         sys.exit("This frozen evaluation requires both the app threshold and the truth tolerance to be 2%.")
     rows, charts = check_split("test", load_deplot_tokenizer())
     verify_test_charts(charts)
-    report = render_report(rows, charts)
-    RESULTS_DIR.mkdir(parents=True, exist_ok=True)
-    write_values(RESULTS_DIR / "test_values.csv", rows, TAU_PCT)
-    (RESULTS_DIR / "test_flags.md").write_text(report, encoding="utf-8")
+    rows = frozen_rows(rows)
+    out = arguments.out
+    cases_link = Path(os.path.relpath(RESULTS_DIR / "test_cases" / "README.md", out)).as_posix()
+    report = render_report(rows, charts, cases_link)
+    out.mkdir(parents=True, exist_ok=True)
+    write_values(out / "test_values.csv", rows, TAU_PCT)
+    (out / "test_flags.md").write_text(report, encoding="utf-8")
     print(report)
 
 

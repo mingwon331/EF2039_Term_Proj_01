@@ -2,14 +2,17 @@
 
 DePlot (the AI path) writes the chart's table. The CV path reads the same image with its
 own geometry, the chart type found in the image (bars standing on the baseline, else
-lines). The cross-check aligns the two value by value and flags the values to verify
-(crosscheck/compare.py). The result is one row per value (series, x label, DePlot value,
-CV value, difference as % of the calibrated y range, flagged, reasons) and an overlay: the
-CV reading drawn on the chart, with every flagged value marked in red and labelled with
-the value DePlot gave.
+lines). The cross-check aligns the two value by value and lists the reasons to doubt each
+value (crosscheck/compare.py); the flag rule chosen on val (crosscheck/classifier.py, a
+decision tree) scores every value and flags the values to verify. The result is one row
+per value (series, x label, DePlot value, CV value, difference as % of the calibrated y
+range, flagged, reasons, score) and an overlay: the CV reading drawn on the chart, with
+every flagged value marked in red and labelled with the value DePlot gave.
 
-Both models load on first use (DePlot from the Hugging Face cache, EasyOCR from its model
-folder); stand-ins can be passed for tests.
+Both paths read the same 8-bit RGB image: 16-bit, float and one-channel images are
+converted (cv_path.pipeline.load_rgb), and a chart longer than MAX_IMAGE_SIDE on either
+side is scaled down first. Both models load on first use (DePlot from the Hugging Face
+cache, EasyOCR from its model folder); stand-ins can be passed for tests.
 """
 
 from __future__ import annotations
@@ -20,9 +23,15 @@ from dataclasses import dataclass
 import numpy as np
 
 from chart_digitizer.crosscheck.compare import TAU_PCT, cross_check, unique_labels
+from chart_digitizer.crosscheck.features import chart_features
 from chart_digitizer.cv_path.overlay import MISS_COLOR, draw_reading, format_value
 
-TABLE_COLUMNS = ("series", "ai_label", "ocr_label", "x_label", "deplot_value", "cv_value", "difference_pct", "flagged", "reasons")
+# Charts with a longer side are scaled down to it before both paths read them: a 4K screenshot
+# slows the CV path and OCR many times over and gives DePlot no more detail (it reads at most
+# 2048 patches). Every generated chart is smaller (at most 1327 px), so no result changes.
+MAX_IMAGE_SIDE = 2000
+TABLE_COLUMNS = ("series", "ai_label", "ocr_label", "x_label", "deplot_value", "cv_value", "difference_pct", "flagged", "reasons",
+                 "score")
 FLAG_COLOR = MISS_COLOR   # flagged values are red on the overlay
 
 
@@ -57,7 +66,7 @@ def status_notes(result):
 
 
 def table_rows(checked):
-    """One dict per CheckedValue with the TABLE_COLUMNS (CV values to 4 decimals, differences to 2)."""
+    """One dict per CheckedValue with the TABLE_COLUMNS (CV values to 4 decimals, differences to 2, scores to 3)."""
     return [{"series": value.series,
              "ai_label": value.ai_label,
              "ocr_label": value.ocr_label,
@@ -66,13 +75,34 @@ def table_rows(checked):
              "cv_value": None if value.cv_value is None else round(value.cv_value, 4),
              "difference_pct": None if value.disagreement_pct is None else round(value.disagreement_pct, 2),
              "flagged": value.flagged,
-             "reasons": ", ".join(value.reasons)}
+             "reasons": ", ".join(value.reasons),
+             "score": None if value.score is None else round(value.score, 3)}
             for value in checked]
 
 
+def scale_down(rgb, max_side):
+    """The RGB array with its longer side at most max_side, proportions kept.
+
+    Area averaging (PIL's box filter): every new pixel is the mean of the pixels it covers,
+    so edges blend but no color appears that the chart did not have nearby (no ringing).
+    """
+    from PIL import Image
+
+    height, width = rgb.shape[:2]
+    if max(height, width) <= max_side:
+        return rgb
+    scale = max_side / max(height, width)
+    size = (max(1, round(width * scale)), max(1, round(height * scale)))
+    return np.asarray(Image.fromarray(rgb).resize(size, Image.Resampling.BOX))
+
+
 def write_table_csv(rows, path):
-    """Write table rows as CSV with the TABLE_COLUMNS (empty cells for missing values)."""
-    with open(path, "w", encoding="utf-8", newline="") as csv_file:
+    """Write table rows as CSV with the TABLE_COLUMNS (empty cells for missing values).
+
+    UTF-8 with a byte order mark: without it, Excel on Korean Windows reads the file as cp949
+    and garbles every label outside ASCII.
+    """
+    with open(path, "w", encoding="utf-8-sig", newline="") as csv_file:
         writer = csv.DictWriter(csv_file, fieldnames=list(TABLE_COLUMNS))
         writer.writeheader()
         writer.writerows(rows)
@@ -137,10 +167,20 @@ def overlay_image(rgb, cv_reading, markers, scale=1.0):
 class ChartDigitizer:
     """Both reading paths, loaded once; digitize() reads a chart and cross-checks it."""
 
-    def __init__(self, deplot_runner=None, read_cv=None, tau_pct=TAU_PCT):
+    def __init__(self, deplot_runner=None, read_cv=None, tau_pct=TAU_PCT, flag_rule=None):
         self._deplot_runner = deplot_runner
         self._read_cv = read_cv
         self.tau_pct = tau_pct
+        self._flag_rule = flag_rule
+
+    @property
+    def flag_rule(self):
+        """The flag rule chosen on val (models/flag_classifier), loaded on first use."""
+        if self._flag_rule is None:
+            from chart_digitizer.crosscheck.classifier import load_final_rule
+
+            self._flag_rule = load_final_rule()
+        return self._flag_rule
 
     @property
     def deplot_runner(self):
@@ -168,20 +208,24 @@ class ChartDigitizer:
         from chart_digitizer.ai_path.table_parsing import TableParseError
         from chart_digitizer.cv_path.pipeline import load_rgb
 
-        rgb = load_rgb(image)
+        rgb = scale_down(load_rgb(image), MAX_IMAGE_SIDE)
 
         # AI path: DePlot's table (the last row is dropped if it stopped at the token limit).
         output = self.deplot_runner.generate(Image.fromarray(rgb))
-        truncated = bool(self.deplot_runner.last_generation.get("stopped_at_limit"))
+        # Cut at the token limit: decided by the re-encoded token count, as in the training records.
+        truncated = bool(self.deplot_runner.output_truncated(output))
         source_labels = {}
         try:
             deplot_table, parsed = parse_deplot_output(output, truncated=truncated, source_labels=source_labels), True
         except TableParseError:
             deplot_table, parsed = {}, False
 
-        # CV path, then the cross-check.
+        # CV path, then the cross-check: the reasons to doubt each value.
         cv_reading = self.read_cv(rgb)
-        checked = cross_check(deplot_table, parsed and not truncated, cv_reading.to_dict(), tau_pct=self.tau_pct,
+        reading = cv_reading.to_dict()
+        checked = cross_check(deplot_table, parsed and not truncated, reading, tau_pct=self.tau_pct,
                               source_labels=source_labels)
+        # The flag rule decides which values to flag, from the same features as its training records.
+        checked = self.flag_rule.apply(checked, chart_features(reading, deplot_table, truncated))
         return DigitizedChart(rgb=rgb, deplot_output=output, deplot_table=deplot_table, parsed=parsed,
                               truncated=truncated, cv_reading=cv_reading, checked=checked)

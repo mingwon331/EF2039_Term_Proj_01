@@ -3,8 +3,8 @@
 The two tables are aligned first. Series: the one-to-one pairing of DePlot series with CV
 series with the lowest total disagreement (eval.matching.best_assignment; series names are
 not compared: the CV path only knows "Series 1", "Series 2", ...). Points: by x label (equal,
-then similar), then by order when as many are left on both sides
-(eval.matching.match_points). The CV table keeps its unread categories (value None) during
+then similar), then by order when as many are left on both sides; two different numbers
+never pair (eval.matching.match_points). The CV table keeps its unread categories (value None) during
 the alignment, so that a point the CV path could not read does not shift the pairing by
 order.
 
@@ -35,12 +35,18 @@ TAU_PCT = 2.0                # flag threshold on the disagreement, % of the cali
 OUTSIDE_MARGIN_SHARE = 0.02  # a DePlot value this share of the range beyond the axis ends is outside it
 MIN_TICKS = 2
 MIN_R_SQUARED = 0.999        # tick labels on one straight line give an R^2 of 1 up to rounding
-REASONS = ("disagreement", "outside_axis", "one_path", "deplot_unparsed", "weak_calibration")
+# Every reason a value can be flagged for (a-e above, then the repeated-label check).
+REASONS = ("disagreement", "outside_axis", "one_path", "deplot_unparsed", "weak_calibration",
+           "duplicate_label_mismatch")
 
 
 @dataclass(frozen=True)
 class CheckedValue:
-    """One value of the chart as both paths read it, and why it is flagged (empty: not flagged)."""
+    """One value of the chart as both paths read it and the reasons to doubt it.
+
+    Without a flag rule's decision a value is flagged when it has a reason; the app's flag
+    rule (crosscheck/classifier.py) sets decision and, for a classifier, its score.
+    """
 
     series: str                 # DePlot series name (the CV series name for a value only CV found)
     cv_series: str | None
@@ -54,9 +60,12 @@ class CheckedValue:
     ai_label: str | None = None     # literal labels before either path disambiguated repeats
     ocr_label: str | None = None
 
+    score: float | None = None      # the flag classifier's score (higher: more suspect; not a probability)
+    decision: bool | None = None    # the flag rule's decision (None: flagged when it has a reason)
+
     @property
     def flagged(self):
-        return bool(self.reasons)
+        return bool(self.reasons) if self.decision is None else self.decision
 
 
 def unique_labels(categories):

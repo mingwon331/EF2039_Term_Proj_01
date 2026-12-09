@@ -196,3 +196,76 @@ def test_a_transparent_background_is_read_as_white(tmp_path, mode):
         rgb = load_rgb(source)
         assert rgb.shape == (20, 20, 3)
         assert tuple(rgb[0, 0]) == (255, 255, 255) and tuple(rgb[10, 10]) == (30, 30, 30)
+
+
+def test_16_bit_one_channel_and_float_images_keep_their_gray_levels(tmp_path):
+    from chart_digitizer.cv_path.pipeline import load_rgb
+
+    # A 16-bit grayscale PNG used to load as all white; one-channel and float arrays passed through.
+    Image.fromarray(np.array([[0, 32768, 65535]], dtype=np.uint16)).save(tmp_path / "gray16.png")
+    assert load_rgb(tmp_path / "gray16.png").tolist() == [[[0, 0, 0], [128, 128, 128], [255, 255, 255]]]
+    assert load_rgb(np.array([[0, 32768, 65535]], dtype=np.uint16))[0, :, 0].tolist() == [0, 128, 255]
+    one_channel = load_rgb(np.array([[[0], [255]]], dtype=np.uint8))
+    assert one_channel.shape == (1, 2, 3) and one_channel.dtype == np.uint8
+    gray_floats = load_rgb(np.array([[0.0, 0.5, 1.0]], dtype=np.float32))
+    assert gray_floats.dtype == np.uint8 and gray_floats[0, :, 0].tolist() == [0, 128, 255]
+
+
+def bar_chart_on_a_0_to_200_axis():
+    """A bar chart with axis lines and y ticks 0, 50, 100, 150, 200."""
+    figure = Figure(figsize=(5, 3.5), dpi=100, facecolor="#ffffff")
+    canvas = FigureCanvasAgg(figure)
+    ax = figure.add_subplot()
+    ax.bar(range(3), [120, 60, 180], color="#1f77b4", width=0.6)
+    ax.set_ylim(0, 200)
+    ax.set_yticks([0, 50, 100, 150, 200])
+    canvas.draw()
+    return np.asarray(canvas.buffer_rgba())[..., :3].copy()
+
+
+def test_a_y_tick_label_read_again_on_its_own_gives_its_text(text_reader):
+    from chart_digitizer.cv_path.plot_area import find_y_tick_marks
+
+    rgb = bar_chart_on_a_0_to_200_axis()
+    plot_area = find_plot_area(rgb)
+    rows = find_y_tick_marks(rgb, plot_area)
+    rereads = text_reader.reread_y_tick_labels(rgb, plot_area, rows)
+    # One reading per zoom for every tick, each the label's text.
+    assert [[text for text, _ in candidates] for candidates in rereads] == [
+        [label] * 2 for label in ["200", "150", "100", "50", "0"]]
+    assert all(confidence > 0.5 for candidates in rereads for _, confidence in candidates)
+
+
+def test_a_scale_conflict_is_settled_by_reading_the_conflicting_label_again():
+    from chart_digitizer.cv_path.axis_text import assign_y_tick_labels
+    from chart_digitizer.cv_path.calibration import fit_calibration
+    from chart_digitizer.cv_path.pipeline import recheck_scale
+    from chart_digitizer.cv_path.plot_area import PlotArea
+
+    class Box:
+        def __init__(self, text, row):
+            self.text, self.confidence, self.center_y, self.height, self.right = text, 0.99, row, 10.0, 50.0
+
+    class Rereader:
+        """Reads every label it is asked to read again as one text, and remembers the rows."""
+
+        def __init__(self, text):
+            self.text, self.rows = text, None
+
+        def reread_y_tick_labels(self, rgb, plot_area, rows):
+            self.rows = list(rows)
+            return [[(self.text, 0.97)] for _ in rows]
+
+    rows = [10.0 + 40.0 * index for index in range(6)]
+    plot_area = PlotArea(60.0, 0.0, 300.0, 220.0, "axis lines", 60, 220)
+    rgb = np.full((240, 320, 3), 255, dtype=np.uint8)
+    misread = assign_y_tick_labels([Box(text, row) for text, row in zip(["500", "400", "300", "20", "100", "0"], rows)], rows)
+    reader = Rereader("200")
+    ticks, calibration, note = recheck_scale(rgb, reader, plot_area, misread, fit_calibration(misread))
+    assert reader.rows == [130.0] and calibration.value_at(10.0) == pytest.approx(500.0)
+    assert ticks[3].text == "200" and "20" in note and "200" in note
+    # Labels read right: nothing to read again, nothing changes.
+    right = assign_y_tick_labels([Box(text, row) for text, row in zip(["500", "400", "300", "200", "100", "0"], rows)], rows)
+    reader = Rereader("999")
+    fit = fit_calibration(right)
+    assert recheck_scale(rgb, reader, plot_area, right, fit) == (right, fit, None) and reader.rows is None

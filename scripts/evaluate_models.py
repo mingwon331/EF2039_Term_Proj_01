@@ -57,7 +57,7 @@ def parse_arguments():
 def output_truncated(model_name, record, deplot_tokenizer):
     """Whether a saved output stopped at its model's length limit (not known for OneChart)."""
     if model_name == "deplot":
-        return deplot_output_truncated(record["raw_output"], deplot_tokenizer, extra=record.get("extra"))
+        return deplot_output_truncated(record["raw_output"], deplot_tokenizer)
     if model_name == "unichart":
         return unichart_output_truncated(record["raw_output"])
     return False

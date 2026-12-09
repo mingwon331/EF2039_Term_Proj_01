@@ -10,8 +10,10 @@ DePlot writes rows separated by the token "<0x0A>" (a newline) and cells separat
 
 DePlot writes at most max_new_tokens (512) tokens. An output that stops there instead of
 at the end token is truncated: its table is incomplete and its last row may end inside a
-number. The runner records this for every new reading; for readings saved without it,
-deplot_output_truncated encodes the text again to count its tokens.
+number. Whether an output was cut is decided the same way everywhere (the stored readings
+the training records come from, new runs and the app): deplot_output_truncated encodes the
+text again and counts its tokens. New runs also record the exact stop (stopped_at_limit),
+for information only, since the stored readings were made without it.
 """
 
 import re
@@ -53,14 +55,13 @@ def parse_deplot_output(raw_output, truncated=False, *, source_labels=None):
     return table_from_rows(cell_rows[0], cell_rows[1:], source_labels=source_labels)
 
 
-def deplot_output_truncated(raw_output, tokenizer, extra=None, max_new_tokens=DEPLOT_MAX_NEW_TOKENS):
+def deplot_output_truncated(raw_output, tokenizer, max_new_tokens=DEPLOT_MAX_NEW_TOKENS):
     """True when DePlot stopped at the token limit instead of finishing its table.
 
-    Readings that recorded stopped_at_limit (in extra) are taken as they are. Older
-    readings are judged by encoding their text again with DePlot's tokenizer.
+    The text is encoded again with DePlot's tokenizer, which gives back 0-1 tokens fewer
+    than were generated (hence TOKEN_COUNT_MARGIN). Every reading is judged this way, with
+    or without a recorded stop, so that the app and the training records agree.
     """
-    if extra and "stopped_at_limit" in extra:
-        return bool(extra["stopped_at_limit"])
     token_count = len(tokenizer(raw_output, add_special_tokens=False)["input_ids"])
     return token_count >= max_new_tokens - TOKEN_COUNT_MARGIN
 
@@ -111,10 +112,14 @@ class DeplotRunner:
         }
         return self.processor.decode(token_ids, skip_special_tokens=True)
 
+    def output_truncated(self, raw_output):
+        """deplot_output_truncated with this runner's tokenizer and token limit (the app's rule)."""
+        return deplot_output_truncated(raw_output, self.processor.tokenizer, self.max_new_tokens)
+
     def run(self, image_path):
         """Read one chart image file: raw output, parsed table, inference time, and token count."""
         def parse_output(raw_output):
-            return parse_deplot_output(raw_output, truncated=self.last_generation["stopped_at_limit"])
+            return parse_deplot_output(raw_output, truncated=self.output_truncated(raw_output))
 
         reading = read_chart_image(self.model_name, self.generate, parse_output, image_path)
         reading.extra.update(self.last_generation)

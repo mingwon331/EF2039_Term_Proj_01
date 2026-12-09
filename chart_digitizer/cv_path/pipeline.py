@@ -4,6 +4,8 @@ Steps:
 1. plot area from the axis lines; without axis lines, from the positions of the y tick
    labels (a right-aligned column of numbers that fit one line);
 2. y tick marks and their labels (EasyOCR), then the calibration (least squares + RANSAC);
+   when the winning line rests on a dropped digit (calibration.scale_conflict), the
+   conflicting labels are read again on their own before the calibration is accepted;
 3. x tick marks and their labels;
 4. mark colors (K-means), one per series;
 5. bars: the bars standing on the baseline, each in its series (color) and category
@@ -30,7 +32,7 @@ from PIL import Image
 
 from chart_digitizer.cv_path.axis_text import Y_TICK_ALLOWLIST, assign_y_tick_labels
 from chart_digitizer.cv_path.bars import detect_bars
-from chart_digitizer.cv_path.calibration import fit_calibration
+from chart_digitizer.cv_path.calibration import fit_calibration, resolve_scale_conflict, scale_conflict
 from chart_digitizer.cv_path.colors import find_line_colors, find_mark_colors
 from chart_digitizer.cv_path.lines import detect_line_points, fill_even_spacing, legend_exclusions
 from chart_digitizer.cv_path.plot_area import PlotArea, find_plot_area, find_x_tick_marks, find_y_tick_marks
@@ -105,17 +107,54 @@ class CvReading:
         }
 
 
+# PIL modes with more than 8 bits per pixel: 32-bit integers (16-bit PNGs open as "I" or
+# "I;16"), 16-bit integers in either byte order, and 32-bit floats.
+HIGH_DEPTH_MODES = ("I", "I;16", "I;16L", "I;16B", "I;16N", "F")
+
+
 def load_rgb(image):
-    """An RGB uint8 array from a path, a PIL image or an array; transparent parts become white."""
+    """An RGB uint8 array from a path, a PIL image or an array; transparent parts become white.
+
+    16-bit and float images keep their gray levels (rescaled to 0-255 instead of clipped,
+    which made a 16-bit chart all white), and one-channel arrays become gray RGB.
+    """
     if isinstance(image, (str, Path)):
         with Image.open(image) as opened:
-            return np.asarray(opaque_rgb(opened))
+            return np.asarray(opaque_rgb(eight_bit_image(opened)))
     if isinstance(image, Image.Image):
-        return np.asarray(opaque_rgb(image))
-    array = np.asarray(image)
-    if array.ndim == 3 and array.shape[2] == 4 and array.dtype == np.uint8:
+        return np.asarray(opaque_rgb(eight_bit_image(image)))
+    array = eight_bit_levels(np.asarray(image))
+    if array.ndim == 3 and array.shape[2] == 1:     # one channel: (height, width, 1)
+        array = array[..., 0]
+    if array.ndim == 3 and array.shape[2] == 4:
         return np.asarray(opaque_rgb(Image.fromarray(array, "RGBA")))
     return array[..., :3] if array.ndim == 3 else np.stack([array] * 3, axis=-1)
+
+
+def eight_bit_levels(array):
+    """An array's levels on the 0-255 scale as uint8.
+
+    Floats are fractions of white when none exceeds 1, else levels already on 0-255;
+    16-bit integers (or any integers above 255) are divided by 257, so 65535 becomes 255.
+    """
+    if array.dtype == np.uint8:
+        return array
+    if array.dtype == np.bool_:
+        return array.astype(np.uint8) * 255
+    if np.issubdtype(array.dtype, np.floating):
+        array = np.nan_to_num(array.astype(np.float64))
+        scale = 255.0 if array.size and array.max() <= 1.0 else 1.0
+    else:
+        sixteen_bit = array.dtype.itemsize == 2 or (array.size and array.max() > 255)
+        scale = 1 / 257 if sixteen_bit else 1.0
+    return np.clip(np.rint(array * scale), 0, 255).astype(np.uint8)
+
+
+def eight_bit_image(image):
+    """A PIL image with 8-bit levels: a 16-bit, 32-bit or float gray image becomes mode L."""
+    if image.mode in HIGH_DEPTH_MODES:
+        return Image.fromarray(eight_bit_levels(np.asarray(image)))
+    return image
 
 
 def opaque_rgb(image):
@@ -207,12 +246,37 @@ def read_axes(rgb, text_reader, reading):
         reading.notes.append("no axis lines: plot area from the tick-label positions")
         y_tick_rows = [tick.pixel for tick in reading.y_ticks]
 
-    # 2. Calibration from the tick labels.
+    # 2. Calibration from the tick labels; a scale resting on a dropped digit is checked again.
     reading.calibration = fit_calibration(reading.y_ticks)
     if reading.calibration is None:
         reading.notes.append("fewer than 2 tick labels agree on one line: no calibration")
         return None
+    if plot_area.left_axis_column >= 0:
+        reading.y_ticks, reading.calibration, note = recheck_scale(rgb, text_reader, plot_area, reading.y_ticks,
+                                                                   reading.calibration)
+        if note:
+            reading.notes.append(note)
     return y_tick_rows
+
+
+def recheck_scale(rgb, text_reader, plot_area, ticks, calibration):
+    """Step 2b: (ticks, calibration, note) after reading again the labels of a scale conflict.
+
+    One label that lost a digit ("90" read as "9") can let the others' decimal-point
+    alternatives (110, 100, 80 taken as 11.0, 10.0, 8.0) win with a scale ten times too
+    small. The labels off the line of the literal readings are read again; a new reading
+    is kept only if it lies on that line (calibration.resolve_scale_conflict). The note
+    says what changed (None: nothing).
+    """
+    conflicts = scale_conflict(ticks, calibration)
+    if not conflicts:
+        return ticks, calibration, None
+    rereads = text_reader.reread_y_tick_labels(rgb, plot_area, [ticks[index].pixel for index in conflicts])
+    new_ticks, new_calibration = resolve_scale_conflict(ticks, calibration, dict(zip(conflicts, rereads)))
+    if new_calibration is calibration:
+        return ticks, calibration, None
+    changes = ", ".join(f"'{old.text}' as '{new.text}'" for old, new in zip(ticks, new_ticks) if old is not new)
+    return new_ticks, new_calibration, f"y tick labels read again: {changes}"
 
 
 def fill_table(reading, category_count):

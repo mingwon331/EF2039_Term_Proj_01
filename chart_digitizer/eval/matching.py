@@ -9,6 +9,9 @@ Points, in three passes:
    FUZZY_MAX_DISTANCE), most similar first, so that one misread label ("Wad" for "Wed")
    is paired without disturbing the other points;
 3. the points still left, by position, when both sides have the same number left.
+Two labels that are both plain numbers pair in pass 1 only, when they are the same number:
+2001 and 2004 are different categories however similar their digits, so passes 2 and 3
+never pair them (a misread "20O1" is text, and can still pair with "2001" by similarity).
 Points left after that count as missing. Every pair records the pass that paired it.
 """
 
@@ -53,6 +56,11 @@ def normalize_label(label):
     return text
 
 
+def is_number_label(label):
+    """True when the label is a plain number ("2001", "1.5"): such labels pair only when equal."""
+    return PLAIN_NUMBER.fullmatch(WHITESPACE.sub(" ", str(label)).strip()) is not None
+
+
 def edit_distance(text_a, text_b):
     """Levenshtein distance: the fewest single-character insertions, deletions and substitutions."""
     previous_row = list(range(len(text_b) + 1))
@@ -81,6 +89,8 @@ def match_points(gt_points, pred_points):
     """
     gt_labels, pred_labels = list(gt_points), list(pred_points)
     pred_keys = [normalize_label(label) for label in pred_labels]
+    gt_numbers = [is_number_label(label) for label in gt_labels]
+    pred_numbers = [is_number_label(label) for label in pred_labels]
     partner = {}                                  # true index -> (predicted index, method)
     free_pred = list(range(len(pred_labels)))     # unpaired predicted points, in reading order
 
@@ -93,10 +103,11 @@ def match_points(gt_points, pred_points):
             free_pred.remove(pred_index)
 
     # 2. Similar labels among the points left: most similar first, ties by closest position.
+    #    Two different numbers are never similar labels.
     candidates = sorted(
         (label_distance(gt_labels[gt_index], pred_labels[pred_index]), abs(gt_index - pred_index), gt_index, pred_index)
         for gt_index in range(len(gt_labels)) if gt_index not in partner
-        for pred_index in free_pred)
+        for pred_index in free_pred if not (gt_numbers[gt_index] and pred_numbers[pred_index]))
     for distance, _, gt_index, pred_index in candidates:
         if distance > FUZZY_MAX_DISTANCE:
             break
@@ -104,11 +115,13 @@ def match_points(gt_points, pred_points):
             partner[gt_index] = (pred_index, "fuzzy")
             free_pred.remove(pred_index)
 
-    # 3. Position: the points still left pair in reading order if both sides have as many left.
+    # 3. Position: the points still left pair in reading order if both sides have as many left
+    #    (two different numbers excepted: they stay unpaired).
     free_gt = [index for index in range(len(gt_labels)) if index not in partner]
     if free_gt and len(free_gt) == len(free_pred):
         for gt_index, pred_index in zip(free_gt, free_pred):
-            partner[gt_index] = (pred_index, "order")
+            if not (gt_numbers[gt_index] and pred_numbers[pred_index]):
+                partner[gt_index] = (pred_index, "order")
 
     return [PointMatch(gt_label, pred_labels[partner[index][0]], partner[index][1]) if index in partner
             else PointMatch(gt_label, None, "missing")
