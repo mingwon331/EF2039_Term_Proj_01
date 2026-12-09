@@ -42,7 +42,11 @@ REASONS = ("disagreement", "outside_axis", "one_path", "deplot_unparsed", "weak_
 
 @dataclass(frozen=True)
 class CheckedValue:
-    """One value of the chart as both paths read it, and why it is flagged (empty: not flagged)."""
+    """One value of the chart as both paths read it and the reasons to doubt it.
+
+    Without a flag rule's decision a value is flagged when it has a reason; the app's flag
+    rule (crosscheck/classifier.py) sets decision and, for a classifier, its score.
+    """
 
     series: str                 # DePlot series name (the CV series name for a value only CV found)
     cv_series: str | None
@@ -56,9 +60,12 @@ class CheckedValue:
     ai_label: str | None = None     # literal labels before either path disambiguated repeats
     ocr_label: str | None = None
 
+    score: float | None = None      # the flag classifier's chance that DePlot's value is wrong
+    decision: bool | None = None    # the flag rule's decision (None: flagged when it has a reason)
+
     @property
     def flagged(self):
-        return bool(self.reasons)
+        return bool(self.reasons) if self.decision is None else self.decision
 
 
 def unique_labels(categories):
