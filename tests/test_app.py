@@ -7,6 +7,7 @@ import numpy as np
 import pandas as pd
 
 import app
+from chart_digitizer.crosscheck.classifier import FinalFlagRule
 from chart_digitizer.cv_path.bars import DetectedBar
 from chart_digitizer.cv_path.calibration import AxisCalibration, TickReading
 from chart_digitizer.cv_path.pipeline import CvReading
@@ -48,7 +49,9 @@ def test_the_examples_are_the_sample_charts_with_val_0092_first():
 
 
 def test_one_analysis_gives_the_overlay_the_table_and_the_csv():
-    digitizer = ChartDigitizer(deplot_runner=FakeDeplot(), read_cv=cv_reading)
+    # The reason rule, so that the flags below do not depend on the trained classifier.
+    digitizer = ChartDigitizer(deplot_runner=FakeDeplot(), read_cv=cv_reading,
+                               flag_rule=FinalFlagRule("tau + duplicate"))
     overlay, table, csv_path, summary = app.analyze(digitizer, IMAGE)
     assert overlay.shape == (240, 320, 3)
     assert list(table.columns) == list(TABLE_COLUMNS)

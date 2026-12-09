@@ -3,9 +3,10 @@
     python -m chart_digitizer.cli chart.png --out table.csv [--overlay overlay.png]
 
 One row per value: series, x label, DePlot value, CV value, difference (% of the
-calibrated y range), flagged and the reasons (see chart_digitizer/digitize.py); what went
-wrong, if anything, is printed, and the exit code is 1 when neither path read a value. The
-models run on half the CPU cores at below-normal priority.
+calibrated y range), flagged, the reasons and the flag rule's score (see
+chart_digitizer/digitize.py); what went wrong, if anything, is printed, and the exit code
+is 1 when neither path read a value. The models run on half the CPU cores at below-normal
+priority.
 """
 
 import argparse
@@ -61,8 +62,10 @@ def main(argv=None, digitizer=None):
         print(f"  note: {note}")
     for row in rows:
         if row["flagged"]:
+            score = "" if row["score"] is None else f"score {row['score']:.2f}"
+            evidence = "; ".join(part for part in (row["reasons"], score) if part)
             print(f"  flagged: {row['series']} / {row['x_label']}: DePlot {row['deplot_value']}, "
-                  f"CV {row['cv_value']} ({row['reasons']})")
+                  f"CV {row['cv_value']} ({evidence})")
     return 0 if rows else 1
 
 

@@ -46,8 +46,17 @@ def test_table_rows_show_both_values_the_difference_and_the_reasons():
                        checked("B", 150.0, 2.0, ["disagreement", "outside_axis"], disagreement=7400.0)])
     assert list(rows[0]) == list(TABLE_COLUMNS)
     assert rows[0] == {"series": "Sales", "ai_label": None, "ocr_label": None, "x_label": "A", "deplot_value": 1.5, "cv_value": 1.5,
-                       "difference_pct": 0.0, "flagged": False, "reasons": ""}
+                       "difference_pct": 0.0, "flagged": False, "reasons": "", "score": None}
     assert rows[1]["flagged"] and rows[1]["reasons"] == "disagreement, outside_axis"
+
+
+def test_table_rows_show_the_flag_rule_score_beside_the_reasons():
+    from dataclasses import replace
+
+    rows = table_rows([replace(checked("A", 1.5, 1.5, disagreement=0.0), score=0.01234, decision=False),
+                       replace(checked("B", 1.6, 1.5, disagreement=1.9), score=0.97332, decision=True)])
+    assert list(TABLE_COLUMNS).index("score") == list(TABLE_COLUMNS).index("reasons") + 1
+    assert [(row["flagged"], row["reasons"], row["score"]) for row in rows] == [(False, "", 0.012), (True, "", 0.973)]
 
 
 def test_value_positions_are_bar_tops_and_line_points_under_unique_labels():
@@ -112,6 +121,27 @@ def test_digitize_cross_checks_the_deplot_table_with_the_cv_reading():
     assert result.deplot_table == {"Sales": {"A": 1.5, "B": 150.0}} and result.deplot_ok
     assert [(value.x_label, value.reasons) for value in result.checked] == [
         ("A", ()), ("B", ("disagreement", "outside_axis"))]
+
+
+def test_digitize_flags_with_its_final_rule_and_gives_its_scores():
+    from chart_digitizer.crosscheck.classifier import FinalFlagRule
+
+    class SameScore:
+        """A stand-in classifier that scores every value 0.9 (threshold 0.5)."""
+
+        threshold = 0.5
+
+        def __init__(self, score):
+            self.score = score
+
+        def scores(self, features):
+            return np.full(len(features), self.score)
+
+    reading = reading_dict(series_names=["Series 1"], categories=["A", "B"], values={"Series 1": [1.5, 2.0]})
+    result = ChartDigitizer(deplot_runner=FakeDeplot(OUTPUT), read_cv=lambda rgb: FakeCvReading(reading),
+                            flag_rule=FinalFlagRule("decision tree", SameScore(0.9))).digitize(IMAGE)
+    assert [(value.x_label, value.flagged, value.score) for value in result.checked] == [("A", True, 0.9),
+                                                                                         ("B", True, 0.9)]
 
 
 def test_a_truncated_deplot_output_flags_every_value():

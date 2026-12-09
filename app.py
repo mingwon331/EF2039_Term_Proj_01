@@ -4,8 +4,8 @@
 
 The page shows the overlay (what the CV path read, drawn on the chart; flagged values are
 red x marks labelled with the value DePlot gave), the table (series, x label, DePlot
-value, CV value, difference as % of the calibrated y range, flagged, reasons) and the
-table as a CSV download. The examples are the sample charts of data/samples, val_0092
+value, CV value, difference as % of the calibrated y range, flagged, reasons, the flag
+rule's score) and the table as a CSV download. The examples are the sample charts of data/samples, val_0092
 first: DePlot reads its "1.5" as 150, which lies outside the calibrated axis range.
 
 The models load on the first request and run on half the CPU cores at below-normal
@@ -25,9 +25,11 @@ OVERLAY_SCALE = 2.0
 INTRODUCTION = """# Chart digitizer
 Upload a bar or line chart. **DePlot** (an image-to-table model) reads its table; the **CV path**
 (plot area, OCR of the tick labels, axis calibration, bars or lines by color) reads the same chart on
-its own, and the two are compared value by value. A value is **flagged** when the two differ by more
-than the threshold, when DePlot's value lies outside the axis range, when only one of them found it,
-when DePlot's output was cut off or unreadable, or when the axis calibration is weak.
+its own, and the two are compared value by value. The comparison lists **reasons** to doubt a value:
+the two differ by more than 2% of the axis range, DePlot's value lies outside the axis range, only one
+of them found it, DePlot's output was cut off or unreadable, or the axis calibration is weak. A decision
+tree trained on these checks gives every value a **score**, its estimate that DePlot's value is wrong;
+a value is **flagged** when its score reaches the threshold chosen on validation charts.
 Compare **ai_label** (DePlot) with **ocr_label** (the matched x-axis tick). A repeated AI label
 paired with different tick text gets **duplicate_label_mismatch**, even if the values agree.
 An empty label means that path supplied no text. **x_label** is the unique row key.
