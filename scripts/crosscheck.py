@@ -37,11 +37,11 @@ from chart_digitizer.ai_path.deplot import (  # noqa: E402
     deplot_output_truncated, load_deplot_tokenizer, parse_deplot_output)
 from chart_digitizer.ai_path.reading import load_model_records  # noqa: E402
 from chart_digitizer.ai_path.table_parsing import TableParseError  # noqa: E402
-from chart_digitizer.crosscheck.compare import REASONS, TAU_PCT, cross_check  # noqa: E402
+from chart_digitizer.crosscheck.compare import REASONS, TAU_PCT, cross_check, cv_table  # noqa: E402
 from chart_digitizer.crosscheck.features import chart_features  # noqa: E402
 from chart_digitizer.eval.flags import (  # noqa: E402
     WRONG_PCT, choose_tau, flagged_at, label_values, reasons_at, sweep, without_reasons)
-from chart_digitizer.eval.metrics import ground_truth_table  # noqa: E402
+from chart_digitizer.eval.metrics import evaluate_chart, ground_truth_table  # noqa: E402
 from chart_digitizer.synth.dataset import read_index  # noqa: E402
 from chart_digitizer.synth.ground_truth import ChartGroundTruth  # noqa: E402
 
@@ -92,6 +92,7 @@ def check_split(split, tokenizer):
     """Cross-check every chart of a split; return (rows, checked values, chart summaries).
 
     A row holds the CheckedValue, its TruthLabel, the chart's features and the true chart type.
+    A chart summary also holds the CV path's error per true value (cv_path_errors).
     """
     index_rows = [row for row in read_index(DATA_DIR / "index.csv") if row["split"] == split]
     records = load_model_records(RAW_DIR, ["deplot"], split).get("deplot", {})
@@ -117,8 +118,27 @@ def check_split(split, tokenizer):
                          "parsed": parsed, "true_chart_type": index_row["chart_type"]})
         charts.append({"chart_id": chart_id, "true_chart_type": index_row["chart_type"],
                        "detected_chart_type": reading.get("chart_type"), "truncated": truncated,
-                       "parsed": parsed, "uncovered": uncovered})
+                       "parsed": parsed, "uncovered": uncovered,
+                       "cv_errors": cv_path_errors(ground_truth, read_values(reading))})
     return rows, charts
+
+
+def read_values(reading):
+    """The values a CV reading gives: {series: {x label: value}}, without the points it could not read."""
+    values = {name: {label: value for label, value in points.items() if value is not None}
+              for name, points in cv_table(reading).items()}
+    return {name: points for name, points in values.items() if points}
+
+
+def cv_path_errors(ground_truth, table):
+    """The CV path's error per true value (% of the y range; NaN where it gave none), scored on its own.
+
+    The table ({series: {x label: value}}) is matched to the truth as a chart-to-table
+    model's table is in the model selection (chart_digitizer.eval.metrics), not through the
+    rows the cross-check aligned with DePlot's values.
+    """
+    value_rows, _ = evaluate_chart("CV path", ground_truth, table, parsed=True, seconds=0.0)
+    return [math.nan if row["norm_error_pct"] is None else float(row["norm_error_pct"]) for row in value_rows]
 
 
 def number(value, digits=4):

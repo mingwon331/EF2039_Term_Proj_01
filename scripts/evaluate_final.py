@@ -41,7 +41,7 @@ sys.path.insert(0, str(REPO_ROOT))
 from chart_digitizer.crosscheck.classifier import (  # noqa: E402
     MODELS_DIR, FlagClassifier, fused_values, load_final_rule, record_features)
 from chart_digitizer.crosscheck.compare import REASONS, TAU_PCT  # noqa: E402
-from chart_digitizer.eval.flags import WRONG_PCT, without_reasons  # noqa: E402
+from chart_digitizer.eval.flags import WRONG_PCT, scored_once, without_reasons  # noqa: E402
 from chart_digitizer.synth.dataset import FRESH_SIZE, SPLIT_SIZES, chart_id_for  # noqa: E402
 
 OUT_DIR = REPO_ROOT / "results" / "final_eval"
@@ -181,23 +181,32 @@ def rule_flags(records, features, final_name):
     return flags, scores, thresholds
 
 
-def value_errors(records, final_flags, uncovered):
-    """{chart type: {method: error_summary}} for DePlot, the CV path and the fused table."""
-    has_truth = records["true_value"].notna().to_numpy()
+def value_errors(records, final_flags, uncovered, cv_errors):
+    """({chart type: {method: error_summary}}, {method: every error}) of DePlot, the CV path and the fused table.
+
+    DePlot and the fused table are scored through the per-value records, each true value
+    once (scored_once), the true values no row stands for (uncovered) counted as missing.
+    The CV path is scored against the truth on its own (cv_errors: {chart type: its error
+    per true value, NaN where it gave none}, from check_split).
+    """
+    scored = scored_once(records["deplot_value"], records["true_value"], records["wrong"])
     truth = records["true_value"].to_numpy(dtype=float)
     y_range = records["true_y_range"].to_numpy(dtype=float)
     deplot, cv = records["deplot_value"].to_numpy(dtype=float), records["cv_value"].to_numpy(dtype=float)
-    reported = {"DePlot": deplot, "CV path": cv, "fused": fused_values(deplot, cv, final_flags)}
-    summaries = {}
+    reported = {"DePlot": deplot, "fused": fused_values(deplot, cv, final_flags)}
+    summaries, errors = {}, {}
     for kind in KINDS:
-        chosen = has_truth & ((records["true_chart_type"] == kind).to_numpy() if kind != "All" else True)
-        missing_extra = uncovered[kind]
-        summaries[kind] = {method: error_summary(100.0 * np.abs(values[chosen] - truth[chosen]) / y_range[chosen],
-                                                 missing_extra)
-                           for method, values in reported.items()}
-    errors = {method: np.concatenate([100.0 * np.abs(values[has_truth] - truth[has_truth]) / y_range[has_truth],
-                                      np.full(uncovered["All"], np.nan)])
-              for method, values in reported.items()}
+        chosen = scored & ((records["true_chart_type"] == kind).to_numpy() if kind != "All" else True)
+        row_errors = {method: 100.0 * np.abs(values[chosen] - truth[chosen]) / y_range[chosen]
+                      for method, values in reported.items()}
+        summaries[kind] = {"DePlot": error_summary(row_errors["DePlot"], uncovered[kind]),
+                           "CV path": error_summary(cv_errors[kind]),
+                           "fused": error_summary(row_errors["fused"], uncovered[kind])}
+        if kind == "All":
+            errors = {method: np.concatenate([row_errors[method], np.full(uncovered[kind], np.nan)])
+                      for method in reported}
+            errors = {"DePlot": errors["DePlot"], "CV path": np.asarray(cv_errors[kind], dtype=float),
+                      "fused": errors["fused"]}
     return summaries, errors
 
 
@@ -402,7 +411,9 @@ def main():
                                   wrong[(records["true_chart_type"] == kind).to_numpy()]) for kind in ("bar", "line")}
     uncovered = {kind: sum(chart["uncovered"] for chart in charts if kind == "All" or chart["true_chart_type"] == kind)
                  for kind in KINDS}
-    summaries, errors = value_errors(records, flags[final_rule], uncovered)
+    cv_errors = {kind: np.array([error for chart in charts if kind == "All" or chart["true_chart_type"] == kind
+                                 for error in chart["cv_errors"]], dtype=float) for kind in KINDS}
+    summaries, errors = value_errors(records, flags[final_rule], uncovered, cv_errors)
     deplot_seconds, cv_seconds = timings(split)
 
     plot_confusion(metrics[final_rule], final_rule, split, out_dir / "confusion_matrix.png")
@@ -434,7 +445,10 @@ def main():
         "## Values: DePlot, the CV path and the fused table",
         "",
         f"The fused table takes the CV path's value where the final rule ({final_rule}) flags a value and the CV "
-        "path has one, else DePlot's. Errors are % of the true y range; mean and median over the values a "
+        "path has one, else DePlot's. DePlot's and the fused values are scored through the per-value records, "
+        "each true value once (a row only the CV path found that stands for a true value DePlot reads in another "
+        "row is not counted again); the CV path is scored against the truth on its own, as a chart-to-table "
+        "model is in the model selection. Errors are % of the true y range; mean and median over the values a "
         f"table gives, the capped mean with errors capped at {ERROR_CAP_PCT:g}% and a missing value counted "
         "at the cap, the shares within 2% and 5% over all true values.",
         "",

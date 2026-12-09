@@ -125,3 +125,28 @@ def test_the_app_loads_the_final_rule_saved_with_the_models():
     assert rule.name == saved["final_rule"]
     if saved["model"] is not None:
         assert rule.classifier.kind == saved["model"] and rule.classifier.threshold == saved["threshold"]
+
+
+def test_the_val_report_scores_every_true_value_once():
+    from scripts.train_flag_classifier import fused_errors
+
+    records = pd.DataFrame({"deplot_value": [10.5, np.nan, np.nan, 20.4], "cv_value": [10.0, 20.0, 31.0, np.nan],
+                            "true_value": [10.0, 20.0, 30.0, 20.0], "true_y_range": [100.0] * 4,
+                            "wrong": [0, 0, 1, 0]})
+    summary = fused_errors(records, np.array([False, True, True, False]))
+    assert summary["DePlot"]["values"] == 3 and summary["DePlot"]["missing"] == 1
+    assert summary["fused"]["missing"] == 0 and summary["fused"]["within_2"] == 1.0
+
+
+def test_the_cv_path_is_scored_against_the_truth_on_its_own():
+    from chart_digitizer.synth.ground_truth import ChartGroundTruth
+    from scripts.crosscheck import REPO_ROOT, cv_path_errors
+
+    truth = ChartGroundTruth.load_json(REPO_ROOT / "data" / "samples" / "sample_0000.json")
+    table = {name: dict(zip(truth.x_labels, truth.values[name])) for name in truth.series_names}
+    first, y_range = truth.series_names[0], truth.y_limits[1] - truth.y_limits[0]
+    table[first][truth.x_labels[1]] += 0.1 * y_range        # 10% of the y range off
+    del table[first][truth.x_labels[0]]                     # not read
+    errors = cv_path_errors(truth, table)
+    assert len(errors) == sum(len(truth.values[name]) for name in truth.series_names)
+    assert int(np.isnan(errors).sum()) == 1 and math.isclose(np.nanmax(errors), 10.0)

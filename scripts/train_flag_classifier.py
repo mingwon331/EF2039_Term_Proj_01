@@ -36,7 +36,7 @@ sys.path.insert(0, str(REPO_ROOT))
 from chart_digitizer.crosscheck.classifier import (  # noqa: E402
     FEATURES, GROUND_TRUTH_COLUMNS, TREE_MAX_DEPTH, choose_threshold, fit_classifier, fused_values, record_features)
 from chart_digitizer.crosscheck.compare import REASONS, TAU_PCT  # noqa: E402
-from chart_digitizer.eval.flags import WRONG_PCT  # noqa: E402
+from chart_digitizer.eval.flags import WRONG_PCT, scored_once  # noqa: E402
 
 RECORDS_DIR = REPO_ROOT / "results" / "crosscheck"
 MODELS_DIR = REPO_ROOT / "models" / "flag_classifier"
@@ -96,17 +96,16 @@ def precision_at_recall(scores, wrong, recall):
 
 
 def fused_errors(records, flags):
-    """Errors (% of the true y range) of DePlot's values and of the fused values, over the true values."""
-    has_truth = records["true_value"].notna().to_numpy()
+    """Errors (% of the true y range) of DePlot's values and of the fused values, each true value once."""
+    scored = scored_once(records["deplot_value"], records["true_value"], records["wrong"])
     deplot = records["deplot_value"].to_numpy(dtype=float)
     fused = fused_values(deplot, records["cv_value"].to_numpy(dtype=float), flags)
     truth, y_range = records["true_value"].to_numpy(dtype=float), records["true_y_range"].to_numpy(dtype=float)
     summary = {}
     for name, reported in (("DePlot", deplot), ("fused", fused)):
-        errors = 100.0 * np.abs(reported - truth) / y_range
-        errors = errors[has_truth]
+        errors = (100.0 * np.abs(reported - truth) / y_range)[scored]
         capped = np.where(np.isnan(errors), ERROR_CAP_PCT, np.minimum(errors, ERROR_CAP_PCT))
-        summary[name] = {"values": int(has_truth.sum()), "missing": int(np.isnan(errors).sum()),
+        summary[name] = {"values": int(scored.sum()), "missing": int(np.isnan(errors).sum()),
                          "median": float(np.nanmedian(errors)), "capped_mean": float(capped.mean()),
                          "within_2": float(np.mean(capped <= 2.0)), "within_5": float(np.mean(capped <= 5.0))}
     return summary
@@ -270,8 +269,9 @@ def write_report(train, val, metrics, final_rule, models, coefficients, commit):
         "## Fused values on val",
         "",
         "The value to report: the CV path's where the rule flags a value and the CV path has one, else DePlot's. "
-        "Errors are % of the true y range over the val values that have a true value (a missing one counts as "
-        f"{ERROR_CAP_PCT:g}% in the capped mean).",
+        "Errors are % of the true y range over the val true values, each once (a row only the CV path found "
+        "that stands for a true value DePlot reads in another row is not counted again); a missing one counts "
+        f"as {ERROR_CAP_PCT:g}% in the capped mean.",
         "",
         "| rule | values | DePlot missing | DePlot median | DePlot capped mean | DePlot within 2% | fused missing "
         "| fused median | fused capped mean | fused within 2% |",

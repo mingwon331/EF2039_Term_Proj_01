@@ -10,6 +10,9 @@ The table the app reports is DePlot's, checked by the CV path. A row of the cros
 True values are paired with DePlot's and with the CV path's values by eval.matching (series
 by the lowest total error, points by label, similar label, then order). A true value that
 DePlot missed and that no row stands for cannot be flagged; those are counted separately.
+A row only the CV path found can also stand for a true value DePlot reads in another row
+(not wrong); scored_once leaves it out when values are scored, so that every true value
+counts once.
 
 The sweep then counts flagged against wrong values for a list of thresholds tau and picks
 the tau with the highest F1 (the larger tau on a tie: fewer flags for the same F1). Ground
@@ -20,6 +23,8 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass, replace
+
+import numpy as np
 
 from chart_digitizer.crosscheck.compare import cv_table
 from chart_digitizer.eval.matching import match_series
@@ -96,6 +101,20 @@ def label_values(checked, deplot_table, cv_reading, gt_table, y_range):
                 covered.add(true_key)
             labels.append(TruthLabel(true_value, None, stands_for_a_miss))
     return labels, len(missed - covered)
+
+
+def scored_once(deplot_value, true_value, wrong):
+    """Which per-value records score a true value of their own: each true value once.
+
+    A row only the CV path found that stands for a true value DePlot reads in another row
+    is not wrong (label_values) but carries that true value too; scoring it as well would
+    count the true value twice, once as a value DePlot missed. Rows without a true value
+    are not scored.
+    """
+    deplot_value = np.asarray(deplot_value, dtype=float)
+    true_value = np.asarray(true_value, dtype=float)
+    wrong = np.asarray(wrong, dtype=bool)
+    return ~np.isnan(true_value) & ~(np.isnan(deplot_value) & ~wrong)
 
 
 def reasons_at(value, tau_pct):
