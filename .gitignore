@@ -18,8 +18,9 @@ Thumbs.db
 # Generated chart dataset (rebuild with: python scripts/generate_charts.py --seed 2039)
 data/generated/
 
-# Model weights and download caches
-models/
+# Model weights and download caches (the small learned flag rule is committed)
+models/*
+!models/flag_classifier/
 .cache/
 hf_cache/
 *.pth
