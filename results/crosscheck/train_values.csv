@@ -521,66 +521,66 @@ train_0028,bar,bar,Model Z,Series 3,Cairo,Cairo,2.72,2.7279,0.158,0,,0,0,0,0,0,0
 train_0028,bar,bar,Model Z,Series 3,Vienna,Vienna,3.98,3.9736,0.127,0,,0,0,0,0,0,0,0.999998,6,0.471,0,0,1,3,3,0,1.0,3.97,0.2,0
 train_0028,bar,bar,Model Z,Series 3,Sydney,Sydney,3.17,3.1681,0.037,0,,0,0,0,0,0,0,0.999998,6,0.471,0,0,1,3,3,0,1.0,3.16,0.2,0
 train_0028,bar,bar,Model Z,Series 3,Dublin,Dublin,3.33,3.3367,0.134,0,,0,0,0,0,0,0,0.999998,6,0.471,0,0,1,3,3,0,1.0,3.33,0.0,0
-train_0029,line,line,Man,,Bond,,77.0,,,1,outside_axis;one_path,0,1,1,0,0,0,0.999997,7,0.89,6,0,1,3,3,4,1.0,,,1
-train_0029,line,line,Man,,Vote,,72.0,,,1,outside_axis;one_path,0,1,1,0,0,0,0.999997,7,0.89,6,0,1,3,3,4,1.0,,,1
-train_0029,line,line,Man,,Vote #2,,82.0,,,1,outside_axis;one_path,0,1,1,0,0,0,0.999997,7,0.89,6,0,1,3,3,4,1.0,,,1
-train_0029,line,line,Man,,Vote #3,,79.0,,,1,outside_axis;one_path,0,1,1,0,0,0,0.999997,7,0.89,6,0,1,3,3,4,1.0,,,1
-train_0029,line,line,Man,,Total,,76.0,,,1,outside_axis;one_path,0,1,1,0,0,0,0.999997,7,0.89,6,0,1,3,3,4,1.0,,,1
-train_0029,line,line,Man,,Voters,,81.0,,,1,outside_axis;one_path,0,1,1,0,0,0,0.999997,7,0.89,6,0,1,3,3,4,1.0,,,1
-train_0029,line,line,Man,,Seats,,80.0,,,1,outside_axis;one_path,0,1,1,0,0,0,0.999997,7,0.89,6,0,1,3,3,4,1.0,,,1
-train_0029,line,line,Man,,Other,,87.0,,,1,outside_axis;one_path,0,1,1,0,0,0,0.999997,7,0.89,6,0,1,3,3,4,1.0,,,1
-train_0029,line,line,Man,,Regional overview,,82.0,,,1,outside_axis;one_path,0,1,1,0,0,0,0.999997,7,0.89,6,0,1,3,3,4,1.0,,,1
-train_0029,line,line,Man,,Regional overview #2,,80.0,,,1,outside_axis;one_path,0,1,1,0,0,0,0.999997,7,0.89,6,0,1,3,3,4,1.0,,,1
-train_0029,line,line,Man,,Total #2,,90.0,,,1,outside_axis;one_path,0,1,1,0,0,0,0.999997,7,0.89,6,0,1,3,3,4,1.0,,,1
-train_0029,line,line,Women,,Bond,,84.0,,,1,outside_axis;one_path,0,1,1,0,0,0,0.999997,7,0.89,6,0,1,3,3,4,1.0,,,1
-train_0029,line,line,Women,,Vote,,88.0,,,1,outside_axis;one_path,0,1,1,0,0,0,0.999997,7,0.89,6,0,1,3,3,4,1.0,,,1
-train_0029,line,line,Women,,Vote #2,,81.0,,,1,outside_axis;one_path,0,1,1,0,0,0,0.999997,7,0.89,6,0,1,3,3,4,1.0,,,1
-train_0029,line,line,Women,,Vote #3,,84.0,,,1,outside_axis;one_path,0,1,1,0,0,0,0.999997,7,0.89,6,0,1,3,3,4,1.0,,,1
-train_0029,line,line,Women,,Total,,86.0,,,1,outside_axis;one_path,0,1,1,0,0,0,0.999997,7,0.89,6,0,1,3,3,4,1.0,,,1
-train_0029,line,line,Women,,Voters,,61.0,,,1,outside_axis;one_path,0,1,1,0,0,0,0.999997,7,0.89,6,0,1,3,3,4,1.0,,,1
-train_0029,line,line,Women,,Seats,,80.0,,,1,outside_axis;one_path,0,1,1,0,0,0,0.999997,7,0.89,6,0,1,3,3,4,1.0,,,1
-train_0029,line,line,Women,,Other,,72.0,,,1,outside_axis;one_path,0,1,1,0,0,0,0.999997,7,0.89,6,0,1,3,3,4,1.0,,,1
-train_0029,line,line,Women,,Regional overview,,61.0,,,1,outside_axis;one_path,0,1,1,0,0,0,0.999997,7,0.89,6,0,1,3,3,4,1.0,,,1
-train_0029,line,line,Women,,Regional overview #2,,61.0,,,1,outside_axis;one_path,0,1,1,0,0,0,0.999997,7,0.89,6,0,1,3,3,4,1.0,,,1
-train_0029,line,line,Women,,Total #2,,61.0,,,1,outside_axis;one_path,0,1,1,0,0,0,0.999997,7,0.89,6,0,1,3,3,4,1.0,,,1
-train_0029,line,line,Children,,Bond,,77.0,,,1,outside_axis;one_path,0,1,1,0,0,0,0.999997,7,0.89,6,0,1,3,3,4,1.0,,,1
-train_0029,line,line,Children,,Vote,,74.0,,,1,outside_axis;one_path,0,1,1,0,0,0,0.999997,7,0.89,6,0,1,3,3,4,1.0,,,1
-train_0029,line,line,Children,,Vote #2,,77.0,,,1,outside_axis;one_path,0,1,1,0,0,0,0.999997,7,0.89,6,0,1,3,3,4,1.0,,,1
-train_0029,line,line,Children,,Vote #3,,79.0,,,1,outside_axis;one_path,0,1,1,0,0,0,0.999997,7,0.89,6,0,1,3,3,4,1.0,,,1
-train_0029,line,line,Children,,Total,,96.0,,,1,outside_axis;one_path,0,1,1,0,0,0,0.999997,7,0.89,6,0,1,3,3,4,1.0,,,1
-train_0029,line,line,Children,,Voters,,89.0,,,1,outside_axis;one_path,0,1,1,0,0,0,0.999997,7,0.89,6,0,1,3,3,4,1.0,,,1
-train_0029,line,line,Children,,Seats,,89.0,,,1,outside_axis;one_path,0,1,1,0,0,0,0.999997,7,0.89,6,0,1,3,3,4,1.0,,,1
-train_0029,line,line,Children,,Other,,88.0,,,1,outside_axis;one_path,0,1,1,0,0,0,0.999997,7,0.89,6,0,1,3,3,4,1.0,,,1
-train_0029,line,line,Children,,Regional overview,,90.0,,,1,outside_axis;one_path,0,1,1,0,0,0,0.999997,7,0.89,6,0,1,3,3,4,1.0,,,1
-train_0029,line,line,Children,,Regional overview #2,,90.0,,,1,outside_axis;one_path,0,1,1,0,0,0,0.999997,7,0.89,6,0,1,3,3,4,1.0,,,1
-train_0029,line,line,Children,,Total #2,,92.0,,,1,outside_axis;one_path,0,1,1,0,0,0,0.999997,7,0.89,6,0,1,3,3,4,1.0,,,1
-train_0029,line,line,Series 1,Series 1,Brazil,Brazil,,8.41,,1,one_path,0,0,1,0,0,0,0.999997,7,0.89,6,0,1,3,3,4,1.0,77.0,,1
-train_0029,line,line,Series 1,Series 1,Vietnam,Vietnam,,8.8056,,1,one_path,0,0,1,0,0,0,0.999997,7,0.89,6,0,1,3,3,4,1.0,72.0,,1
-train_0029,line,line,Series 1,Series 1,Norway,Norway,,8.1049,,1,one_path,0,0,1,0,0,0,0.999997,7,0.89,6,0,1,3,3,4,1.0,82.0,,1
-train_0029,line,line,Series 1,Series 1,Sweden,Sweden,,8.4029,,1,one_path,0,0,1,0,0,0,0.999997,7,0.89,6,0,1,3,3,4,1.0,79.0,,1
-train_0029,line,line,Series 1,Series 1,Turkey,Turkey,,7.1965,,1,one_path,0,0,1,0,0,0,0.999997,7,0.89,6,0,1,3,3,4,1.0,76.0,,1
-train_0029,line,line,Series 1,Series 1,Canada,Canada,,6.0991,,1,one_path,0,0,1,0,0,0,0.999997,7,0.89,6,0,1,3,3,4,1.0,81.0,,1
-train_0029,line,line,Series 1,Series 1,India,India,,5.8016,,1,one_path,0,0,1,0,0,0,0.999997,7,0.89,6,0,1,3,3,4,1.0,89.0,,1
-train_0029,line,line,Series 1,Series 1,Chile,Chile,,5.4016,,1,one_path,0,0,1,0,0,0,0.999997,7,0.89,6,0,1,3,3,4,1.0,97.0,,1
-train_0029,line,line,Series 1,Series 1,Peru,Peru,,5.4027,,1,one_path,0,0,1,0,0,0,0.999997,7,0.89,6,0,1,3,3,4,1.0,100.0,,1
-train_0029,line,line,Series 2,Series 2,Brazil,Brazil,,7.7032,,1,one_path,0,0,1,0,0,0,0.999997,7,0.89,6,0,1,3,3,4,1.0,84.0,,1
-train_0029,line,line,Series 2,Series 2,Vietnam,Vietnam,,7.207,,1,one_path,0,0,1,0,0,0,0.999997,7,0.89,6,0,1,3,3,4,1.0,88.0,,1
-train_0029,line,line,Series 2,Series 2,Norway,Norway,,8.2087,,1,one_path,0,0,1,0,0,0,0.999997,7,0.89,6,0,1,3,3,4,1.0,81.0,,1
-train_0029,line,line,Series 2,Series 2,Sweden,Sweden,,7.9041,,1,one_path,0,0,1,0,0,0,0.999997,7,0.89,6,0,1,3,3,4,1.0,84.0,,1
-train_0029,line,line,Series 2,Series 2,Turkey,Turkey,,7.6059,,1,one_path,0,0,1,0,0,0,0.999997,7,0.89,6,0,1,3,3,4,1.0,72.0,,1
-train_0029,line,line,Series 2,Series 2,Canada,Canada,,8.1113,,1,one_path,0,0,1,0,0,0,0.999997,7,0.89,6,0,1,3,3,4,1.0,61.0,,1
-train_0029,line,line,Series 2,Series 2,India,India,,8.9134,,1,one_path,0,0,1,0,0,0,0.999997,7,0.89,6,0,1,3,3,4,1.0,58.0,,1
-train_0029,line,line,Series 2,Series 2,Chile,Chile,,9.7119,,1,one_path,0,0,1,0,0,0,0.999997,7,0.89,6,0,1,3,3,4,1.0,54.0,,1
-train_0029,line,line,Series 2,Series 2,Peru,Peru,,10.0098,,1,one_path,0,0,1,0,0,0,0.999997,7,0.89,6,0,1,3,3,4,1.0,54.0,,1
-train_0029,line,line,Series 3,Series 3,Brazil,Brazil,,7.7036,,1,one_path,0,0,1,0,0,0,0.999997,7,0.89,6,0,1,3,3,4,1.0,77.0,,1
-train_0029,line,line,Series 3,Series 3,Vietnam,Vietnam,,7.4052,,1,one_path,0,0,1,0,0,0,0.999997,7,0.89,6,0,1,3,3,4,1.0,74.0,,1
-train_0029,line,line,Series 3,Series 3,Norway,Norway,,7.7082,,1,one_path,0,0,1,0,0,0,0.999997,7,0.89,6,0,1,3,3,4,1.0,77.0,,1
-train_0029,line,line,Series 3,Series 3,Sweden,Sweden,,7.9099,,1,one_path,0,0,1,0,0,0,0.999997,7,0.89,6,0,1,3,3,4,1.0,79.0,,1
-train_0029,line,line,Series 3,Series 3,Turkey,Turkey,,8.6106,,1,one_path,0,0,1,0,0,0,0.999997,7,0.89,6,0,1,3,3,4,1.0,86.0,,1
-train_0029,line,line,Series 3,Series 3,Canada,Canada,,8.9091,,1,one_path,0,0,1,0,0,0,0.999997,7,0.89,6,0,1,3,3,4,1.0,89.0,,1
-train_0029,line,line,Series 3,Series 3,India,India,,8.9075,,1,one_path,0,0,1,0,0,0,0.999997,7,0.89,6,0,1,3,3,4,1.0,89.0,,1
-train_0029,line,line,Series 3,Series 3,Chile,Chile,,8.8085,,1,one_path,0,0,1,0,0,0,0.999997,7,0.89,6,0,1,3,3,4,1.0,88.0,,1
-train_0029,line,line,Series 3,Series 3,Peru,Peru,,9.2097,,1,one_path,0,0,1,0,0,0,0.999997,7,0.89,6,0,1,3,3,4,1.0,92.0,,1
+train_0029,line,line,Man,,Bond,,77.0,,,1,one_path,0,0,1,0,0,0,0.999997,7,0.881,6,0,1,3,3,4,1.0,,,1
+train_0029,line,line,Man,,Vote,,72.0,,,1,one_path,0,0,1,0,0,0,0.999997,7,0.881,6,0,1,3,3,4,1.0,,,1
+train_0029,line,line,Man,,Vote #2,,82.0,,,1,one_path,0,0,1,0,0,0,0.999997,7,0.881,6,0,1,3,3,4,1.0,,,1
+train_0029,line,line,Man,,Vote #3,,79.0,,,1,one_path,0,0,1,0,0,0,0.999997,7,0.881,6,0,1,3,3,4,1.0,,,1
+train_0029,line,line,Man,,Total,,76.0,,,1,one_path,0,0,1,0,0,0,0.999997,7,0.881,6,0,1,3,3,4,1.0,,,1
+train_0029,line,line,Man,,Voters,,81.0,,,1,one_path,0,0,1,0,0,0,0.999997,7,0.881,6,0,1,3,3,4,1.0,,,1
+train_0029,line,line,Man,,Seats,,80.0,,,1,one_path,0,0,1,0,0,0,0.999997,7,0.881,6,0,1,3,3,4,1.0,,,1
+train_0029,line,line,Man,,Other,,87.0,,,1,one_path,0,0,1,0,0,0,0.999997,7,0.881,6,0,1,3,3,4,1.0,,,1
+train_0029,line,line,Man,,Regional overview,,82.0,,,1,one_path,0,0,1,0,0,0,0.999997,7,0.881,6,0,1,3,3,4,1.0,,,1
+train_0029,line,line,Man,,Regional overview #2,,80.0,,,1,one_path,0,0,1,0,0,0,0.999997,7,0.881,6,0,1,3,3,4,1.0,,,1
+train_0029,line,line,Man,,Total #2,,90.0,,,1,one_path,0,0,1,0,0,0,0.999997,7,0.881,6,0,1,3,3,4,1.0,,,1
+train_0029,line,line,Women,,Bond,,84.0,,,1,one_path,0,0,1,0,0,0,0.999997,7,0.881,6,0,1,3,3,4,1.0,,,1
+train_0029,line,line,Women,,Vote,,88.0,,,1,one_path,0,0,1,0,0,0,0.999997,7,0.881,6,0,1,3,3,4,1.0,,,1
+train_0029,line,line,Women,,Vote #2,,81.0,,,1,one_path,0,0,1,0,0,0,0.999997,7,0.881,6,0,1,3,3,4,1.0,,,1
+train_0029,line,line,Women,,Vote #3,,84.0,,,1,one_path,0,0,1,0,0,0,0.999997,7,0.881,6,0,1,3,3,4,1.0,,,1
+train_0029,line,line,Women,,Total,,86.0,,,1,one_path,0,0,1,0,0,0,0.999997,7,0.881,6,0,1,3,3,4,1.0,,,1
+train_0029,line,line,Women,,Voters,,61.0,,,1,one_path,0,0,1,0,0,0,0.999997,7,0.881,6,0,1,3,3,4,1.0,,,1
+train_0029,line,line,Women,,Seats,,80.0,,,1,one_path,0,0,1,0,0,0,0.999997,7,0.881,6,0,1,3,3,4,1.0,,,1
+train_0029,line,line,Women,,Other,,72.0,,,1,one_path,0,0,1,0,0,0,0.999997,7,0.881,6,0,1,3,3,4,1.0,,,1
+train_0029,line,line,Women,,Regional overview,,61.0,,,1,one_path,0,0,1,0,0,0,0.999997,7,0.881,6,0,1,3,3,4,1.0,,,1
+train_0029,line,line,Women,,Regional overview #2,,61.0,,,1,one_path,0,0,1,0,0,0,0.999997,7,0.881,6,0,1,3,3,4,1.0,,,1
+train_0029,line,line,Women,,Total #2,,61.0,,,1,one_path,0,0,1,0,0,0,0.999997,7,0.881,6,0,1,3,3,4,1.0,,,1
+train_0029,line,line,Children,,Bond,,77.0,,,1,one_path,0,0,1,0,0,0,0.999997,7,0.881,6,0,1,3,3,4,1.0,,,1
+train_0029,line,line,Children,,Vote,,74.0,,,1,one_path,0,0,1,0,0,0,0.999997,7,0.881,6,0,1,3,3,4,1.0,,,1
+train_0029,line,line,Children,,Vote #2,,77.0,,,1,one_path,0,0,1,0,0,0,0.999997,7,0.881,6,0,1,3,3,4,1.0,,,1
+train_0029,line,line,Children,,Vote #3,,79.0,,,1,one_path,0,0,1,0,0,0,0.999997,7,0.881,6,0,1,3,3,4,1.0,,,1
+train_0029,line,line,Children,,Total,,96.0,,,1,one_path,0,0,1,0,0,0,0.999997,7,0.881,6,0,1,3,3,4,1.0,,,1
+train_0029,line,line,Children,,Voters,,89.0,,,1,one_path,0,0,1,0,0,0,0.999997,7,0.881,6,0,1,3,3,4,1.0,,,1
+train_0029,line,line,Children,,Seats,,89.0,,,1,one_path,0,0,1,0,0,0,0.999997,7,0.881,6,0,1,3,3,4,1.0,,,1
+train_0029,line,line,Children,,Other,,88.0,,,1,one_path,0,0,1,0,0,0,0.999997,7,0.881,6,0,1,3,3,4,1.0,,,1
+train_0029,line,line,Children,,Regional overview,,90.0,,,1,one_path,0,0,1,0,0,0,0.999997,7,0.881,6,0,1,3,3,4,1.0,,,1
+train_0029,line,line,Children,,Regional overview #2,,90.0,,,1,one_path,0,0,1,0,0,0,0.999997,7,0.881,6,0,1,3,3,4,1.0,,,1
+train_0029,line,line,Children,,Total #2,,92.0,,,1,one_path,0,0,1,0,0,0,0.999997,7,0.881,6,0,1,3,3,4,1.0,,,1
+train_0029,line,line,Series 1,Series 1,Brazil,Brazil,,84.0997,,1,one_path,0,0,1,0,0,0,0.999997,7,0.881,6,0,1,3,3,4,1.0,84.0,,1
+train_0029,line,line,Series 1,Series 1,Vietnam,Vietnam,,88.0558,,1,one_path,0,0,1,0,0,0,0.999997,7,0.881,6,0,1,3,3,4,1.0,88.0,,1
+train_0029,line,line,Series 1,Series 1,Norway,Norway,,81.0491,,1,one_path,0,0,1,0,0,0,0.999997,7,0.881,6,0,1,3,3,4,1.0,81.0,,1
+train_0029,line,line,Series 1,Series 1,Sweden,Sweden,,84.0287,,1,one_path,0,0,1,0,0,0,0.999997,7,0.881,6,0,1,3,3,4,1.0,84.0,,1
+train_0029,line,line,Series 1,Series 1,Turkey,Turkey,,71.9651,,1,one_path,0,0,1,0,0,0,0.999997,7,0.881,6,0,1,3,3,4,1.0,72.0,,1
+train_0029,line,line,Series 1,Series 1,Canada,Canada,,60.9914,,1,one_path,0,0,1,0,0,0,0.999997,7,0.881,6,0,1,3,3,4,1.0,61.0,,1
+train_0029,line,line,Series 1,Series 1,India,India,,58.0163,,1,one_path,0,0,1,0,0,0,0.999997,7,0.881,6,0,1,3,3,4,1.0,58.0,,1
+train_0029,line,line,Series 1,Series 1,Chile,Chile,,54.0156,,1,one_path,0,0,1,0,0,0,0.999997,7,0.881,6,0,1,3,3,4,1.0,54.0,,1
+train_0029,line,line,Series 1,Series 1,Peru,Peru,,54.0272,,1,one_path,0,0,1,0,0,0,0.999997,7,0.881,6,0,1,3,3,4,1.0,54.0,,1
+train_0029,line,line,Series 2,Series 2,Brazil,Brazil,,77.0318,,1,one_path,0,0,1,0,0,0,0.999997,7,0.881,6,0,1,3,3,4,1.0,77.0,,1
+train_0029,line,line,Series 2,Series 2,Vietnam,Vietnam,,72.0696,,1,one_path,0,0,1,0,0,0,0.999997,7,0.881,6,0,1,3,3,4,1.0,72.0,,1
+train_0029,line,line,Series 2,Series 2,Norway,Norway,,82.0867,,1,one_path,0,0,1,0,0,0,0.999997,7,0.881,6,0,1,3,3,4,1.0,82.0,,1
+train_0029,line,line,Series 2,Series 2,Sweden,Sweden,,79.0407,,1,one_path,0,0,1,0,0,0,0.999997,7,0.881,6,0,1,3,3,4,1.0,79.0,,1
+train_0029,line,line,Series 2,Series 2,Turkey,Turkey,,76.0587,,1,one_path,0,0,1,0,0,0,0.999997,7,0.881,6,0,1,3,3,4,1.0,76.0,,1
+train_0029,line,line,Series 2,Series 2,Canada,Canada,,81.1128,,1,one_path,0,0,1,0,0,0,0.999997,7,0.881,6,0,1,3,3,4,1.0,81.0,,1
+train_0029,line,line,Series 2,Series 2,India,India,,89.1344,,1,one_path,0,0,1,0,0,0,0.999997,7,0.881,6,0,1,3,3,4,1.0,89.0,,1
+train_0029,line,line,Series 2,Series 2,Chile,Chile,,97.1187,,1,one_path,0,0,1,0,0,0,0.999997,7,0.881,6,0,1,3,3,4,1.0,97.0,,1
+train_0029,line,line,Series 2,Series 2,Peru,Peru,,100.0978,,1,one_path,0,0,1,0,0,0,0.999997,7,0.881,6,0,1,3,3,4,1.0,100.0,,1
+train_0029,line,line,Series 3,Series 3,Brazil,Brazil,,77.0356,,1,one_path,0,0,1,0,0,0,0.999997,7,0.881,6,0,1,3,3,4,1.0,77.0,,1
+train_0029,line,line,Series 3,Series 3,Vietnam,Vietnam,,74.0522,,1,one_path,0,0,1,0,0,0,0.999997,7,0.881,6,0,1,3,3,4,1.0,74.0,,1
+train_0029,line,line,Series 3,Series 3,Norway,Norway,,77.082,,1,one_path,0,0,1,0,0,0,0.999997,7,0.881,6,0,1,3,3,4,1.0,77.0,,1
+train_0029,line,line,Series 3,Series 3,Sweden,Sweden,,79.0985,,1,one_path,0,0,1,0,0,0,0.999997,7,0.881,6,0,1,3,3,4,1.0,79.0,,1
+train_0029,line,line,Series 3,Series 3,Turkey,Turkey,,86.1063,,1,one_path,0,0,1,0,0,0,0.999997,7,0.881,6,0,1,3,3,4,1.0,86.0,,1
+train_0029,line,line,Series 3,Series 3,Canada,Canada,,89.0912,,1,one_path,0,0,1,0,0,0,0.999997,7,0.881,6,0,1,3,3,4,1.0,89.0,,1
+train_0029,line,line,Series 3,Series 3,India,India,,89.0752,,1,one_path,0,0,1,0,0,0,0.999997,7,0.881,6,0,1,3,3,4,1.0,89.0,,1
+train_0029,line,line,Series 3,Series 3,Chile,Chile,,88.0855,,1,one_path,0,0,1,0,0,0,0.999997,7,0.881,6,0,1,3,3,4,1.0,88.0,,1
+train_0029,line,line,Series 3,Series 3,Peru,Peru,,92.0971,,1,one_path,0,0,1,0,0,0,0.999997,7,0.881,6,0,1,3,3,4,1.0,92.0,,1
 train_0030,bar,bar,Users,Series 1,Tokyo,Tokyo,1342.0,1332.3917,0.12,0,,0,0,0,0,0,0,0.99999,9,0.674,0,0,1,1,1,0,1.0,1338.0,0.05,0
 train_0030,bar,bar,Users,Series 1,Sydney,Sydney,6667.0,6654.6823,0.154,0,,0,0,0,0,0,0,0.99999,9,0.674,0,0,1,1,1,0,1.0,6668.0,0.013,0
 train_0030,bar,bar,Users,Series 1,Berlin,Berlin,3200.0,3193.7392,0.078,0,,0,0,0,0,0,0,0.99999,9,0.674,0,0,1,1,1,0,1.0,3221.0,0.263,0
@@ -5071,11 +5071,11 @@ train_0281,line,line,Forecast,Series 3,2012,2012,5772.0,5760.1248,0.169,0,,0,0,0
 train_0281,line,line,Forecast,Series 3,2013,2013,6471.0,6463.5459,0.106,0,,0,0,0,0,0,0,0.999999,8,0.664,0,0,1,3,3,0,1.0,6456.0,0.214,0
 train_0281,line,line,Forecast,Series 3,2014,2014,5590.0,5579.2739,0.153,0,,0,0,0,0,0,0,0.999999,8,0.664,0,0,1,3,3,0,1.0,5580.0,0.143,0
 train_0281,line,line,Forecast,Series 3,2015,2015,2734.0,2702.9027,0.443,0,,0,0,0,0,0,0,0.999999,8,0.664,0,0,1,3,3,0,1.0,2720.0,0.2,0
-train_0282,bar,bar,Count,Series 1,1992,1992,5.0,0.4831,75.072,1,disagreement,1,0,0,0,0,0,0.999996,7,0.18,0,0,1,1,1,0,1.0,4.9,0.167,0
-train_0282,bar,bar,Count,Series 1,1993,1993,39.0,3.8595,584.042,1,disagreement;outside_axis,1,1,0,0,0,0,0.999996,7,0.18,0,0,1,1,1,0,1.0,38.6,0.667,0
-train_0282,bar,bar,Count,Series 1,1994,1994,34.0,3.3955,508.654,1,disagreement;outside_axis,1,1,0,0,0,0,0.999996,7,0.18,0,0,1,1,1,0,1.0,33.9,0.167,0
-train_0282,bar,bar,Count,Series 1,1995,1995,42.0,4.1956,628.318,1,disagreement;outside_axis,1,1,0,0,0,0,0.999996,7,0.18,0,0,1,1,1,0,1.0,42.0,0.0,0
-train_0282,bar,bar,Count,Series 1,1996,1996,36.0,3.6355,537.905,1,disagreement;outside_axis,1,1,0,0,0,0,0.999996,7,0.18,0,0,1,1,1,0,1.0,36.4,0.667,0
+train_0282,bar,bar,Count,Series 1,1992,1992,5.0,4.8311,0.281,0,,0,0,0,0,0,0,0.999996,7,1.0,0,0,1,1,1,0,1.0,4.9,0.167,0
+train_0282,bar,bar,Count,Series 1,1993,1993,39.0,38.5954,0.672,0,,0,0,0,0,0,0,0.999996,7,1.0,0,0,1,1,1,0,1.0,38.6,0.667,0
+train_0282,bar,bar,Count,Series 1,1994,1994,34.0,33.9548,0.075,0,,0,0,0,0,0,0,0.999996,7,1.0,0,0,1,1,1,0,1.0,33.9,0.167,0
+train_0282,bar,bar,Count,Series 1,1995,1995,42.0,41.9558,0.073,0,,0,0,0,0,0,0,0.999996,7,1.0,0,0,1,1,1,0,1.0,42.0,0.0,0
+train_0282,bar,bar,Count,Series 1,1996,1996,36.0,36.3551,0.59,0,,0,0,0,0,0,0,0.999996,7,1.0,0,0,1,1,1,0,1.0,36.4,0.667,0
 train_0283,line,line,Price,Series 1,2008,2008,703.0,698.9154,0.406,0,,0,0,0,0,0,0,0.999986,6,0.914,0,0,1,1,1,0,1.0,698.0,0.5,0
 train_0283,line,line,Price,Series 1,2009,2009,548.0,546.3885,0.16,0,,0,0,0,0,0,0,0.999986,6,0.914,0,0,1,1,1,0,1.0,545.0,0.3,0
 train_0283,line,line,Price,Series 1,2010,2010,610.0,609.3159,0.068,0,,0,0,0,0,0,0,0.999986,6,0.914,0,0,1,1,1,0,1.0,607.0,0.3,0
@@ -5257,16 +5257,16 @@ train_0293,line,line,Wholesale,Series 1,Aug,Aug,5451.0,5457.8375,0.114,0,,0,0,0,
 train_0294,bar,bar,series 1,Series 1,1999,1999,894.0,891.1292,0.288,0,,0,0,0,0,0,0,0.999986,6,0.202,0,0,1,1,1,0,1.0,892.0,0.2,0
 train_0294,bar,bar,series 1,Series 1,2000,2000,187.0,185.347,0.166,0,,0,0,0,0,0,0,0.999986,6,0.202,0,0,1,1,1,0,1.0,185.0,0.2,0
 train_0294,bar,bar,series 1,Series 1,2001,2001,441.0,440.6812,0.032,0,,0,0,0,0,0,0,0.999986,6,0.202,0,0,1,1,1,0,1.0,442.0,0.1,0
-train_0295,line,line,Visitors,Series 1,Apple,Apple,27.0,2.7028,607.201,1,disagreement;outside_axis,1,1,0,0,0,0,0.999998,4,0.994,0,0,1,1,1,0,1.0,27.0,0.0,0
-train_0295,line,line,Visitors,Series 1,Plum,Plum,26.0,2.6196,584.291,1,disagreement;outside_axis,1,1,0,0,0,0,0.999998,4,0.994,0,0,1,1,1,0,1.0,26.2,0.5,0
-train_0295,line,line,Visitors,Series 1,Lemon,Lemon,20.0,2.0183,449.373,1,disagreement;outside_axis,1,1,0,0,0,0,0.999998,4,0.994,0,0,1,1,1,0,1.0,20.2,0.5,0
-train_0295,line,line,Visitors,Series 1,Grape,Grape,18.0,1.7714,405.561,1,disagreement;outside_axis,1,1,0,0,0,0,0.999998,4,0.994,0,0,1,1,1,0,1.0,17.7,0.75,0
-train_0295,line,line,Visitors,Series 1,Kiwi,Kiwi,15.4,1.5395,346.382,1,disagreement;outside_axis,1,1,0,0,0,0,0.999998,4,0.994,0,0,1,1,1,0,1.0,15.4,0.0,0
-train_0295,line,line,Visitors,Series 1,Fruit,Papaya,10.9,1.0945,245.045,1,disagreement;outside_axis,1,1,0,0,0,0,0.999998,4,0.994,0,0,1,1,1,0,1.0,10.9,0.0,0
-train_0295,line,line,Visitors,Series 1,Melon,Melon,10.7,1.0746,240.546,1,disagreement;outside_axis,1,1,0,0,0,0,0.999998,4,0.994,0,0,1,1,1,0,1.0,10.7,0.0,0
-train_0295,line,line,Visitors,Series 1,Mango,Mango,12.8,1.2835,287.804,1,disagreement;outside_axis,1,1,0,0,0,0,0.999998,4,0.994,0,0,1,1,1,0,1.0,12.8,0.0,0
-train_0295,line,line,Visitors,Series 1,Pear,Pear,2.4,0.2436,53.889,1,disagreement,1,0,0,0,0,0,0.999998,4,0.994,0,0,1,1,1,0,1.0,2.4,0.0,0
-train_0295,line,line,Visitors,Series 1,Orange,Orange,1.4,0.1553,31.107,1,disagreement,1,0,0,0,0,0,0.999998,4,0.994,0,0,1,1,1,0,1.0,1.5,0.25,0
+train_0295,line,line,Visitors,Series 1,Apple,Apple,27.0,27.0319,0.08,0,,0,0,0,0,0,0,0.999998,5,0.729,0,0,1,1,1,0,1.0,27.0,0.0,0
+train_0295,line,line,Visitors,Series 1,Plum,Plum,26.0,26.1996,0.499,0,,0,0,0,0,0,0,0.999998,5,0.729,0,0,1,1,1,0,1.0,26.2,0.5,0
+train_0295,line,line,Visitors,Series 1,Lemon,Lemon,20.0,20.187,0.467,0,,0,0,0,0,0,0,0.999998,5,0.729,0,0,1,1,1,0,1.0,20.2,0.5,0
+train_0295,line,line,Visitors,Series 1,Grape,Grape,18.0,17.7182,0.704,0,,0,0,0,0,0,0,0.999998,5,0.729,0,0,1,1,1,0,1.0,17.7,0.75,0
+train_0295,line,line,Visitors,Series 1,Kiwi,Kiwi,15.4,15.399,0.003,0,,0,0,0,0,0,0,0.999998,5,0.729,0,0,1,1,1,0,1.0,15.4,0.0,0
+train_0295,line,line,Visitors,Series 1,Fruit,Papaya,10.9,10.9488,0.122,0,,0,0,0,0,0,0,0.999998,5,0.729,0,0,1,1,1,0,1.0,10.9,0.0,0
+train_0295,line,line,Visitors,Series 1,Melon,Melon,10.7,10.7494,0.123,0,,0,0,0,0,0,0,0.999998,5,0.729,0,0,1,1,1,0,1.0,10.7,0.0,0
+train_0295,line,line,Visitors,Series 1,Mango,Mango,12.8,12.8389,0.097,0,,0,0,0,0,0,0,0.999998,5,0.729,0,0,1,1,1,0,1.0,12.8,0.0,0
+train_0295,line,line,Visitors,Series 1,Pear,Pear,2.4,2.4401,0.1,0,,0,0,0,0,0,0,0.999998,5,0.729,0,0,1,1,1,0,1.0,2.4,0.0,0
+train_0295,line,line,Visitors,Series 1,Orange,Orange,1.4,1.5563,0.391,0,,0,0,0,0,0,0,0.999998,5,0.729,0,0,1,1,1,0,1.0,1.5,0.25,0
 train_0296,bar,bar,Plan,Series 1,Lemon,Lemon,380.0,379.3533,0.129,0,,0,0,0,0,0,0,0.999991,6,0.918,0,0,1,2,2,0,1.0,379.0,0.2,0
 train_0296,bar,bar,Plan,Series 1,Cherry,Cherry,129.0,128.6926,0.062,0,,0,0,0,0,0,0,0.999991,6,0.918,0,0,1,2,2,0,1.0,127.0,0.4,0
 train_0296,bar,bar,Plan,Series 1,Peach,Peach,58.0,56.2794,0.344,0,,0,0,0,0,0,0,0.999991,6,0.918,0,0,1,2,2,0,1.0,55.0,0.6,0
