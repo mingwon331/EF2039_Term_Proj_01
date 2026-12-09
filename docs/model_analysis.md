@@ -77,7 +77,10 @@ table one token at a time with greedy decoding (one beam, no sampling), at most
 - *Truncation.* An output that reaches the token limit is cut: its last row may end
   inside a number. `deplot_output_truncated` encodes the text again and counts its tokens
   (at least 510 means cut), the same rule for the stored outputs, the training records
-  and the app; the last row of a cut table is dropped and every value is flagged.
+  and the app. The last row of a cut table is dropped, every value gets the reason
+  `deplot_unparsed`, and the app notes the cut. No output of train, val, test, fresh or the
+  Altair charts was cut, so the learned rule never saw this reason vary: unlike the tau
+  rules, it does not flag a value for it.
 - *Speed.* 11.8 s per chart (median; mean 12.5 s) on the fresh split, with two CPU threads at
   below-normal priority (results/final_eval).
 
@@ -110,7 +113,8 @@ flowchart LR
 **Input.** A strip of the chart beside an axis: the y tick labels left of the y axis, or
 the x labels below the x axis. `AxisTextReader.read_region` pads the strip with 10 white
 pixels and enlarges it (3 times for y labels, 2 times for x labels; 4.5 and 6 times when a
-label is read again, below); EasyOCR converts it to gray.
+label is read again, below). `readtext` gives CRAFT the color strip and the recognizer a
+gray copy of it.
 
 **Output.** Boxes (four corners), their text and a confidence from 0 to 1.
 `AxisTextReader` (`chart_digitizer/cv_path/axis_text.py`) attaches each box to the tick it
@@ -149,12 +153,13 @@ y enlargement (`REREAD_ZOOMS`, chosen on train; section 3.1).
 
 ```mermaid
 flowchart LR
-    strip["axis strip<br/>padded, enlarged x3 (y) or x2 (x)"] --> gray["gray image"]
-    gray --> vgg["CRAFT: VGG16-BN backbone"]
+    strip["axis strip<br/>padded, enlarged x3 (y) or x2 (x)"] --> vgg["CRAFT: VGG16-BN backbone<br/>(color strip)"]
+    strip --> gray["gray copy"]
     vgg --> unet["U-Net-style upsampling<br/>4 double-conv blocks"]
     unet --> maps["region score + affinity score<br/>(half resolution)"]
     maps --> boxes["thresholds: text 0.5, low text 0.3, link 0.4<br/>word boxes, merged into lines"]
-    boxes --> crop["crop each box, height 64"]
+    boxes --> crop["crop each box from the gray copy, height 64"]
+    gray --> crop
     crop --> cnn["recognizer: VGG-style features"]
     cnn --> lstm["2 x BiLSTM (256)"]
     lstm --> ctc["linear to 97 classes<br/>CTC greedy decoding, allowlist"]
