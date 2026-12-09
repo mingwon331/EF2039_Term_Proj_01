@@ -172,7 +172,8 @@ class ChartDigitizer:
 
         # AI path: DePlot's table (the last row is dropped if it stopped at the token limit).
         output = self.deplot_runner.generate(Image.fromarray(rgb))
-        truncated = bool(self.deplot_runner.last_generation.get("stopped_at_limit"))
+        # Cut at the token limit: decided by the re-encoded token count, as in the training records.
+        truncated = bool(self.deplot_runner.output_truncated(output))
         source_labels = {}
         try:
             deplot_table, parsed = parse_deplot_output(output, truncated=truncated, source_labels=source_labels), True

@@ -24,6 +24,9 @@ class FakeDeplot:
     def generate(self, image):
         return "TITLE |  <0x0A> Quarter | Sales <0x0A> A | 1.5 <0x0A> B | 150"
 
+    def output_truncated(self, raw_output):
+        return self.last_generation["stopped_at_limit"]
+
 
 def cv_reading(rgb):
     """A bar reading of A = 1.5 and B = 2.0 on a 0-2 axis (rows 100 to 0)."""

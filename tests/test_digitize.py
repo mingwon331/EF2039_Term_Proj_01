@@ -87,6 +87,9 @@ class FakeDeplot:
     def generate(self, image):
         return self.output
 
+    def output_truncated(self, raw_output):
+        return self.last_generation["stopped_at_limit"]
+
 
 class FakeCvReading:
     """Stands in for a CvReading: only its JSON form is used by the cross-check."""
@@ -176,3 +179,16 @@ def test_the_command_line_fails_when_neither_path_read_a_value(tmp_path, capsys)
     assert cli.main([str(image_path), "--out", str(tmp_path / "table.csv")], digitizer=digitizer) == 1
     output = capsys.readouterr().out
     assert "0 values" in output and "neither path read any value" in output
+
+
+def test_the_digitizer_asks_the_runner_whether_the_output_was_cut():
+    # The runner decides by the re-encoded token count, as for the training records, even
+    # when its last generation did not record a stop at the limit.
+    class CountedAsCut(FakeDeplot):
+        def output_truncated(self, raw_output):
+            return True
+
+    reading = reading_dict(series_names=["Series 1"], categories=["A", "B"], values={"Series 1": [1.5, 2.0]})
+    result = ChartDigitizer(deplot_runner=CountedAsCut(OUTPUT, stopped_at_limit=False),
+                            read_cv=lambda rgb: FakeCvReading(reading)).digitize(IMAGE)
+    assert result.truncated

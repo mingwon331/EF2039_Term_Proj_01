@@ -84,7 +84,7 @@ def check_split(split, tokenizer):
         ground_truth = ChartGroundTruth.load_json(DATA_DIR / index_row["json_file"])
 
         # DePlot's table as the app would get it.
-        truncated = deplot_output_truncated(record["raw_output"], tokenizer, extra=record.get("extra"))
+        truncated = deplot_output_truncated(record["raw_output"], tokenizer)
         try:
             deplot_table, parsed = parse_deplot_output(record["raw_output"], truncated=truncated), True
         except TableParseError:
