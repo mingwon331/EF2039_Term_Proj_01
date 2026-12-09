@@ -118,7 +118,8 @@ first) and shows:
 - the **overlay**: the plot area (dashed blue), the y ticks used for the calibration
   (green), what the CV path read (black bar outlines or line points with their values) and
   every **flagged value as a red x**, labelled with the value DePlot gave;
-- the **table**: series, x label, DePlot value, CV value, difference (% of the calibrated
+- the **table**: series, the AI and OCR category labels side by side, the unique row key,
+  DePlot value, CV value, difference (% of the calibrated
   y range), flagged, reasons;
 - the table as a **CSV download**.
 
@@ -126,6 +127,14 @@ Select **Show flagged values only** to inspect the rows that need a second look.
 Compare the DePlot and CV readings against the original chart and check the reason
 in each row. Clear the checkbox to see all values again. Both views use the same
 analysis, and **Download full table (CSV)** includes every extracted row.
+
+To reproduce the duplicate-label warning, upload [the Product I/J chart](results/crosscheck/test_cases/test_0083.png)
+and select **Read chart**, then **Show flagged values only**. Look for `Product I` under
+`ai_label` beside `Product J` under `ocr_label`. DePlot repeated Product I in two
+different chart positions. The app adds `duplicate_label_mismatch` to an aligned row when
+its repeated AI text conflicts with the OCR tick, even when the numeric difference is below
+2%. Capitalization and whitespace alone do not cause a warning. A missing OCR tick stays
+blank. The `x_label` column retains the unique key (for example, `Product I #2`).
 
 On the sample `val_0092`, DePlot reports 150 for Online in 1997. The bar height and
 axis ticks give approximately 1.51 on a 0–2 axis. The cross-check flags this row for
@@ -332,7 +341,8 @@ python scripts/crosscheck.py             # tau sweep on val; per-value records o
 
 ## Held-out evaluation
 
-[Final test results](results/crosscheck/test_flags.md) report caught errors, false alarms
+[Final test results](results/crosscheck/test_flags.md) evaluate the frozen rules before the
+duplicate-label warning was added. They report caught errors, false alarms
 and missed errors for bar and line charts. [Two failure cases](results/crosscheck/test_cases/README.md)
 compare the original images with ground truth and both readings. The fraction of errors caught
 is reported both for visible table rows and for all errors including omissions without a row.

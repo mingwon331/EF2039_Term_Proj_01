@@ -28,6 +28,9 @@ Upload a bar or line chart. **DePlot** (an image-to-table model) reads its table
 its own, and the two are compared value by value. A value is **flagged** when the two differ by more
 than the threshold, when DePlot's value lies outside the axis range, when only one of them found it,
 when DePlot's output was cut off or unreadable, or when the axis calibration is weak.
+Compare **ai_label** (DePlot) with **ocr_label** (the matched x-axis tick). A repeated AI label
+paired with different tick text gets **duplicate_label_mismatch**, even if the values agree.
+An empty label means that path supplied no text. **x_label** is the unique row key.
 
 Overlay: dashed blue = plot area, green = y ticks used for the calibration, black = what the CV path
 read, **red x = flagged value** (labelled with DePlot's value)."""

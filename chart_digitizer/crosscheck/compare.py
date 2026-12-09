@@ -17,15 +17,18 @@ d) "deplot_unparsed": the DePlot output was truncated or could not be parsed;
 e) "weak_calibration": the CV calibration rests on fewer than 2 ticks or has a low R^2 (the
    R^2 is over the ticks within 1.5 px of the line, so about 1: in practice (e) means no
    calibration).
-A value is flagged when any reason applies.
+With original DePlot row labels, a repeated AI label paired with a different OCR tick
+adds "duplicate_label_mismatch". Stored benchmark tables can reproduce the original
+numeric rules without that metadata. A value is flagged when any reason applies.
 """
 
 from __future__ import annotations
 
 import itertools
+from collections import Counter
 from dataclasses import dataclass
 
-from chart_digitizer.eval.matching import best_assignment, match_points
+from chart_digitizer.eval.matching import best_assignment, match_points, normalize_label
 
 TAU_PCT = 2.0                # flag threshold on the disagreement, % of the calibrated y range;
                              # chosen on val (results/crosscheck/val_tau_sweep.md)
@@ -47,6 +50,9 @@ class CheckedValue:
     disagreement_pct: float | None
     reasons: tuple
     cv_x_label: str | None = None   # the CV label the value was aligned with (None: none)
+
+    ai_label: str | None = None     # literal labels before either path disambiguated repeats
+    ocr_label: str | None = None
 
     @property
     def flagged(self):
@@ -122,7 +128,7 @@ def align(deplot, cv, span):
     return pairs
 
 
-def cross_check(deplot_table, deplot_ok, cv_reading, tau_pct=TAU_PCT):
+def cross_check(deplot_table, deplot_ok, cv_reading, tau_pct=TAU_PCT, *, source_labels=None):
     """CheckedValues for one chart: every DePlot value, then the CV values DePlot does not have.
 
     deplot_table is {series: {x label: value}}; deplot_ok is False when the DePlot output was
@@ -143,6 +149,13 @@ def cross_check(deplot_table, deplot_ok, cv_reading, tau_pct=TAU_PCT):
     pairs += [(None, None, name, label) for name, points in cv.items() for label, value in points.items()
               if value is not None and (name, label) not in taken]
 
+    # Count original category rows once per chart, independent of the number of series.
+    source_labels = source_labels or {}
+    occurrences = Counter(normalize_label(label) for label in source_labels.values() if label)
+    categories = cv_reading.get("categories", [])
+    tick_text = [tick.get("text") for tick in cv_reading.get("x_labels", [])]
+    ocr_labels = dict(zip(unique_labels(categories), tick_text))
+
     checked = []
     for deplot_name, deplot_label, cv_name, cv_label in pairs:
         deplot_value = deplot[deplot_name][deplot_label] if deplot_name is not None else None
@@ -150,6 +163,12 @@ def cross_check(deplot_table, deplot_ok, cv_reading, tau_pct=TAU_PCT):
         disagreement = (100.0 * abs(deplot_value - cv_value) / span
                         if deplot_value is not None and cv_value is not None and span else None)
         reasons = []
+        ai_label = source_labels.get(deplot_label, deplot_label)
+        ocr_label = ocr_labels.get(cv_label) or None
+        if ai_label and ocr_label:
+            normalized = normalize_label(ai_label)
+            if occurrences[normalized] > 1 and normalized != normalize_label(ocr_label):
+                reasons.append("duplicate_label_mismatch")
         if disagreement is not None and disagreement > tau_pct:
             reasons.append("disagreement")
         if deplot_value is not None and axis is not None:
@@ -167,5 +186,5 @@ def cross_check(deplot_table, deplot_ok, cv_reading, tau_pct=TAU_PCT):
             cv_series=cv_name if cv_value is not None else None,
             x_label=deplot_label if deplot_label is not None else cv_label,
             deplot_value=deplot_value, cv_value=cv_value, disagreement_pct=disagreement, reasons=tuple(reasons),
-            cv_x_label=cv_label))
+            cv_x_label=cv_label, ai_label=ai_label, ocr_label=ocr_label))
     return checked

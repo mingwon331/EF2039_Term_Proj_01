@@ -34,7 +34,7 @@ DEPLOT_MAX_NEW_TOKENS = 512
 TOKEN_COUNT_MARGIN = 2
 
 
-def parse_deplot_output(raw_output, truncated=False):
+def parse_deplot_output(raw_output, truncated=False, *, source_labels=None):
     """Return {series: {x label: value}} from DePlot's text table.
 
     The title row is dropped, the next row is the header (x-axis name, series names) and
@@ -50,7 +50,7 @@ def parse_deplot_output(raw_output, truncated=False):
     if len(rows) < 2:
         raise TableParseError("no header and data rows in the DePlot output")
     cell_rows = [row.split("|") for row in rows]
-    return table_from_rows(cell_rows[0], cell_rows[1:])
+    return table_from_rows(cell_rows[0], cell_rows[1:], source_labels=source_labels)
 
 
 def deplot_output_truncated(raw_output, tokenizer, extra=None, max_new_tokens=DEPLOT_MAX_NEW_TOKENS):

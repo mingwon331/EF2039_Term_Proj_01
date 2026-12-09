@@ -22,7 +22,7 @@ import numpy as np
 from chart_digitizer.crosscheck.compare import TAU_PCT, cross_check, unique_labels
 from chart_digitizer.cv_path.overlay import MISS_COLOR, draw_reading, format_value
 
-TABLE_COLUMNS = ("series", "x_label", "deplot_value", "cv_value", "difference_pct", "flagged", "reasons")
+TABLE_COLUMNS = ("series", "ai_label", "ocr_label", "x_label", "deplot_value", "cv_value", "difference_pct", "flagged", "reasons")
 FLAG_COLOR = MISS_COLOR   # flagged values are red on the overlay
 
 
@@ -59,6 +59,8 @@ def status_notes(result):
 def table_rows(checked):
     """One dict per CheckedValue with the TABLE_COLUMNS (CV values to 4 decimals, differences to 2)."""
     return [{"series": value.series,
+             "ai_label": value.ai_label,
+             "ocr_label": value.ocr_label,
              "x_label": value.x_label,
              "deplot_value": value.deplot_value,
              "cv_value": None if value.cv_value is None else round(value.cv_value, 4),
@@ -171,13 +173,15 @@ class ChartDigitizer:
         # AI path: DePlot's table (the last row is dropped if it stopped at the token limit).
         output = self.deplot_runner.generate(Image.fromarray(rgb))
         truncated = bool(self.deplot_runner.last_generation.get("stopped_at_limit"))
+        source_labels = {}
         try:
-            deplot_table, parsed = parse_deplot_output(output, truncated=truncated), True
+            deplot_table, parsed = parse_deplot_output(output, truncated=truncated, source_labels=source_labels), True
         except TableParseError:
             deplot_table, parsed = {}, False
 
         # CV path, then the cross-check.
         cv_reading = self.read_cv(rgb)
-        checked = cross_check(deplot_table, parsed and not truncated, cv_reading.to_dict(), tau_pct=self.tau_pct)
+        checked = cross_check(deplot_table, parsed and not truncated, cv_reading.to_dict(), tau_pct=self.tau_pct,
+                              source_labels=source_labels)
         return DigitizedChart(rgb=rgb, deplot_output=output, deplot_table=deplot_table, parsed=parsed,
                               truncated=truncated, cv_reading=cv_reading, checked=checked)

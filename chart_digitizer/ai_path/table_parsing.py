@@ -58,14 +58,15 @@ def unique_name(name, used_names):
     return f"{name} #{occurrence}"
 
 
-def table_from_rows(header_cells, data_rows):
+def table_from_rows(header_cells, data_rows, *, source_labels=None):
     """Build {series name: {x label: value}} from a text table split into cells.
 
     The first cell of every row is the x label; the other cells hold one value per series.
     Series without a name in the header are called "series N" (N = column number).
     Repeated series names and x labels get " #2", " #3", ... so that no column or row is
     lost and the reading order is kept (the evaluation can then pair points by position).
-    Cells without a number are skipped.
+    Cells without a number are skipped. If supplied, source_labels maps the unique row
+    key back to its literal label, including labels that already contain a suffix.
     """
     # Series names: header cells after the first one (which names the x axis).
     series_count = max([len(header_cells)] + [len(cells) for cells in data_rows]) - 1
@@ -78,7 +79,10 @@ def table_from_rows(header_cells, data_rows):
     table = {series_name: {} for series_name in series_names}
     used_x_labels = set()
     for cells in data_rows:
-        x_label = unique_name(cells[0].strip(), used_x_labels)
+        literal = cells[0].strip()
+        x_label = unique_name(literal, used_x_labels)
+        if source_labels is not None:
+            source_labels[x_label] = literal
         used_x_labels.add(x_label)
         for series_name, cell in zip(series_names, cells[1:]):
             number = parse_number(cell)

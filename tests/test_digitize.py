@@ -45,7 +45,7 @@ def test_table_rows_show_both_values_the_difference_and_the_reasons():
     rows = table_rows([checked("A", 1.5, 1.5, disagreement=0.0),
                        checked("B", 150.0, 2.0, ["disagreement", "outside_axis"], disagreement=7400.0)])
     assert list(rows[0]) == list(TABLE_COLUMNS)
-    assert rows[0] == {"series": "Sales", "x_label": "A", "deplot_value": 1.5, "cv_value": 1.5,
+    assert rows[0] == {"series": "Sales", "ai_label": None, "ocr_label": None, "x_label": "A", "deplot_value": 1.5, "cv_value": 1.5,
                        "difference_pct": 0.0, "flagged": False, "reasons": ""}
     assert rows[1]["flagged"] and rows[1]["reasons"] == "disagreement, outside_axis"
 
