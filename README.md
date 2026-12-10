@@ -2,6 +2,10 @@
 
 **Extract a table from a chart image and flag values that need a second look.**
 
+**[Try the Chart Digitizer in Google Colab](https://colab.research.google.com/github/mingwon331/EF2039_Term_Proj_01/blob/main/notebooks/try_chart_digitizer.ipynb)**
+
+Run the single code cell to open the Gradio app in your browser. Pick the first example or upload a chart, then select **Read chart**. Colab installs the dependencies in its own session. The first analysis downloads the models.
+
 Select **Read chart** to run DePlot and an independent computer-vision reading.
 The app automatically marks suspect values on the chart and explains each flag in the table.
 
