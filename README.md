@@ -587,15 +587,17 @@ built on, it raises false alarms rather than missing errors.
 
 ### Comparisons
 
-**Pending.** Two kits compare the app with other ways to get a chart's table, on charts of
-the fresh split ([comparisons/README.md](comparisons/README.md)):
+Two kits compare the app with other ways to get a chart's table, on charts of the fresh
+split ([comparisons/README.md](comparisons/README.md)):
 
 - [WebPlotDigitizer by hand](comparisons/webplotdigitizer/README.md): 5 charts, time per
-  chart and accuracy;
+  chart and accuracy. **Not run before the submission.**
 - [a general-purpose AI](comparisons/general_ai/README.md): 20 charts with a fixed prompt.
+  **Not run before the submission.**
 
-Their templates are still empty. Fill `template.csv` as each kit's README says, then score
-with `python comparisons/webplotdigitizer/score.py` and `python comparisons/general_ai/score.py`.
+Their templates are still empty, so anyone can still run them: fill `template.csv` as each
+kit's README says, then score with `python comparisons/webplotdigitizer/score.py` and
+`python comparisons/general_ai/score.py`.
 
 ## 8. Limitations
 
@@ -659,10 +661,8 @@ Each model's inputs, outputs and architecture: [docs/model_analysis.md](docs/mod
 
 | Member | Contributions |
 |---|---|
-| cksgus | Synthetic chart generation, model comparison, CV extraction, cross-check rules, and the initial Gradio app and CLI. |
+| cksgus | Synthetic chart generator, model selection, CV path, cross-check and learned flag rule, fresh-split and Altair evaluations, model analysis, Gradio app and CLI, README and release. |
 | mingwon331 | Flagged-value review workflow, regression tests, demo, held-out flag evaluation and failure-case analysis, with Codex assistance. |
-
-TODO (cksgus): confirm your row above.
 
 ## 11. Licenses
 
