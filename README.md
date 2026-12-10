@@ -136,9 +136,10 @@ A fresh clone was checked the way a newcomer starts (commit `cb97e9d`):
 `conda env create -f environment.yml` under a new name, then `pytest` (403 passed, 1
 expected failure), the command line on `data/samples/val_0092.png` (24 values, 7 flagged,
 as in [Distribution](#6-distribution)) and the generator for the 12 samples (byte-identical
-to the committed ones). Nothing had to be fixed. The command line prints two harmless
-warnings (transformers about `max_length`, PyTorch about quantization inside EasyOCR). The
-model weights were already in the caches, so the first download (DePlot about 1.1 GB) was
+to the committed ones). Nothing had to be fixed. The command line prints four harmless
+warnings: the Hugging Face Hub about unauthenticated requests, transformers about
+`max_length`, PyTorch about quantized tensors inside EasyOCR, and PyTorch's data loader
+about `pin_memory` without a GPU. The model weights were already in the caches, so the first download (DePlot about 1.1 GB) was
 not part of the check.
 
 Tested on Windows 11, CPU only:
@@ -200,9 +201,6 @@ scored against the truth.
 - **A fresh split** of 120 charts (60 bar, 60 line) from its own seed 2040, drawn after the
   test split had been looked at, for the final evaluation. The generator refuses any other
   seed for it.
-- **40 Altair charts** (20 bar, 20 line) drawn with a second plotting library, Vega-Altair,
-  by `scripts/make_altair_charts.py` (seed 2041, in an environment of their own), within the
-  same scope, after every rule was frozen.
 - **Randomized**: number of categories (bars 3–12) or points (lines 5–15), series count
   (grouped bars when > 1), value range (0–1 up to 0–50,000; line charts may start above
   zero), tick spacing, figure size and aspect, dpi 72–150, font family and size, color
@@ -216,6 +214,13 @@ Each chart is seeded from (seed, split, index), so any split can be rebuilt on i
 comes out identical. Rules were chosen on train and val only. Test was scored for the
 first held-out evaluation (and later re-run, with no rule changed, to check that it
 reproduces), and fresh once, for the final evaluation.
+
+**Altair charts.** 40 more charts (20 bar, 20 line) come from a second plotting library,
+Vega-Altair: `scripts/make_altair_charts.py` draws them (seed 2041, in an environment of
+their own) within the same scope, after every rule was frozen. The generator above does
+not draw them, and its ranges do not hold for them: bars have 3–10 categories and lines
+5–12 points, tick values stay below 1,000, and their ground truth has no plot-area box or
+mark pixels.
 
 ### CV path
 
@@ -394,6 +399,7 @@ python scripts/generate_charts.py --seed 2039 --samples    # the committed sampl
 python scripts/run_chart_model.py --model deplot --split val      # also --split train, test, fresh
 python scripts/run_chart_model.py --model unichart --split val
 python scripts/evaluate_models.py                          # results/model_selection/
+python scripts/tune_cv_ocr.py --every 6                    # results/cv_path/ocr_tuning_train.md (OCR settings, train)
 python scripts/evaluate_cv.py --chart-type bar --split train      # results/cv_path/bars_train_eval.md
 python scripts/evaluate_cv.py --chart-type line --split train     # results/cv_path/lines_train_eval.md
 python scripts/run_cv.py --split val                       # CV readings -> outputs/cv/ (also train, test, fresh)
@@ -556,8 +562,13 @@ Values within 2% of the true y range:
 | Bar (878) | 97.7% | 92.5% | 96.4% |
 | Line (1,204) | 90.2% | 95.3% | 95.1% |
 
-Time per chart on the fresh split: DePlot median 11.8 s (2 CPU threads), CV path median
-11.8 s (1 thread, OCR included).
+Time per chart on the fresh split: DePlot median 11.8 s (2 CPU threads). The CV path took
+about 19 s per chart end to end: 2,312 s for the 120 charts by the run's log, on 1 thread
+at below-normal priority, next to another job. The 11.8 s median that its readings record
+(and [results/final_eval](results/final_eval/README.md) reports) is too low. A chart is
+read as bars first, and when it is then read as lines, the recorded time covers only the
+line pass, not the bar pass and its OCR before it. The Altair report's CV median (4.7 s)
+has the same gap: that run took 1,166 s for its 40 charts, about 29 s each.
 
 ### Charts from another library (Vega-Altair)
 
@@ -630,8 +641,9 @@ kit's README says, then score with `python comparisons/webplotdigitizer/score.py
   flags them only by their scores (the tau rules flag them all).
 - **Number labels.** "1,000", "10%" or "FY2001" are not read as numbers, so they pair as
   text.
-- **The fused value is not a column of the app's table.** It is the CV value of a flagged
-  row, when the CV path has one.
+- **The app does not show the fused value.** The evaluations' fused table takes the CV
+  value of a flagged row when the CV path has one; the app shows DePlot's and the CV path's
+  values side by side and leaves the choice to the reader.
 - **CPU only.** DePlot takes about 12 s per chart on two threads. OneChart needs a CUDA GPU
   (Colab). The model weights (DePlot about 1.1 GB) are downloaded on first use.
 
