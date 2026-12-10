@@ -236,10 +236,11 @@ The classes are balanced in the fit, so the score orders the values but is not a
 probability. **Model.** Logistic regression (median imputation, standardization, balanced
 classes) and a decision tree of depth 4, both fitted on the 6,434 train values. Each is
 also tried with `duplicate_label_mismatch` as a hard reason (a value with it is flagged
-whatever its score), as the tau rule has it; each threshold has the highest val F1. The
-tree with the hard reason won on val (F1 0.701, against 0.684 for the tree alone and
-0.603 for the tau rule) and flags in the app: its threshold 0.973 keeps its three most
-certain leaves. On the fresh split it reached F1 0.770 (precision 0.637, recall 0.973).
+whatever its score), as tau + duplicate has it; each threshold has the highest val F1.
+The tree with the hard reason won on val (F1 0.701, against 0.684 for the tree alone,
+0.603 for tau + duplicate and 0.587 for the tau rule without the hard reason) and flags in
+the app: its threshold 0.973 keeps its three most certain leaves. On the fresh split it
+reached F1 0.770 (precision 0.637, recall 0.973).
 
 ```mermaid
 flowchart LR
@@ -250,9 +251,13 @@ flowchart LR
     features --> tree["decision tree, depth 4<br/>(fitted on train)"]
     tree --> score["score<br/>(higher: more suspect)"]
     score --> flag{"score >= 0.973 (chosen on val)<br/>or duplicate_label_mismatch"}
-    flag -- yes --> flagged["flagged: use the CV value"]
-    flag -- no --> kept["DePlot's value"]
+    flag -- yes --> flagged["flagged: marked in the app's table and overlay<br/>for a second look"]
+    flag -- no --> kept["not flagged"]
 ```
+
+The app shows DePlot's and the CV path's values side by side and replaces neither. Only
+the fused table of the evaluations (`results/final_eval`) takes the CV value where a value
+is flagged.
 
 ## Course connections
 
