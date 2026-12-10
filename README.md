@@ -5,11 +5,9 @@
 Select **Read chart** to run DePlot and an independent computer-vision reading.
 The app automatically marks suspect values on the chart and explains each flag in the table.
 
-![Automatic chart digitization from image upload to nine flagged readings, with a close-up of a misplaced decimal point](results/flagged-review.gif)
+![Gradio reads a grouped bar chart, marks suspect values, and filters the table to 7 flagged rows out of 24.](results/flagged-review.gif)
 
-*Recorded with the tau rule, before v0.5. With the final rule the app flags 7 of the 24
-values of this chart ([Distribution](#6-distribution)) and leaves two of DePlot's ×100
-errors unflagged: Retail 2002 and 2003 ([Limitations](#8-limitations)).*
+*Recorded with the final flag rule on `val_0092`. For Online in 1997, DePlot reads 150 on a 0–2 axis and the CV path measures 1.5056. The final view zooms in on that row. Two other decimal-point errors remain unflagged ([Limitations](#8-limitations)).*
 
 **Contents:** [Idea](#1-idea) · [Model selection](#2-model-selection) ·
 [Environment](#3-environment) · [Model analysis](#4-model-analysis) ·
